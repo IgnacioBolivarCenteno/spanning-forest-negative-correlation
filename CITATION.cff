@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use a result, please cite its own page and this repository."
-title: "Mathematical results found and checked with AI systems"
+message: "If you use a result, please cite its own note and this repository."
+title: "Negative correlation in random spanning forests: partial results on the Kahn-Grimmett-Winkler conjecture"
 authors:
   - family-names: "Bolívar Centeno"
     given-names: "Ignacio"
