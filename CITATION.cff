@@ -7,3 +7,12 @@ authors:
 license:
   - CC-BY-4.0
   - Apache-2.0
+preferred-citation:
+  type: article
+  title: "A uniform constant 76/75 for edge correlations in weighted random spanning forests"
+  authors:
+    - family-names: "Bolívar Centeno"
+      given-names: "Ignacio"
+  year: 2026
+  doi: 10.5281/zenodo.25341014
+  journal: "Zenodo"

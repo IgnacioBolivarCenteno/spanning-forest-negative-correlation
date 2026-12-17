@@ -1,5 +1,7 @@
 # A uniform constant 76/75 for edge correlations in random spanning forests
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25341014.svg)](https://doi.org/10.5281/zenodo.25341014)
+
 **Theorem.** Let F be a random spanning forest of a finite graph with nonnegative edge weights, chosen with probability
 proportional to the product of its edge weights. For any two distinct edges e and f,
 
