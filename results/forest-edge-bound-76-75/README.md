@@ -55,7 +55,8 @@ separately: [lean/README.md](lean/README.md) gives the two statements and the co
 
 ## Credit and use of AI
 
-The stability theorem, the three-point and pairing inequalities and the reduction are due to Kortchemski et al. The two
-new shifts and the certificate were found by OpenAI's GPT-6.3 Astra, working from notes prepared with Anthropic's Claude.
+The stability theorem, the three-point and pairing inequalities and the reduction are taken from Kortchemski et al.; the
+three-point inequality was proved independently, three days earlier, by
+[Basdekis](https://doi.org/10.6084/m9.figshare.35281558.v1). The two new shifts and the certificate were found by OpenAI's GPT-6.3 Astra, working from notes prepared with Anthropic's Claude.
 Claude checked the argument, wrote the Lean proof on top of the
 [library of Kortchemski et al.](https://github.com/igor-kortchemski/forest-correlations) and drafted the text.

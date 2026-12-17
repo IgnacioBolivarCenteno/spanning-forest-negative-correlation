@@ -1,7 +1,7 @@
 ---
 title: "A uniform constant 76/75 for edge correlations in weighted random spanning forests"
 author: "Ignacio Bolívar Centeno"
-date: "Draft, 2026-12-17"
+date: "Version 1, 2026-12-17"
 ---
 
 **Abstract.** Let $F$ be a random spanning forest of a finite graph with nonnegative edge weights, chosen with probability proportional to the product of its edge weights. We prove that $\Pr(e,f\in F)\le\frac{76}{75}\Pr(e\in F)\Pr(f\in F)$ for any two distinct edges $e,f$. The previous best constant was $1.018781$; the conjectured constant is $1$. The proof applies results of Kortchemski et al. (matrix stability, three-point and pairing inequalities) at two new matrix shifts and reduces the remaining cases to a finite certificate, checked in exact rational arithmetic. The theorem is also proved in Lean 4.
@@ -16,26 +16,26 @@ $$\Pr(e,f\in F)\le\tfrac{76}{75}\,\Pr(e\in F)\,\Pr(f\in F).$$
 Uniform constants $C$ with $\Pr(e,f\in F)\le C\Pr(e\in F)\Pr(f\in F)$ for all graphs and weights:
 
 | $C$ | source | date | status |
-|---|---|---|---|
+|--------------|---------------------------------|---------|----------------|
 | $2$ | Brändén and Huh, Lorentzian polynomials [BH] | 2020 | refereed |
-| $4/3$ | Leake and Li [LL, Theorem 27] (positive weights) | 2026-11-03 | arXiv preprint, v1 |
-| $9/8$ | Basdekis [Ba], announced | 2026-12-11 | Figshare deposit, v1; not read by us |
+| $4/3$ | Leake and Li [LL] (positive weights) | 2026-11-03 | arXiv preprint, v1 |
+| $9/8$ | Basdekis [Ba] | 2026-12-11 | Figshare preprint, v1 |
 | $1.6952$ | Purbhoo [Pu, Theorem 1.3] | 2026-12-13 | arXiv preprint, v1 |
 | $1.018781$ | Kortchemski et al. [K, Theorem 1.2], $C_*=1.0187805\ldots$ | 2026-12-14 | Hexagon preprint, v1 |
-| $76/75=1.01333\ldots$ | this note | 2026-12-17 | draft |
+| $76/75=1.01333\ldots$ | this note | 2026-12-17 | version 1 |
 
-For the preprints and the deposit, the date is that of version 1, the only version when we last checked (2026-12-17).
+For the preprints, the date is that of version 1, the only version when we last checked (2026-12-17).
 
 # 2. What is taken from Kortchemski et al.
 
 We use four results of [K]: "Connectivity inequalities and approximate negative correlation in random spanning forests", by Astra, Claude and Carbon, directed by Igor Kortchemski, Hexagon preprint hexagon:2612.02026, version 1, 2026-12-14. It is a preprint and has not been refereed. The authors give a Lean 4 formalisation of their five theorems [KL]. The Lean proof of our Theorem (Section 10) is built on it, so the parts of it that we use are compiled and checked there. We read the proofs of Lemmas 2.1 and 2.2, Proposition 2.3 and Corollary 2.4 and found them sound, and we checked the identity of Lemma 2.1 in exact arithmetic on small random multigraphs. All results below are stated in [K] for finite loopless multigraphs with nonnegative weights.
 
 * **[K, Corollary 2.4] (matrix stability).** For a graph $H$ and a complex symmetric matrix $A$ indexed by $V(H)$ let $R_H(A)=\sum_{F}w^F\det(I+U_F^{T}AU_F)$, where the columns of $U_F$ are the indicator vectors of the vertex sets of the trees of $F$. For every real symmetric $A$ and real vectors $h,k$, write $R_H(A+s\,hh^T+t\,kk^T)=c_{00}+c_{10}s+c_{01}t+c_{11}st$ (it is affine in $s$ and in $t$). Then $c_{10}c_{01}\ge c_{00}c_{11}$. We call $c_{10}c_{01}-c_{00}c_{11}$ the *Rayleigh difference*.
-* **[K, Theorem 1.3] (three-point inequality).** For distinct vertices $a,b,c$, let $D,X_{ab},X_{ac},X_{bc},T$ be the total weights of the forests inducing on $\{a,b,c\}$ the partitions $a|b|c$, $ab|c$, $ac|b$, $bc|a$, $abc$. Then $DT\ge X_{ab}X_{ac}+X_{ab}X_{bc}+X_{ac}X_{bc}$.
+* **[K, Theorem 1.3] (three-point inequality).** For distinct vertices $a,b,c$, let $D,X_{ab},X_{ac},X_{bc},T$ be the total weights of the forests inducing on $\{a,b,c\}$ the partitions $a|b|c$, $ab|c$, $ac|b$, $bc|a$, $abc$. Then $DT\ge X_{ab}X_{ac}+X_{ab}X_{bc}+X_{ac}X_{bc}$. Basdekis [Ba] proved this inequality for every finite graph independently and three days earlier; we cite [K] because its Lean version is the one used in Section 10.
 * **[K, Theorem 3.1, inequality (3.2)] (pairing inequality).** For four distinct terminals $a,b,c,d$ (all other vertices non-terminal): $D\,W_{ab|cd}\le W_{ab}W_{cd}$, where $D$ is the weight of the partition of the terminals into singletons and $W_{ab}$ that of the partition whose only non-singleton block is $\{a,b\}$.
 * **[K, Proposition 4.1].** In the notation of Section 3 below, $1-\frac{AB}{nu}\le\frac{u-1}{4u(u^2+u+1)}$.
 
-We also use the case of edges with a common vertex, where the constant is $1$: [K, proof of Theorem 1.2] (from Corollary 2.4) and [Pu, Theorem 1.2]. The reduction in Section 3 follows [K, Section 4]; the shifts of Sections 5 and 6, the compactification of Section 8 and the certificate of Section 9 are, as far as we know, new.
+We also use the case of edges with a common vertex, where the constant is $1$. Schubr [S] attributes it, for every graph and all weights, to Chen, Zhan, Wang and Tang [CZWT]; proofs are also in [K, proof of Theorem 1.2] (from Corollary 2.4) and [Pu, Theorem 1.2]. The reduction in Section 3 follows [K, Section 4]; the shifts of Sections 5 and 6, the compactification of Section 8 and the certificate of Section 9 are, as far as we know, new.
 
 # 3. Reduction
 
@@ -149,13 +149,14 @@ The two matrix shifts of Sections 5 and 6, the compactification of Section 8 and
 * The written proof depends on four results of [K], an unrefereed preprint (version 1 of 2026-12-14). We did not write out new proofs of its Theorems 1.3 and 3.1; they are checked by Lean as part of Section 10 and were confirmed in exact arithmetic on all our test graphs.
 * Sections 8 and 9 rest on a computer check. The check is exact and short, and two independently written checkers and the Lean kernel agree, but it is not a proof readable line by line; the identities (2) and (4) are verified symbolically (`identities.py`) rather than written out.
 * The improvement over $1.018781$ is modest, and the method cannot go much further (Section 11). The conjecture itself remains open.
-* We did not read the 9/8 deposit [Ba]; it is listed as cited in [K].
 
 # References
 
 [Ba] J. Basdekis, A covariance inequality for random forests, the three-terminal inequality, and the constant 9/8, Figshare, doi:10.6084/m9.figshare.35281558.v1, version 1, 2026-12-11.
 
 [BH] P. Brändén and J. Huh, Lorentzian polynomials, Ann. of Math. 192 (2020).
+
+[CZWT] Z. Chen, J. Zhan, Q. Wang and H. Tang, Stable vertex marks and negative correlation in weighted forests, Zenodo, doi:10.5281/zenodo.23181238, version 1.3.18, 2026-10-10.
 
 [GW] G. R. Grimmett and S. N. Winkler, Negative association in uniform forests and connected graphs, Random Structures Algorithms 24 (2004), 444-460.
 
@@ -168,3 +169,5 @@ The two matrix shifts of Sections 5 and 6, the compactification of Section 8 and
 [LL] J. Leake and A. Li, Beyond the Bochner method: optimal spectral gaps for block dynamics of spin systems like the O(N) model, arXiv:2611.05228v1, 2026-11-03.
 
 [Pu] K. Purbhoo, Negative correlation for spanning forests, arXiv:2612.21051v1, 2026-12-13.
+
+[S] S. Schubr, Stable stars, rank-one replacement and negative edge correlation in random forests, Zenodo, doi:10.5281/zenodo.25314130, edition 2, 2026-12-17.
