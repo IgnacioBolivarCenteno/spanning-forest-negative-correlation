@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use a result, please cite its own page and this repository."
+title: "Mathematical results found and checked with AI systems"
+authors:
+  - family-names: "Bolívar Centeno"
+    given-names: "Ignacio"
+license:
+  - CC-BY-4.0
+  - Apache-2.0

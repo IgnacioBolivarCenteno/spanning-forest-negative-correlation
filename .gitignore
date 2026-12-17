@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.lake/
+build/
+.DS_Store
+.claude/
+note.aux
+note.log
+note.tex

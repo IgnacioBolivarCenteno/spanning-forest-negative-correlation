@@ -1,0 +1,23 @@
+name = "forestEdgeBound"
+defaultTargets = ["Full"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Port of github.com/igor-kortchemski/forest-correlations (see PORT.md)
+[[lean_lib]]
+name = "ForestCorrelations"
+
+# The shifts and the 76/75 certificate, for abstract class weights
+[[lean_lib]]
+name = "USF"
+
+# Definitions for finite simple graphs
+[[lean_lib]]
+name = "Statement"
+
+# The final theorems
+[[lean_lib]]
+name = "Full"
