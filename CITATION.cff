@@ -16,3 +16,12 @@ preferred-citation:
   year: 2026
   doi: 10.5281/zenodo.25341014
   journal: "Zenodo"
+references:
+  - type: article
+    title: "Negative correlation of two edges in a random spanning forest when the rest of the graph falls into small pieces"
+    authors:
+      - family-names: "Bolívar Centeno"
+        given-names: "Ignacio"
+    year: 2026
+    doi: 10.5281/zenodo.25544843
+    journal: "Zenodo"
