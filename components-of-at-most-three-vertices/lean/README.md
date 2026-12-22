@@ -82,11 +82,12 @@ lake exe cache get
 LEAN_NUM_THREADS=1 lake build
 ```
 
-The build compiles 178 files, 88 of them from the package of the 76/75 bound. On a laptop this took 13 minutes with
-three files at a time, with at most 3.7 GB of memory per file; one at a time it takes longer. The build folders take up
-to about 2 GB. `LEAN_NUM_THREADS=1` compiles one file at a time. The last module, `ThreeVertices.lean`, prints the two
-statements and their axioms, which are `propext`, `Classical.choice` and `Quot.sound`. Many polynomial identities are
-checked by evaluation in the Lean kernel (`decide +kernel`); `native_decide` is not used.
+The build compiles 178 files, 88 of them from the package of the 76/75 bound. With `LEAN_NUM_THREADS=3` in place of 1 it
+took 41 minutes on a laptop that was also running other jobs, with at most 4.8 GB of memory in all; a single file needs up
+to 3.7 GB. The build folders take up to about 2 GB. `LEAN_NUM_THREADS=1` needs the least memory and takes longer. The last
+module, `ThreeVertices.lean`, prints the two statements and their axioms, which are `propext`, `Classical.choice` and
+`Quot.sound`. Many polynomial identities are checked by evaluation in the Lean kernel (`decide +kernel`); `native_decide`
+is not used.
 
 ## The route of the proof
 
