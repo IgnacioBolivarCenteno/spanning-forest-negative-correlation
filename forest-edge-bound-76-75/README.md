@@ -21,7 +21,7 @@ The Kahn-Grimmett-Winkler conjecture says that the constant is 1. The best const
 | Depends on | Four results of the preprint of Kortchemski et al., which has not been refereed (Section 2 of the note). Lean checks them too |
 | Computer part | A finite certificate (74 cells), checked in exact arithmetic by two separate programs |
 | Lean | Complete, in [lean/](lean/): no unproved assumption, only the axioms `propext`, `Classical.choice` and `Quot.sound`. Built on the Lean library of Kortchemski et al. |
-| Checked by | AI systems working separately from the one that found the proof. No outside review |
+| Review | No outside review yet. Checked by AI models other than the one that found the proof |
 | Earlier sources | Searched on 2026-12-17; no smaller constant found |
 
 ## Idea of the proof

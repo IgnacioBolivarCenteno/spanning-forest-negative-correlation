@@ -1,7 +1,6 @@
 # Negative correlation in random spanning forests
 
-Results on the Kahn-Grimmett-Winkler conjecture, found and checked with AI systems and published by Ignacio Bolívar
-Centeno.
+Partial results on the Kahn-Grimmett-Winkler conjecture.
 
 Take a finite graph with nonnegative edge weights and choose a spanning forest F with probability proportional to the
 product of its edge weights. The conjecture says that any two distinct edges e and f are negatively correlated:
@@ -10,7 +9,7 @@ product of its edge weights. The conjecture says that any two distinct edges e a
 \Pr(e,f\in F)\le\Pr(e\in F)\,\Pr(f\in F).
 ```
 
-**The conjecture is open.** This repository contains partial results. None has been refereed by a journal.
+**The conjecture is open**, and nothing here has been refereed by a journal.
 
 | Result | Proof | Lean | Outside review |
 |---|---|---|---|
@@ -22,11 +21,16 @@ programs to check it yourself.
 - **Proof** is *Written* when a complete argument is in the folder, and names any computer calculation it depends on.
 - **Lean** is *Complete* only when the stated theorem compiles with no unproved assumption and uses only the standard axioms
   `propext`, `Classical.choice` and `Quot.sound`.
-- **Outside review** names people or groups who checked the result independently of the author and of the AI systems used here.
+- **Outside review** names people or groups outside this project who have checked the result.
 
 ## Corrections
 
 If you find an error or an earlier source, please open an issue. Corrections are recorded on the page of the result.
+
+## Use of AI
+
+The proofs, programs and text were produced largely with AI models, directed by Ignacio Bolívar Centeno. The page of each
+result says which model did what.
 
 ## Licence
 
