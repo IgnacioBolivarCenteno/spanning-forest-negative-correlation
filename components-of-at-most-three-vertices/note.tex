@@ -1,0 +1,888 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<->cmbx10}{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newenvironment{proof}[1][Proof]{\par\smallskip\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
+\numberwithin{equation}{section}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\cof}{\operatorname{cof}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\Gram}{\operatorname{Gram}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tx}[1]{\mbox{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ad}{\oplus}
+\newcommand{\scal}{\operatorname{sc}}
+\newcommand{\prog}[1]{\texttt{#1}}
+\title{Negative correlation of two edges in a random spanning forest\\ when the rest of the graph falls into small pieces}
+\author{Ignacio Bol\'ivar Centeno}
+\date{2026-12-22}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+In a finite weighted graph let $F$ be a random spanning forest, chosen with probability proportional to the product of its edge weights. We prove that two edges $ab$ and $cd$ without a common end are negatively correlated in $F$ whenever every connected component that is left after deleting the four vertices $a,b,c,d$ has at most three vertices. The number of components and the weights are arbitrary. A second theorem allows components of any size if they are joined to at most three of the four vertices. The Kahn-Grimmett-Winkler conjecture claims the same for all graphs, and it stays open. The proof is written out in full except for four short exact computations, which are supplied as programs.
+\end{abstract}
+
+\section{The statement, an example, and what is missing}
+\paragraph{In words.} Take a network whose links have positive strengths. A spanning forest is a set of links without a closed loop; it need not connect everything. Draw one at random, with probability proportional to the product of the strengths of its links. If one link is known to be present, can this make another link more likely? For random spanning \emph{trees} it cannot, by the theory of electrical networks. For forests this is an open problem. Here we show that it cannot, for a pair of links $ab$, $cd$ under a condition on the shape of the network: remove the four end points of the two links; what remains must fall into pieces of at most three nodes each. There may be any number of pieces, each of them joined to the four end points in any way.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite graph with edge weights $w_e>0$, and let $F$ be a random forest $F\subseteq E(G)$ with $\Prob(F)\propto\prod_{e\in F}w_e$. Let $e=ab$ and $f=cd$ be edges with four distinct ends. If every connected component of $G-\{a,b,c,d\}$ has at most three vertices, then
+\begin{equation}\label{eq:nc}
+\Prob(e\in F,\,f\in F)\le\Prob(e\in F)\,\Prob(f\in F).
+\end{equation}
+\end{theorem}
+
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[scale=0.85,
+ t/.style={circle,draw,fill=black,text=white,inner sep=1.5pt,minimum size=15pt,font=\small},
+ v/.style={circle,draw,fill=blue!12,inner sep=1.5pt,minimum size=11pt}]
+\node[t] (a) at (0,2) {$a$}; \node[t] (b) at (0,-2) {$b$};
+\node[t] (c) at (5,2) {$c$}; \node[t] (d) at (5,-2) {$d$};
+\draw[line width=1.6pt,red!70!black] (a) to node[left] {$e$} (b);
+\draw[line width=1.6pt,red!70!black] (c) to node[right] {$f$} (d);
+\node[v] (p) at (1.6,1.6) {}; \node[v] (q) at (2.4,0.45) {}; \node[v] (r) at (3.2,1.6) {};
+\draw (p)--(q)--(r)--(p); \draw (a)--(p); \draw (b)--(q)--(c); \draw (r)--(d);
+\node[v] (x) at (1.5,-1.0) {}; \node[v] (y) at (2.7,-1.5) {}; \node[v] (z) at (3.9,-1.5) {};
+\draw (x)--(y)--(z); \draw (a)--(x)--(c); \draw (b)--(y); \draw (z)--(d); \draw (b) to[bend right=22] (z);
+\end{tikzpicture}
+\caption{A graph covered by Theorem \ref{thm:main}. Without $a,b,c,d$ two components of three vertices remain, a triangle and a path. With all weights 1 it has 33158 spanning forests; 13806 contain $e$, 14310 contain $f$ and 5912 contain both. So the left side of \eqref{eq:nc} is $0.1783$ and the right side is $0.1797$.}\label{fig:one}
+\end{figure}
+
+\paragraph{A small example to check by hand.} In the complete graph $K_4$ with weights 1 there are 38 spanning forests: 1 without edges, 6 with one edge, 15 with two edges and 16 trees. By symmetry each edge lies in $(6+2\cdot15+3\cdot16)/6=14$ of them. Two disjoint edges lie together in 5 forests, the pair itself and 4 trees. The theorem says $5/38\le(14/38)^2$, that is $190\le196$.
+
+\paragraph{A second theorem.} Only the components that are joined to all four ends have to be small.
+\begin{theorem}\label{thm:second}
+Let $G$, $F$, $e=ab$ and $f=cd$ be as in Theorem \ref{thm:main}, but suppose only that every connected component of $G-\{a,b,c,d\}$ that is adjacent to all four of $a,b,c,d$ has at most three vertices; components adjacent to at most three of them may have any size. Then \eqref{eq:nc} holds.
+\end{theorem}
+The proof is in Section \ref{sec:three}. It uses the proof of Theorem \ref{thm:main} and one more ingredient, an inequality for three vertices of a graph of any size (Lemma \ref{lem:three}). This inequality is known; we include a proof. Theorem \ref{thm:main} does not depend on Section \ref{sec:three}.
+
+\paragraph{Why this is only partial.} The conjecture, which goes back to Kahn \cite{Kahn} and to Grimmett and Winkler \cite{GW} (see also Pemantle \cite{Pemantle}) and is stated with weights by Kahn and Neiman \cite[Conjecture 10]{KahnNeiman}, is \eqref{eq:nc} for every finite graph and every pair of edges. Theorem \ref{thm:main} covers a pair only if its four ends cut the graph into small pieces, and Theorem \ref{thm:second} only if they cut it into pieces that are small or miss an end; so in a large well connected graph it says nothing. Call the four ends \emph{terminals}, and a component together with the terminals a \emph{piece}; the vertices of the component are its \emph{inner vertices}. By Theorem \ref{thm:glue} and Proposition \ref{prop:nc} below, the conjecture for disjoint edges would follow if a certain sign condition held for every single piece. We prove the condition for pieces with at most three inner vertices and for pieces in which one terminal is isolated; in general it is open.
+
+\paragraph{What was known.} Erickson \cite{Erickson} proved \eqref{eq:nc} for all weighted graphs with at most seven vertices, which contains Theorem \ref{thm:main} for a single component. Several results allow any number of components. Chen \cite{Chen} proved \eqref{eq:nc} when every component is a single vertex, and formalized this case in Lean \cite{ChenLean}. Titov \cite{TitovA} proved it when every component that is adjacent to all four ends contains a vertex that separates its connections to $a,b$ from those to $c,d$. In particular, the case of Theorem \ref{thm:second} in which no component is adjacent to all four ends is Titov's. Schubr gave second proofs for that case \cite[Theorem 1.6]{SchubrC} and for the case in which the components adjacent to all four ends are single vertices \cite[Theorem 1.5]{SchubrB}. Titov \cite{TitovB} also admitted components that form a tree together with their edges to the four ends, where every edge of the tree may be replaced by a network attached at its two ends; such a component can contain two disjoint paths from $\{a,b\}$ to $\{c,d\}$. Zhang and Cui \cite{ZhangCui} added components of two vertices that are both joined to all four ends, if the four weights at each of the two vertices are equal. Schubr proved \eqref{eq:nc} for an arbitrary graph behind the four ends if the weights have a product form \cite[Theorem 5.3]{SchubrA}, for graphs with a vertex cover of size at most three \cite[Theorem 7.1]{SchubrA}, and for any two edges added to an arbitrary graph at three of its vertices \cite[Theorem 1.1]{SchubrC}. The results of \cite{TitovA,TitovB}, \cite[Theorem 5.3]{SchubrA} and \cite[Theorem 1.1]{SchubrC} are not contained in ours, since components adjacent to all four ends may be large there. Schubr \cite[Section 25, Question 1]{SchubrC} asks whether \eqref{eq:nc} holds when some component is adjacent to all four ends; Theorem \ref{thm:second} answers this if every such component has at most three vertices. For two edges with a common end the inequality is known for all graphs (Chen, Zhan, Wang and Tang \cite{CZWT}, Purbhoo \cite[Theorem 1.2]{Purbhoo}). A different inequality, for connection events, was proved by Schubr \cite[Theorems 1.1 and 1.2]{SchubrB} for components of at most three vertices and by Titov \cite{Titov} for at most four. We have not found Theorems \ref{thm:main}, \ref{thm:second} or \ref{thm:glue} in the literature (search of 2026-12-22).
+
+\paragraph{Plan of the proof.} Delete $e$ and $f$ from $G$. All that matters about the rest is a \emph{table} of 15 numbers: how much weight falls on each way in which $a,b,c,d$ can be connected. A polynomial $\Phi$ of degree 5 in the 15 numbers, and its 64 coefficients when edges between the four terminals are added, decide everything: we call a table \emph{good} if the 64 coefficients are nonnegative and the weight of ``nothing connected'' is positive.
+\begin{enumerate}
+\item Good tables stay good along paths on which $\Phi$ stays positive (Section \ref{sec:path}).
+\item Gluing two good tables at the four terminals gives a good table (Section \ref{sec:glue}). So one component at a time is enough.
+\item If the table of the rest is good, then \eqref{eq:nc} holds (Section \ref{sec:herm}).
+\item Three tools produce good tables: moving a terminal to a new pendant vertex; joining two terminals to the same two or three vertices (for three, if the boundary cases are good and a nonvanishing condition holds); and a reduction of a graph with an edge between two inner vertices to three graphs without that edge or with fewer inner vertices (Sections \ref{sec:growth} to \ref{sec:removal}). With them every piece with at most three inner vertices is reached (Section \ref{sec:assembly}).
+\end{enumerate}
+
+\paragraph{Computer steps.} Four statements rest on exact computation: Proposition \ref{prop:quintic} (identities for the quintic $\Phi$; \prog{quintic.py}), Proposition \ref{prop:normal} (its normal form; \prog{normal\_form.py}), Lemma \ref{lem:dets} (determinants of size 6; \prog{comass.py}) and Lemma \ref{lem:witness} (five integers; \prog{witnesses.py}). They run in a few seconds, in integer or rational arithmetic, and each program contains a control that has to fail. Everything else is proved in the text. The programs \prog{hand\_identities.py}, \prog{isolated\_terminal.py} and \prog{theorem\_test.py} test many of the statements derived by hand, and the two theorems, on examples; the proof does not use them.
+
+\paragraph{Status.} The proof was found and written with AI systems. A longer, unpublished version was checked by AI agents of two model families, and an earlier version of this text was read, in full or in part, by four further AI agents, who found no error in the proof (details in Section \ref{sec:status}). Theorem \ref{thm:second} and Section \ref{sec:three} were added later; an AI agent that had not taken part in writing them re-derived Section \ref{sec:three} and found no error in it. No human expert has refereed the proof. Both theorems have also been proved in the proof assistant Lean, by a partly different route (folder \prog{lean}, Section \ref{sec:status}).
+
+\paragraph{Notation.} For a $3\times3$ matrix $M$, $\cof M$ is the matrix of signed minors, so $M(\cof M)^T=\det(M)I$, $\cof(MN)=\cof M\cof N$ and $\cof\cof M=\det(M)M$. The rows of $\cof M$ are the cross products of the rows of $M$. For $x\in\R^3$, $[x]$ is the skew matrix with $[x]y=x\times y$. $\ip XY=\tr(X^TY)$ and $\|M\|=\ip MM^{1/2}$ (Frobenius norm). $M>0$ and $M\ge0$ mean positive definite and positive semidefinite (for symmetric or Hermitian $M$). Indices $(i,j,k)$ denote a cyclic permutation of $(1,2,3)$. Letters are reused; each section declares its own.
+
+\section{Tables}\label{sec:tables}
+\subsection{Tables of graphs}
+Let $L$ be a finite set of \emph{labels}. A \emph{table} on $L$ is a real function $T$ on the set partitions of $L$. The \emph{rank} of a partition $\pi$ is $|L|$ minus the number of its blocks. Let $M_\pi$ be the table that is 1 at $\pi$ and 0 elsewhere, and define a product of tables by
+\[M_\pi M_\sigma=M_{\pi\vee\sigma}\ \text{ if }\operatorname{rank}(\pi\vee\sigma)=\operatorname{rank}\pi+\operatorname{rank}\sigma,\qquad M_\pi M_\sigma=0\ \text{ otherwise,}\]
+where $\pi\vee\sigma$ is the finest common coarsening. Since rank is subadditive, a product of three factors is nonzero in either bracketing exactly if the three ranks add. So the product is associative; it is commutative, and the unit $\one$ is the discrete partition. We write $[ij]$ for $M_\pi$ when $\{i,j\}$ is the only block of $\pi$ with more than one element; $[ij]^2=0$.
+
+If $G$ is a graph with edge weights $\ge0$ that contains the labels as distinct vertices, its table is
+\[T_G(\pi)=\sum_F\prod_{e\in F}w_e,\]
+the sum over the forests $F$ of $G$ that induce the partition $\pi$ on $L$. \emph{Forgetting} a label sums the entries over the partitions with the same restriction to the other labels.
+
+\begin{lemma}\label{lem:product}
+If $G_1$ and $G_2$ have exactly the labels in common, then $T_{G_1\cup G_2}=T_{G_1}T_{G_2}$. In particular adding an edge of weight $w$ between labels $i,j$ multiplies the table by $\one+w[ij]$.
+\end{lemma}
+\begin{proof}
+Let $F_i$ be a forest of $G_i$ with label partition $\pi_i$. It has $|V_i|-|F_i|$ components, of which $|V_i|-|F_i|-|\pi_i|$ contain no label. So $F_1\cup F_2$ has $\sum_i(|V_i|-|F_i|-|\pi_i|)+|\pi_1\vee\pi_2|$ components. It is a forest if and only if this number is $|V_1|+|V_2|-|L|-|F_1|-|F_2|$, that is $|\pi_1\vee\pi_2|=|\pi_1|+|\pi_2|-|L|$, that is the ranks add. The partition of the union is then $\pi_1\vee\pi_2$.
+\end{proof}
+
+From now on a table without further comment has the four labels $0,1,2,3$, called \emph{terminals}; there are 15 partitions. We write $D_0(T)=T(0|1|2|3)$, and $T\ad w$ for $T\prod_{i<j}(\one+w_{ij}[ij])$, $w\in\R^6$. For a graph $D_0\ge1$, because of the empty forest.
+
+\subsection{The quintic}
+Let $Z$ be the sum of the entries of $T$, and suppose first that $Z\ne0$. For a set $S$ of terminals let $P_S$ be the sum of the entries at the partitions in which $S$ lies in one block, divided by $Z$. Put $P_{ij}=P_{\{i,j\}}$, $W=P_{\{0,1,2,3\}}$, let $H_i=P_S$ for $S=\{0,1,2,3\}\setminus\{i\}$, and for $k=1,2,3$ with $\{r,s\}=\{1,2,3\}\setminus\{k\}$
+\[F_k=T(0k|rs)/Z,\quad A_k=P_{0k}P_{rs},\quad \ell_k=A_k-W-2F_k+\textstyle\sum F,\quad d_k=\sum A-A_k-\ell_k .\]
+($\sum A=A_1+A_2+A_3$, and so on.) Put $\Phi(T)=Z^5\Omega$ with
+\begin{equation}\label{eq:omega}
+\begin{aligned}
+\Omega={}&4A_1A_2A_3-\sum_kA_kd_k^2-d_1d_2d_3-4\sum_iH_i^2\prod_{j\ne i}P_{ij}\\
+&-16H_0H_1H_2H_3+4\sum_{i<j}H_iH_jP_{ij}\,d_{(ij)},
+\end{aligned}
+\end{equation}
+where $d_{(ij)}=d_k$ for the $k$ such that $\{i,j\}$ is $\{0,k\}$ or $\{r,s\}$. By (a) of the following proposition $Z^5\Omega$ is a polynomial in the 15 entries. From now on $\Phi$ denotes this polynomial, also at tables with $Z=0$.
+
+\begin{proposition}[computer: \prog{quintic.py}]\label{prop:quintic}
+\begin{enumerate}[label=(\alph*)]
+\item $\Phi=Z^5\Omega$ is a homogeneous polynomial of degree 5 in the 15 entries, and it is invariant under the 24 permutations of the terminals.
+\item $\Phi(T\ad w)$ has degree at most 1 in each $w_{ij}$, and its coefficient of $\prod_{i<j}w_{ij}$ is $4D_0(T)^5$.
+\item $\Phi(T+sJ)=\Phi(T)$ for $s\in\R$, where $J$ is $+1$ at the four partitions $ijk|l$, $-1$ at the three partitions $ij|kl$, $-1$ at $0123$, and 0 elsewhere.
+\item Let $U$ be supported on the partitions in which $0$ and $1$ are in the same block, let $V$ be antisymmetric and $S$ symmetric under the exchange of the labels 0 and 1. Then $\Phi(U+tV+t^2S)=O(t^4)$ as $t\to0$.
+\end{enumerate}
+\end{proposition}
+The program expands $Z^6\Omega$, divides by $Z$, and checks the four statements as polynomial identities. For (b) it uses that $\partial_e=\sum_\pi([e]T)(\pi)\,\partial/\partial T(\pi)$ satisfies $\Phi(T\ad we)=\sum_kw^k\partial_e^k\Phi(T)/k!$, because $[e]^2=0$; the claims are $\partial_e^2\Phi=0$ and $\prod_e\partial_e\Phi=4D_0^5$.
+
+\begin{definition}
+A table $T$ is \emph{good} if $D_0(T)>0$ and all 64 coefficients of the polynomial $w\mapsto\Phi(T\ad w)$ are nonnegative.
+\end{definition}
+
+\begin{lemma}\label{lem:good}
+\begin{enumerate}[label=(\alph*)]
+\item If $D_0(T)>0$, then $T$ is good if and only if $\Phi(T\ad w)\ge0$ for all $w\in[0,\infty)^6$; it is enough to know this for $w\in(0,\infty)^6$.
+\item If $T$ is good and $v\in[0,\infty)^6$, then $T\ad v$ is good and $\Phi(T\ad v)\ge\Phi(T)\ge0$. If all $v_{ij}>0$, then $\Phi(T\ad v)>0$.
+\item If good tables $T_n$ converge to $T$ and $D_0(T)>0$, then $T$ is good.
+\item Goodness is kept by a permutation of the terminals and by a positive factor.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $p(w)=\sum_Sp_Sw^S$ be the polynomial, of degree at most 1 in each variable. If $p\ge0$ on the orthant, put $w_e=\lambda$ for $e\in S$ and $w_e=0$ otherwise; the coefficient of the highest power $\lambda^{|S|}$ is $p_S$, so $p_S\ge0$. The rest is clear, using continuity. (b) $(T\ad v)\ad w=T\ad(v+w)$, since $[e]^2=0$; a polynomial with nonnegative coefficients keeps them under the shift $w\mapsto w+v$, and $p(v)\ge p_{\text{all}}\prod v_e=4D_0^5\prod v_e$. (c) and (d) are clear.
+\end{proof}
+
+\section{Normal form and paths of good tables}\label{sec:path}
+\subsection{Reduced coordinates}
+Let $D_0(T)>0$. There are unique numbers $a_{ij}$ (six), $t_x$ (four), $f_k$ (three) and $W'$ with
+\begin{equation}\label{eq:reduced}
+T/D_0=\prod_{i<j}(\one+a_{ij}[ij])\cdot\Bigl(\one+\sum_xt_xM_{x|\text{rest}}+\sum_kf_kM_{0k|rs}+W'M_{0123}\Bigr):
+\end{equation}
+here $x|\tx{rest}$ is the partition with the blocks $\{x\}$ and $\{0,1,2,3\}\setminus\{x\}$, $a_{ij}$ is the entry of $T/D_0$ at $[ij]$, and after multiplication by the inverses $\one-a_{ij}[ij]$ no terms of rank 1 are left. If two tables are multiplied, then $D_0$ is multiplied and all the reduced coordinates are added, because a product of two factors of rank at least 2 vanishes (the maximal rank is 3). In $T\ad w$ the coordinate $a_{ij}$ becomes $a_{ij}+w_{ij}$ and the others do not change. These coordinates are the ones of the logarithm of $T/D_0$, used before by Titov and Schubr.
+
+Put $\omega=(W'-f_1-f_2-f_3)/2$, $a=\omega-t_0$, and define $3\times3$ matrices with, for $(i,j,k)$ cyclic,
+\begin{equation}\label{eq:frame}
+\begin{aligned}
+A_{ii}&=a_{jk}-t_0-t_i-f_j-f_k,& A_{ij}=A_{ji}&=-t_0-f_k,\\
+B_{ii}&=a_{0i}-t_j-t_k-f_j-f_k,& B_{ij}=B_{ji}&=t_k+f_k,\\
+D_{ii}&=\omega-t_i,\qquad D_{ij}=\omega+f_j\ (i\ne j),& Y&=-\diag(\omega+f_1,\omega+f_2,\omega+f_3).
+\end{aligned}
+\end{equation}
+($A_{ij}$, $B_{ij}$ and $D_{ij}$ are meant for all $i\ne j$, with $k$ the third index.) The numbers $(a,A,B,D,Y)$ are linear in the reduced coordinates, so they add under multiplication of tables. We call them the data of $T$ \emph{at the pivot 0}. For another pivot $x$, exchange the labels 0 and $x$ first.
+
+If $B>0$ and $j\in\R^3$ is a vector (for tables always $j=(1,1,1)$), put
+\begin{equation}\label{eq:derived}
+\begin{gathered}
+z=D\cof(B^{-1/2}),\quad y=Y\cof(B^{-1/2}),\quad w=B^{1/2}j,\quad\alpha=1+|w|^2,\\
+H=\cof(I+ww^T)=\alpha I-ww^T,\quad R=\cof z+y,\quad U=A-zHz^T,\ \ h=a+\ip{zH}R-\alpha\det z,\\
+\Psi=\det U-\ip U{RHR^T}+2\alpha\det R-h^2 .
+\end{gathered}
+\end{equation}
+
+\begin{proposition}[computer: \prog{normal\_form.py}]\label{prop:normal}
+Let $D_0(T)>0$. There is a polynomial $F$ in the 14 reduced coordinates with $\Phi(T)=4D_0^5F$. It has degree 1 in each $a_{ij}$. If $B>0$, then $F=\det B\cdot\Psi$.
+\end{proposition}
+\begin{proof}[What the program proves]
+Write $\delta=\det B$, $\mathbf J=jj^T$, $N=\alpha B-B\mathbf JB$. Inserting $\cof(B^{-1/2})=\delta^{-1/2}B^{1/2}$ in \eqref{eq:derived} gives
+\begin{gather*}
+\delta U=\delta A-DND^T=:U_1,\qquad \delta h=a\delta+\tr\bigl(D[(\alpha I-B\mathbf J)(\cof D)^T+NY]\bigr)-\alpha\det D=:h_1,\\
+\delta^2RHR^T=\cof D(\alpha\cof B-\delta\mathbf J)(\cof D)^T+\delta(X+X^T+YNY)=:Q,\quad X=\cof D(\alpha I-\mathbf JB)Y,\\
+\delta^4\det R=\det(\cof D\cof B+\delta Y),
+\end{gather*}
+so $\delta^4\Psi=\delta\det U_1-\delta\ip{U_1}Q+2\alpha\det(\cof D\cof B+\delta Y)-\delta^2h_1^2$ is a polynomial in the entries. The program expands it, divides it by $\delta^3$ without remainder, calls the quotient $F$, and compares $4F$ with $\Phi$. By \eqref{eq:frame} the matrices depend on 13 variables: $A_{ii}$, $B_{ii}$, $t_k+f_k$, $\omega+f_k$ and $a$. Changing $\omega$ by $s$ with these 13 fixed adds $s$ to each $t_x$, $-s$ to each $f_k$ and $-s$ to $W'$, and leaves the $a_{ij}$ unchanged. In \eqref{eq:reduced} this adds $sJ$ to $T/D_0$: at $0123$ the terms with a factor $a_{ij}$ cancel, since each pair $ij$ is compatible with two of the four partitions $xyz|u$ and with two of the three partitions $xy|zu$. By Proposition \ref{prop:quintic}(c) $\Phi$ does not change, so $\omega=0$ may be assumed. Both sides have degree at most 1 in each $a_{ij}$ (Proposition \ref{prop:quintic}(b)), so it is enough to compare them at the 64 points $a\in\{0,1\}^6$, with the other seven variables free.
+\end{proof}
+
+For $T=\one\ad w$ all coordinates except the $a_{ij}=w_{ij}$ vanish, so $D=Y=0$, $a=0$ and $F=\det A\det B$. Hence
+\begin{equation}\label{eq:edges}
+\Phi(\one\ad w)=4\prod_{i<j}w_{ij},\qquad\text{and }\one\ad w\text{ is good for }w\in[0,\infty)^6 .
+\end{equation}
+
+\begin{lemma}\label{lem:B}
+If $T$ is good, then $B\ge0$ at every pivot. In particular $a_{01}+a_{02}+a_{03}=j^TBj\ge0$ for $j=(1,1,1)$.
+\end{lemma}
+\begin{proof}
+For $B>0$ the three variables $A_{11},A_{22},A_{33}$ occur together only in $\det B\det U$, so the coefficient of $A_{11}A_{22}A_{33}$ in $F$ is $\det B$; as both are polynomials this holds always. Hence the coefficient of $w_{12}w_{13}w_{23}$ in $\Phi(T\ad w)$ is $4D_0^5\det(B+\diag(w_{01},w_{02},w_{03}))$. Its coefficients are the principal minors of $B$ times $4D_0^5$, and they are among the 64 coefficients. So all principal minors of $B$ are nonnegative and $B\ge0$. In $j^TBj$ the $t$ and $f$ cancel.
+\end{proof}
+
+\subsection{Regular tables}
+\begin{definition}
+$T$ is \emph{regular at the pivot 0} if $D_0>0$, $\Phi(T)>0$, $B>0$, $U>0$ and $\cof U-RHR^T>0$. For another pivot, exchange labels.
+\end{definition}
+These are strict inequalities between continuous functions, so the set of regular tables is open. For $U>0$ put $\tilde R=(\det U)^{-1/2}U^{1/2}RH^{1/2}$, and write $\tilde R=O_1\diag(r_1,r_2,r_3)O_2$ with rotations $O_1,O_2\in SO(3)$ and real $r_i$ (signed singular values). Since $\det H=\alpha^2$, we have $\det\tilde R=\alpha\det R/\det U$ and
+\begin{equation}\label{eq:psi}
+\Psi=\det U\,\bigl(1-r_1^2-r_2^2-r_3^2+2r_1r_2r_3-h^2/\det U\bigr).
+\end{equation}
+As $\cof U=\det(U)U^{-1}$, the last condition of the definition says $\tilde R\tilde R^T<I$, that is $|r_i|<1$ for all $i$.
+
+\begin{lemma}\label{lem:close}
+Let $T_n\to T$, let $T_n$ be regular at the pivot $x$, and let $D_0(T)>0$ and $\Phi(T)>0$. Then $T$ is regular at the pivot $x$.
+\end{lemma}
+\begin{proof}
+We may take $x=0$ and $D_0=1$. For $T_n$ the bracket in \eqref{eq:psi} is at most 3, and $0<U_n\le A_n$. So $0<F(T_n)\le3\det B_n\det U_n\le3\det B_n\det A_n$. In the limit $B\ge0$ and $\det B\ge F(T)/(3\det A)>0$, hence $B>0$. Now $U$ and $R$ are continuous at $T$, $U\ge0$, and $\det U\ge F(T)/(3\det B)>0$, so $U>0$. Finally $|r_i|\le1$. If, say, $|r_1|=1$, then the bracket in \eqref{eq:psi} equals $-(r_2\mp r_3)^2-h^2/\det U\le0$, which contradicts $\Phi(T)>0$.
+\end{proof}
+
+\begin{lemma}\label{lem:regular}
+\begin{enumerate}[label=(\alph*)]
+\item If $T$ is good and $\Phi(T)>0$, then $T$ is regular at all four pivots.
+\item If $T$ is regular at all four pivots, then so is $T\ad w$ for all $w\in[0,\infty)^6$; in particular $T$ is good.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By symmetry consider the pivot 0. Let all $v_{ij}>0$ and $S=T\ad v$. By Lemma \ref{lem:B}, $B(S)=B(T)+\diag(v_{01},v_{02},v_{03})>0$. For $z\ge0$ add $z$ to the weights of the pairs 12, 13, 23 and call the result $S_z$. Then $D_0(S_z)>0$ and $\Phi(S_z)>0$ by Lemma \ref{lem:good}(b). Only $A$ changes, so $U(S_z)=U(S)+zI$ while $B,R,H,h$ stay the same. For large $z$ we have $U(S_z)>0$, and $\cof U(S_z)$ grows like $z^2I$, so $S_z$ is regular. The set of $z\in[0,\infty)$ for which $S_z$ is regular is open, and closed by Lemma \ref{lem:close}. So it is $[0,\infty)$, and $S=S_0$ is regular. Let $v\to0$ and use Lemma \ref{lem:close} again.
+
+(b) It is enough to add one edge $e$, and then the six edges one after the other. Choose a terminal $x$ that is not in $e$. At the pivot $x$, adding $s$ to the weight of $e$ adds $s$ to one diagonal entry $A_{ii}$ and hence to $U_{ii}$. While the table is regular at $x$,
+\[\frac{d}{ds}\frac{\Phi}{4D_0^5}=\det B\,(\cof U-RHR^T)_{ii}>0 .\]
+Let $[0,s^*)$ be the maximal interval on which $T\ad se$ is regular at all four pivots. If $s^*<\infty$, then $\Phi(T\ad s^*e)\ge\Phi(T)>0$, so $T\ad s^*e$ is regular at the four pivots by Lemma \ref{lem:close}, and since regularity is an open condition the interval was not maximal. The last claim is Lemma \ref{lem:good}(a).
+\end{proof}
+
+\begin{corollary}[Path lemma]\label{cor:path}
+Let $T(s)$, $0\le s\le1$, be a continuous path of real tables with $D_0(T(s))>0$ and $\Phi(T(s))>0$ for all $s$. If $T(0)$ is good, then all $T(s)$ are good.
+\end{corollary}
+\begin{proof}
+By Lemma \ref{lem:regular}, a table with $D_0>0$ and $\Phi>0$ is good if and only if it is regular at the four pivots. So the set of $s$ with $T(s)$ good is open; it is closed by Lemma \ref{lem:good}(c).
+\end{proof}
+That positivity along positive shifts propagates to all derivatives of a multiaffine polynomial is part of a general theory of Fang and Ma \cite{FangMa}; the proof above does not use it.
+
+\section{The gluing theorem}\label{sec:glue}
+\begin{theorem}\label{thm:glue}
+If $T_1$ and $T_2$ are good tables, then $T_1T_2$ is good.
+\end{theorem}
+The terminals of $T_2$ may be permuted first, by Lemma \ref{lem:good}(d). The proof occupies this section. The idea: goodness at one pivot is turned into an inequality \eqref{eq:M} between a cubic polynomial and a determinant, in which the data of the two tables can be added.
+
+\subsection{The merge inequality}
+Consider data $(a,A,B,D,Y)$ with $B>0$, $A$ symmetric and $Y$ arbitrary, and a vector $j\in\R^3$; use the notation \eqref{eq:derived}. For a real $3\times3$ matrix $V$ let
+\begin{equation}\label{eq:sc}
+\scal(V)=a+\alpha\bigl(\det V+\ip z{\cof V}\bigr)+\ip{(\cof z)ww^T-yH}V .
+\end{equation}
+The data satisfy the \emph{merge inequality} if $U>0$ and
+\begin{equation}\label{eq:M}
+\scal(V)^2\le\det\bigl(A+VHV^T+zHV^T+VHz^T\bigr)\qquad\text{for all }V .
+\end{equation}
+
+\begin{lemma}\label{lem:diag}
+\begin{enumerate}[label=(\alph*)]
+\item If $B>0$, $U>0$, $\cof U-RHR^T>0$ and $\Psi>0$, then the merge inequality holds.
+\item If the merge inequality holds, then $\Psi\ge0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Put $M=(V+z)H^{1/2}$. Then $\det M=\alpha\det(V+z)$, and $\det(V+z)=\det V+\ip z{\cof V}+\ip{\cof z}V+\det z$. With $(\cof z)(\alpha I-H)=(\cof z)ww^T$ and the definition of $h$ this gives
+\[\scal(V)=\det M-\ip{RH^{1/2}}M+h,\qquad A+VHV^T+zHV^T+VHz^T=U+MM^T .\]
+Write $M=U^{1/2}M_1$ and divide by $\det U$: \eqref{eq:M} says that for all $M_1$
+\begin{equation}\label{eq:M1}
+\bigl(\det M_1-\ip{\tilde R}{M_1}+\tilde h\bigr)^2\le\det(I+M_1M_1^T),\qquad\tilde h=h/\sqrt{\det U}.
+\end{equation}
+Multiplying $M_1$ on both sides by rotations, we may assume $\tilde R=\diag(r_1,r_2,r_3)$. First let $M_1=\diag(x_1,x_2,x_3)$. The left side is the square of $x_3(x_1x_2-r_3)+(\tilde h-r_1x_1-r_2x_2)$. By the Cauchy-Schwarz inequality, with equality for a suitable $x_3$ (or in the limit $x_3\to\infty$), \eqref{eq:M1} holds for all $x_3$ if and only if $(x_1x_2-r_3)^2+(\tilde h-r_1x_1-r_2x_2)^2\le(1+x_1^2)(1+x_2^2)$, that is
+\[(\tilde h-r_1x_1-r_2x_2)^2\le1-r_3^2+x_1^2+x_2^2+2r_3x_1x_2 .\]
+This holds for all $x_1,x_2$ if and only if the quadratic form $\mathcal Q-vv^T$ is positive semidefinite, where
+\[\mathcal Q=\begin{pmatrix}1-r_3^2&0&0\\0&1&r_3\\0&r_3&1\end{pmatrix},\quad v=\begin{pmatrix}\tilde h\\-r_1\\-r_2\end{pmatrix},\quad\det(\mathcal Q-vv^T)=(1-r_3^2)\bigl(1-\textstyle\sum r_i^2+2r_1r_2r_3-\tilde h^2\bigr).\]
+
+(b) The first diagonal entry gives $r_3^2\le1$. If $r_3^2<1$, then $\det(\mathcal Q-vv^T)\ge0$ and \eqref{eq:psi} give $\Psi\ge0$. If $r_3^2=1$, replace $U$ by $(1+\eta)U$ with $\eta>0$, keeping $R,H,h$: the right side of \eqref{eq:M} in the form $\det(U+MM^T)$ grows, and $\tilde R$ is divided by $1+\eta$. So the first case applies, and $\eta\to0$ gives $\Psi\ge0$.
+
+(a) Now $|r_i|<1$, so $\mathcal Q>0$, and $\det(\mathcal Q-vv^T)>0$ means $v^T\mathcal Q^{-1}v<1$, so $\mathcal Q-vv^T>0$. Hence \eqref{eq:M1} holds for diagonal $M_1$. For general $M_1$ note that the assumptions are open conditions and \eqref{eq:M1} is a closed one; so we may assume that the $r_i^2$ are distinct. On the compact set $\{PM_1Q:P,Q\in SO(3)\}$ the determinants in \eqref{eq:M1} are constant. Let $N$ be a point of this set at which the absolute value of the left side is maximal; $N$ is a critical point of $\ip\Lambda N$, $\Lambda=\diag(r_1,r_2,r_3)$. Varying $P$ and $Q$ shows that $\Lambda N^T$ and $N^T\Lambda$ are symmetric. Then $\Lambda^2N^T=\Lambda N\Lambda=N^T\Lambda^2$, so $N$ is diagonal, and \eqref{eq:M1} holds for $N$, hence for $M_1$.
+\end{proof}
+
+\begin{lemma}\label{lem:basis}
+Let $\det P>0$. Replacing $(B,D,Y,j)$ by $(P^TBP,\,D\cof P,\,Y\cof P,\,P^{-1}j)$, with $a$ and $A$ unchanged, does not change $U$, $\Psi$, or the validity of the merge inequality.
+\end{lemma}
+\begin{proof}
+Let $B'=P^TBP$ and $Q=B^{1/2}PB'^{-1/2}$. Then $Q^TQ=I$ and $\det Q>0$, so $\cof Q=Q$. The new $z$ is $D\cof(PB'^{-1/2})=D\cof(B^{-1/2}Q)=zQ$; likewise the new $y$ is $yQ$. The new $w$ is $B'^{1/2}P^{-1}j=Q^{-1}B^{1/2}j=Q^Tw$, so the new $H$ is $Q^THQ$ and the new $R$ is $RQ$. With $V$ replaced by $VQ$ all terms in \eqref{eq:derived} and \eqref{eq:M} keep their values.
+\end{proof}
+
+\subsection{Two data sets}\label{sub:two}
+Let two data sets $(a_i,A_i,B_i,D_i,Y_i)$, $i=1,2$, satisfy the merge inequality with the same $j\ne0$. We want it for the sum. Choose a rotation $O$ such that $P=(B_1+B_2)^{-1/2}O$ makes $P^TB_1P$ diagonal; then $P^T(B_1+B_2)P=I$. By Lemma \ref{lem:basis}, applied to both data sets and to the sum, we may assume that $B_1,B_2>0$ are diagonal and $B_1+B_2=I$; the vector $j\ne0$ is then arbitrary. Let
+\[L_i=B_i^{1/2},\quad C_i=\cof L_i,\quad E=\begin{pmatrix}L_1\\L_2\end{pmatrix}\in\R^{6\times3},\quad E^TE=I,\]
+and let $z_i=D_iC_i^{-1}$, $y_i=Y_iC_i^{-1}$, $w_i=L_ij$, $\alpha_i$, $H_i$, $U_i$, $\scal_i$ belong to the data set $i$. For the sum, $B=I$, so $w=j$, $\alpha=1+|j|^2$, $H=\cof(I+jj^T)$, $z=z_1C_1+z_2C_2$, $y=y_1C_1+y_2C_2$.
+
+On $\R^6$ take the inner product $g=I+mm^T$ with $m=Ej$. On skew $6\times6$ matrices (bivectors) put
+\[\begin{gathered}\ip P{P'}_g=-\tfrac12\tr(PgP'g),\qquad[P,P']=PgP'-P'gP,\\ \tau(P,P',P'')=-\tr(PgP'gP''g)=\ip{[P,P']}{P''}_g .\end{gathered}\]
+Transposing shows $\tau(P,P',P'')=-\tau(P'',P',P)$, and $\tau$ is cyclic, so it is alternating. For $p\wedge q=pq^T-qp^T$ one finds
+\begin{gather}
+\ip{p\wedge q}{x\wedge y}_g=g(p,x)g(q,y)-g(p,y)g(q,x),\label{eq:wedge1}\\
+[p\wedge q,x\wedge y]=g(q,x)\,p\wedge y-g(q,y)\,p\wedge x-g(p,x)\,q\wedge y+g(p,y)\,q\wedge x .\label{eq:wedge2}
+\end{gather}
+Let $W_1,W_2$ be the first and the last coordinate three-plane, $\mathcal X_i=\Lambda^2W_i$ and $S=\mathcal X_1+\mathcal X_2+\{E[v]E^T:v\in\R^3\}$. For $x\in\R^3$ let $\iota_i(x)$ be the $6\times6$ matrix with $[x]$ in the $i$-th diagonal block and 0 elsewhere. For $V\in\R^{3\times3}$ define three elements $P_1,P_2,P_3$ of $S$ by
+\begin{equation}\label{eq:P}
+P_r=\iota_1(z_1^{(r)})+\iota_2(z_2^{(r)})+E[V^{(r)}]E^T,
+\end{equation}
+where $M^{(r)}$ is the $r$-th row of $M$, as a vector.
+
+\begin{lemma}\label{lem:merge}
+Let $P=(P_1,P_2,P_3)$ be as in \eqref{eq:P}, and let $\tau_1,\tau_2$ be $\tau$ composed with the $g$-orthogonal projections to $\mathcal X_1$ and $\mathcal X_2$. Put $\Gram(P)=(\ip{P_r}{P_s}_g)_{r,s=1,2,3}$.
+\begin{enumerate}[label=(\alph*)]
+\item $\mathcal X_1$ and $\mathcal X_2$ are orthogonal. In the coordinates $x\mapsto\iota_i(x)$ the inner product on $\mathcal X_i$ has matrix $H_i$, and $\tau(\iota_i(x),\iota_i(x'),\iota_i(x''))=\alpha_i\det(x,x',x'')$; this is a unit volume form.
+\item The projections of $P_1,P_2,P_3$ to $\mathcal X_i$ have as coordinates the rows of $z_i+V_i$, where $V_i=VHC_iH_i^{-1}$.
+\item $\Gram(P)=\sum_iz_iH_iz_i^T+VHV^T+zHV^T+VHz^T$.
+\item $\scal(V)=\tau(P)+\sum_{i=1,2}\bigl(\scal_i(V_i)-\tau_i(P)\bigr)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use, for vectors in $\R^3$, a $3\times3$ matrix $M$ and a positive definite $G$,
+\begin{equation}\label{eq:facts}
+\begin{gathered}
+M[x]M^T=[\cof(M)x],\qquad-\tfrac12\tr([x][y])=x\cdot y,\\
+G\bigl([x]G[x']-[x']G[x]\bigr)G=\det(G)[x\times x'],\qquad[x]G[x']-[x']G[x]=[G(x\times x')].
+\end{gathered}
+\end{equation}
+The first is clear for invertible $M$ from $(Mx)\times(My)=\cof(M)(x\times y)$ applied to $M^{-T}$, and then for all $M$. The third follows by writing the left side as $G^{1/2}\bigl[[p],[q]\bigr]G^{1/2}$ with $p=\cof(G^{1/2})x$, $q=\cof(G^{1/2})x'$, since $[p][q]-[q][p]=[p\times q]$. The last one is the third multiplied by $G^{-1}$ on both sides. If $N$ is skew, then $\tr(QN)=\frac12\tr((Q-Q^T)N)$ for every $Q$.
+
+Let $G=I+jj^T$ and $G_i=I+w_iw_i^T$, so $H=\cof G$, $H_i=\cof G_i$. The blocks of $g$ are $G_1$, $G_2$ on the diagonal and $w_1w_2^T$, $w_2w_1^T$ off the diagonal. Since $m^TE=j^T$, the $i$-th block of $gE$ is $L_iG$, and $E^TgE=G$.
+
+(a), (b), (c) By \eqref{eq:facts},
+\begin{gather*}
+\ip{\iota_i(x)}{\iota_i(y)}_g=-\tfrac12\tr([x]G_i[y]G_i)=x^TH_iy,\qquad\ip{\iota_i(x)}{E[v]E^T}_g=x^T\cof(L_iG)v=x^TC_iHv,\\
+\ip{E[v]E^T}{E[v']E^T}_g=v^THv',\qquad\ip{\iota_1(x)}{\iota_2(y)}_g=-\tfrac12\tr([x]w_1w_2^T[y]w_2w_1^T)=0,
+\end{gather*}
+the last one because $w_2^T[y]w_2=0$. This gives (c) and (b). By the third identity in \eqref{eq:facts}, $-\tr([x]G_i[x']G_i[x'']G_i)=\det(G_i)\det(x,x',x'')$, and $\det G_i=\alpha_i$. As $\det H_i=\alpha_i^2$, this is a unit volume form.
+
+(d) First we compute $\tau(P)$ by multilinearity. The contributions are as follows.
+\begin{itemize}
+\item Three terms $\iota_i$ with the same $i$: $\alpha_i\det z_i$. Three terms with $V$: $\alpha\det V$, as $\det G=\alpha$.
+\item Two terms $\iota_1(x),\iota_1(x')$ and one $\iota_2(y)$: a factor $w_2^T[y]w_2=0$. The same with 1 and 2 exchanged.
+\item One term $\iota_i(x)$ and two with $v,v'$: $-\tr([x]L_iG[v]G[v']GL_i)=-\frac12\alpha\tr([x]L_i[v\times v']L_i)=\alpha\,x^TC_i(v\times v')$. In total $\alpha\ip z{\cof V}$.
+\item Terms $\iota_i(x),\iota_i(x')$ and one with $v$: $-\tr([x]G_i[x']\,L_iG[v]GL_i)=-\frac12\tr([G_i(x\times x')][C_iHv])=(x\times x')^TG_iC_iHv$. In total $\ip{\cof(z_i)G_iC_iH}V$. Since $j^TH=j^T$ and $L_iC_i=\det(L_i)I$, we have $G_iC_iH=C_iH+\det(L_i)L_ijj^T=C_iH+\cof(C_i)jj^T$.
+\item Terms $\iota_1(x),\iota_2(x')$ and one with $v$: this is $-\tr([x]w_1w_2^T[x']L_2[Hv]L_1)$, which equals
+\[Hv\cdot\bigl(L_1(x\times L_1j)\times L_2(x'\times L_2j)\bigr)=Hv\cdot\bigl((C_1x\times j)\times(C_2x'\times j)\bigr)=(v\cdot j)\,j\cdot(C_1x\times C_2x').\]
+Here we used $L(x\times Lj)=(Cx)\times j$ for $C=\cof L$, and $(p\times j)\times(q\times j)=(j\cdot(p\times q))j$. In total this is $\ip{Kjj^T}V$ with $K=\cof(z)-\cof(z_1C_1)-\cof(z_2C_2)$, because the rows of a cofactor matrix are cross products.
+\end{itemize}
+Since $\cof(z_i)\cof(C_i)=\cof(z_iC_i)$, the sum is
+\begin{equation}\label{eq:tauP}
+\tau(P)=\sum_i\alpha_i\det z_i+\alpha\bigl(\det V+\ip z{\cof V}\bigr)+\ip{(\cof z)jj^T}V+\sum_i\ip{\cof(z_i)C_iH}V .
+\end{equation}
+By (a) and (b), $\tau_i(P)=\alpha_i\det(z_i+V_i)$. If $y_i=-\cof z_i$ and $a_i=\alpha_i\det z_i$, then \eqref{eq:sc} gives $\scal_i(V_i)=\alpha_i\det(z_i+V_i)=\tau_i(P)$, because $w_iw_i^T+H_i=\alpha_iI$; and $\scal(V)$ is the right side of \eqref{eq:tauP}. So (d) holds for these $a_i,y_i$. If $a_i$ and $y_i$ are changed by $\delta a_i$ and $\delta y_i$, then the left side of (d) changes by $\sum_i(\delta a_i-\ip{\delta y_iC_iH}V)$ and the right side by $\sum_i(\delta a_i-\ip{\delta y_iH_i}{V_i})$. These are equal, since $\ip{\delta y_iH_i}{VHC_iH_i^{-1}}=\tr(\delta y_i^TVHC_i)=\ip{\delta y_iC_iH}V$.
+\end{proof}
+
+\begin{proposition}\label{prop:comass}
+For all $s_1,s_2\in\{1,-1\}$ and all $c_1,c_2,c_3\in S$,
+\[|(\tau+(s_1-1)\tau_1+(s_2-1)\tau_2)(c_1,c_2,c_3)|\le\sqrt{\det\Gram(c_1,c_2,c_3)}.\]
+\end{proposition}
+The proof is in Sections \ref{sub:c0} to \ref{sub:c}. First we finish the argument.
+
+\begin{lemma}\label{lem:sum}
+If two data sets with $B_i>0$ satisfy the merge inequality with the same $j\neq0$, so does their sum.
+\end{lemma}
+\begin{proof}
+Use the normalisation above. By Lemma \ref{lem:merge}(c),
+\begin{equation}\label{eq:total}
+A+VHV^T+zHV^T+VHz^T=U_1+U_2+\Gram(P).
+\end{equation}
+For $V=-z$ the left side is $U$, so $U>0$. Fix $V$. Put $\rho=\tau-\tau_1-\tau_2$ and $\Gamma_i=U_i+(z_i+V_i)H_i(z_i+V_i)^T>0$; this is the matrix on the right side of \eqref{eq:M} for the data set $i$ at $V_i$. So $|\scal_i(V_i)|\le\sqrt{\det\Gamma_i}$, and by Lemma \ref{lem:merge}(d)
+\begin{equation}\label{eq:sumbound}
+|\scal(V)|\le|\rho(P)|+\sqrt{\det\Gamma_1}+\sqrt{\det\Gamma_2}.
+\end{equation}
+Decompose each $P_r$ orthogonally into its parts in $\mathcal X_1$, in $\mathcal X_2$ and a rest. In orthonormal coordinates let the parts in $\mathcal X_i$ be the rows of a $3\times3$ matrix $\Xi_i$. Then $\Xi_i\Xi_i^T\le\Gamma_i$, so $\Xi_i=\Gamma_i^{1/2}Q_i$ with $Q_iQ_i^T\le I$. Consider $\rho$ as a function of $Q_1,Q_2$ with fixed rest. In $\rho$ the terms with three parts in $\mathcal X_1$ cancel. Terms with exactly two parts in $\mathcal X_1$ vanish, since $[\mathcal X_1,\mathcal X_1]\subseteq\mathcal X_1$ is orthogonal to $\mathcal X_2$ and to the rest. So $\rho$ is affine in $Q_1$, and likewise in $Q_2$. By the singular value decomposition a matrix $Q$ with $QQ^T\le I$ is a convex combination of orthogonal matrices, so we can replace first $Q_1$ and then $Q_2$ by an orthogonal matrix without decreasing $|\rho|$. Let $P'$ be the resulting triple in $S$. As $\tau_1$ and $\tau_2$ are unit volume forms, $|\tau_i(P')|=\sqrt{\det\Gamma_i}$. Hence for suitable signs, by Proposition \ref{prop:comass},
+\[|\scal(V)|\le|\rho(P')|+|\tau_1(P')|+|\tau_2(P')|=|(\rho+s_1\tau_1+s_2\tau_2)(P')|\le\sqrt{\det\Gram(P')} .\]
+Finally $\Gram(P')=\Gamma_1+\Gamma_2+\Gram(\text{rest})=U_1+U_2+\Gram(P)$, and \eqref{eq:total} gives \eqref{eq:M}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:glue}]
+Let $v,v'\in(0,\infty)^6$ and $S_1=T_1\ad v$, $S_2=T_2\ad v'$. By Lemma \ref{lem:good}(b) they are good with $\Phi>0$, so they are regular at the pivot 0 (Lemma \ref{lem:regular}). By Lemma \ref{lem:diag}(a) their data satisfy the merge inequality with $j=(1,1,1)$. The data of $S_1S_2$ are the sums of the data. By Lemma \ref{lem:sum} they satisfy the merge inequality, so $\Psi(S_1S_2)\ge0$ by Lemma \ref{lem:diag}(b), and $\Phi(S_1S_2)=4D_0^5\det(B_1+B_2)\Psi\ge0$ by Proposition \ref{prop:normal}. Now $S_1S_2=(T_1T_2)\ad(v+v')$, and $v+v'$ is an arbitrary point of $(0,\infty)^6$. Since $D_0(T_1T_2)=D_0(T_1)D_0(T_2)>0$, Lemma \ref{lem:good}(a) shows that $T_1T_2$ is good.
+\end{proof}
+
+\subsection{Proof of Proposition \ref{prop:comass}: orthogonal planes}\label{sub:c0}
+We need Proposition \ref{prop:comass} for the space $S$ of Section \ref{sub:two}, but the proof goes through a family of similar spaces. Let $g$ be an inner product on a six-dimensional space, $\mathcal A,\mathcal B$ complementary three-planes, $\varphi:\mathcal A\to\mathcal B$ an isomorphism with graph $\mathcal G_\varphi$, and
+\[S=\Lambda^2\mathcal A+\Lambda^2\mathcal B+\Lambda^2\mathcal G_\varphi.\]
+Write $\tau_1,\tau_2$ for $\tau$ composed with the orthogonal projections to $\Lambda^2\mathcal A$ and $\Lambda^2\mathcal B$. In this subsection $\mathcal A\perp\mathcal B$.
+
+\paragraph{Coordinates.} By the singular value decomposition there are orthonormal bases $E_i$ of $\mathcal A$ and $F_i$ of $\mathcal B$ with $\varphi(E_i)=r_iF_i$, $r_i>0$. For $(i,j,k)$ cyclic put
+\[x_i=E_k\wedge E_j,\quad y_i=F_k\wedge F_j,\quad Z_i=\frac{r_kF_k\wedge E_j+r_jE_k\wedge F_j}{\sqrt{r_j^2+r_k^2}} .\]
+These nine elements are orthonormal, and since
+\begin{equation}\label{eq:lift}
+(E_k+r_kF_k)\wedge(E_j+r_jF_j)=x_i+r_jr_ky_i+\sqrt{r_j^2+r_k^2}\,Z_i
+\end{equation}
+they form a basis of $S$. Put $t_i=r_i^{-2}$ and
+\[d_i=t_j+t_k,\quad l_i=d_i^{-1/2},\quad m_i=\sqrt{t_jt_k}\,l_i,\quad a_i=m_jm_k/t_i,\quad b_i=t_il_jl_k .\]
+From \eqref{eq:wedge2}, $[x_i,x_j]=x_k$, $[y_i,y_j]=y_k$, $[x_i,y_j]=0$ and $[Z_i,Z_j]=a_kx_k+b_ky_k$ (for instance $[Z_1,Z_2]=(r_3^2x_3+r_1r_2y_3)/\sqrt{(r_2^2+r_3^2)(r_1^2+r_3^2)}$). So if a triple of elements of $S$ has coordinates $x^{(r)},y^{(r)},z^{(r)}\in\R^3$, collected as the columns of $3\times3$ matrices $\mathbf X,\mathbf Y,\mathbf Z$, then $\omega_s:=\tau+(s_1-1)\tau_1+(s_2-1)\tau_2$ is
+\begin{equation}\label{eq:form}
+\omega_s=s_1\det\mathbf X+s_2\det\mathbf Y+\ip{\diag(a)\mathbf X+\diag(b)\mathbf Y}{\cof\mathbf Z}.
+\end{equation}
+
+\paragraph{Two columns.} Let $c_1=(x,y,u)$ and $c_2=(x',y',v)$ be the coordinates of two elements, with $u,v$ orthonormal, and $n=u\times v$. Put $r=(x,y)$ and $r'=(x',y')$ in $\R^6$, $\mathbf G=(\diag(a)\,|\,\diag(b))\in\R^{3\times6}$, and
+\[W=xy'^T-x'y^T,\quad W^\circ=-\diag(m)[n]\diag(l),\quad\mathbf H_s=\begin{pmatrix}s_1[\diag(a)n]&W^\circ\\-W^{\circ T}&s_2[\diag(b)n]\end{pmatrix}.\]
+Let $\kappa_s\in S$ represent the linear form $c\mapsto\omega_s(c_1,c_2,c)$, and for elements of $S$ put $|c_1\wedge c_2|^2:=|c_1|^2|c_2|^2-\ip{c_1}{c_2}^2$. By \eqref{eq:form} its coordinates are
+\[s_1x\times x'+\diag(a)n,\qquad s_2y\times y'+\diag(b)n,\qquad \mathbf t=p\times v+u\times q,\quad p=\mathbf Gr,\ q=\mathbf Gr' .\]
+We have $a_i^2+b_i^2+m_j^2l_k^2+m_k^2l_j^2=(t_jt_k+t_i^2+t_it_k+t_it_j)/(d_jd_k)=1$, hence $1-|\diag(a)n|^2-|\diag(b)n|^2=\sum_in_i^2(m_j^2l_k^2+m_k^2l_j^2)=\|W^\circ\|^2$. Also $|c_1\wedge c_2|^2=(|r|^2+1)(|r'|^2+1)-(r\cdot r')^2=|x\times x'|^2+|y\times y'|^2+\|W\|^2+|r|^2+|r'|^2+1$. Subtracting and using $x^T[c]x'=-c\cdot(x\times x')$ we get
+\begin{equation}\label{eq:85}
+|c_1\wedge c_2|^2-|\kappa_s|^2=\|W-W^\circ\|^2+Q_s,\qquad Q_s=|r|^2+|r'|^2+2r^T\mathbf H_sr'-|\mathbf t|^2 .
+\end{equation}
+
+\begin{lemma}\label{lem:Q}
+$Q_s\ge0$ for all $t\in(0,\infty)^3$, all orthonormal $u,v$, all $r,r'\in\R^6$ and all four sign pairs.
+\end{lemma}
+\begin{proof}
+In the orthonormal basis $u,v,n$ the vector $\mathbf t$ has components $-p\cdot n$, $-q\cdot n$, $p\cdot u+q\cdot v$. Let $\zeta=r+ir'\in\mathbb C^6$. Then $\zeta^*(I-i\mathbf H_s)\zeta=|r|^2+|r'|^2+2r^T\mathbf H_sr'$, $|n^T\mathbf G\zeta|^2=(p\cdot n)^2+(q\cdot n)^2$ and $\re\bigl((u-iv)^T\mathbf G\zeta\bigr)=p\cdot u+q\cdot v$. Since $(u+iv)(u+iv)^*=I-nn^T+i[n]$,
+\begin{equation}\label{eq:K}
+\begin{gathered}
+Q_s\ge\zeta^*K_s\zeta,\qquad K_s=M_s-N_1-N_2,\qquad M_s=I-i\mathbf H_s,\\
+N_1=\mathbf G^Tnn^T\mathbf G,\qquad N_2=\mathbf G^T(I-nn^T+i[n])\mathbf G .
+\end{gathered}
+\end{equation}
+We show $K_s\ge0$. The real skew matrix $\mathbf H_s$ has Frobenius norm $\|\mathbf H_s\|^2=2\sum_in_i^2(a_i^2+b_i^2+m_j^2l_k^2+m_k^2l_j^2)=2$, and its singular values come in equal pairs. So its operator norm is at most 1 and $M_s\ge0$. By Lemma \ref{lem:dets} below $\det M_s$ is not identically zero on the connected real-analytic manifold of all $(t,n)$, so $M_s>0$ on a dense set, and it is enough to prove $K_s\ge0$ there. Let $g_1=\mathbf G^Tn$, $g_2=\mathbf G^T(u+iv)$, so $N_1=g_1g_1^*$, $N_2=g_2g_2^*$, and let $\Gamma=(g_p^*M_s^{-1}g_q)_{p,q=1,2}$. By the Schur complement $K_s\ge0$ if and only if $I-\Gamma\ge0$, and
+\[\frac{\det(M_s-N_1)}{\det M_s}=1-\Gamma_{11},\quad\frac{\det(M_s-N_2)}{\det M_s}=1-\Gamma_{22},\quad\frac{\det K_s}{\det M_s}=\det(I-\Gamma).\]
+By Lemma \ref{lem:dets}: if $s=(1,1)$, all three vanish, so $\Gamma_{12}=0$ and $I-\Gamma=0$. If exactly one sign is $-1$, then $1-\Gamma_{11}>0$ and $\det(I-\Gamma)=0$, so $I-\Gamma\ge0$. If $s=(-1,-1)$, then $1-\Gamma_{11}>0$ and $\det(I-\Gamma)>0$, so $I-\Gamma>0$.
+\end{proof}
+
+\begin{lemma}[computer: \prog{comass.py}]\label{lem:dets}
+Let $|n|=1$, $\mathbf p=t_1t_2t_3$, $\mathbf q=d_1d_2d_3$, and let $\mathbf S=\diag(1/m_1,1/m_2,1/m_3,1/l_1,1/l_2,1/l_3)$. For each sign pair $\det M_s$ is not identically zero, and
+\begin{align*}
+s=(1,1):&\quad\det(M_s-N_1)=\det(M_s-N_2)=\det(M_s-N_1-N_2)=0;\\
+s=(-1,1),(1,-1):&\quad\det\mathbf S(M_s-N_1)\mathbf S=4f_sg_s^2/(\mathbf p\mathbf q),\qquad\det(M_s-N_1-N_2)=0;\\
+s=(-1,-1):&\quad\det(M_s-N_1)=\tfrac{4\mathbf p}{\mathbf q}\det M_s,\qquad\det(M_s-N_1-N_2)=\tfrac{16\mathbf p^2}{\mathbf q^2}\det M_s .
+\end{align*}
+Here $f_s,g_s$ are positive: with sums over the three cyclic $(i,j,k)$,
+\begin{gather*}
+f_{(-1,1)}=\sum t_j^2t_k^2(1-n_i^2)+2\mathbf p\sum t_in_i^2,\qquad g_{(-1,1)}=\sum t_i(1-n_i^2),\\
+f_{(1,-1)}=\sum t_i^2(1-n_i^2)+2\sum t_jt_kn_i^2,\qquad g_{(1,-1)}=\sum t_jt_k(1-n_i^2).
+\end{gather*}
+\end{lemma}
+The entries of $\mathbf SM_s\mathbf S$ are polynomials in $t_i,1/t_i,n_i$: the diagonal blocks are $\diag(d_i/(t_jt_k))-is_1[(n_i/t_i)_i]$ and $\diag(d_i)-is_2[(t_in_i)_i]$, the other two are $i[n]$; and $\mathbf G\mathbf S=\mathbf q^{-1/2}(\diag(d_i)\,|\,\diag(t_id_i))$. The program expands the determinants and compares both sides modulo $n_1^2+n_2^2+n_3^2=1$.
+
+\begin{lemma}\label{lem:c0}
+Let $\mathcal A\perp\mathcal B$. For $c\in S$ let $\pi_1c,\pi_2c$ be the projections to $\Lambda^2\mathcal A$, $\Lambda^2\mathcal B$, and $c^\circ$ the element of $\Lambda^2\mathcal G_\varphi$ with the same part orthogonal to $\Lambda^2\mathcal A+\Lambda^2\mathcal B$ as $c$. For $c_1,c_2\in S$ put
+\[W(c_1,c_2)=\pi_1c_1\otimes\pi_2c_2-\pi_1c_2\otimes\pi_2c_1,\qquad W^\circ=W(c_1^\circ,c_2^\circ).\]
+If the orthogonal parts of $c_1$ and $c_2$ are linearly independent, then for all sign pairs
+\[|\omega_s(c_1,c_2,\cdot)|_S|^2\le|c_1\wedge c_2|^2-\|W-W^\circ\|^2 .\]
+\end{lemma}
+\begin{proof}
+If $(c_1,c_2)$ is replaced by two linear combinations, with a coefficient matrix of determinant $\delta$, all three terms are multiplied by $\delta^2$. So we may assume that the orthogonal parts have orthonormal coordinate vectors $u,v$. By \eqref{eq:lift} the element with orthogonal part $\sum u_iZ_i$ in $\Lambda^2\mathcal G_\varphi$ has the coordinates $(u_i/\sqrt{r_j^2+r_k^2})_i=\diag(m)u$ in $\Lambda^2\mathcal A$ and $(u_ir_jr_k/\sqrt{r_j^2+r_k^2})_i=\diag(l)u$ in $\Lambda^2\mathcal B$. So $W^\circ=\diag(m)(uv^T-vu^T)\diag(l)=-\diag(m)[u\times v]\diag(l)$, as in \eqref{eq:85}, and the claim is \eqref{eq:85} with Lemma \ref{lem:Q}.
+\end{proof}
+
+\subsection{Proof of Proposition \ref{prop:comass}: the general case}\label{sub:c}
+\paragraph{Shape of the space.} In Section \ref{sub:two} take $\mathcal A=W_1$, $\mathcal B=W_2$ and $\varphi=L_2L_1^{-1}$. The graph $\mathcal G_\varphi$ is the range of $E$. For $x\in W_1$, $y\in W_2$ we have $g(x,y)=(x\cdot L_1j)(L_2j\cdot y)$. The orthogonal complement of $L_1j$ in $W_1$ is the same for $g$ and for the standard inner product, so it is $g$-orthogonal to $W_2$; likewise with 1 and 2 exchanged. And $\varphi(L_1j)=L_2j$. Let $\mathbf a$ and $\mathbf b$ be the $g$-unit vectors in the directions of $L_1j\in W_1$ and $L_2j\in W_2$, and $c=g(\mathbf a,\mathbf b)$; then $0<c<1$. If $\varphi$ is multiplied by a positive number, $S$ does not change, because in $\Lambda^2\mathcal G_\varphi$ only the part mixed between $\mathcal A$ and $\mathcal B$ is rescaled, modulo $\Lambda^2\mathcal A+\Lambda^2\mathcal B$. So we may assume $\varphi(\mathbf a)=\mathbf b$. Let $\mathcal A_t$, $\mathcal B_t$ be the orthogonal complements of $\mathbf a$ in $\mathcal A$ and of $\mathbf b$ in $\mathcal B$, $e_1,e_2$ a basis of $\mathcal A_t$, and write $\varphi(e_i)=f_i+p_i\mathbf b$ with $f_i\in\mathcal B_t$; $f_1,f_2$ are independent.
+
+Now keep the vectors and let the inner product vary: let $g_c$, $0\le c<1$, be the inner product for which $\R \mathbf a+\R \mathbf b$, $\mathcal A_t$, $\mathcal B_t$ are orthogonal to each other, with the given inner products on $\mathcal A_t$, $\mathcal B_t$, $|\mathbf a|=|\mathbf b|=1$ and $g_c(\mathbf a,\mathbf b)=c$. The space $S$ does not depend on $c$, and at $c=0$ Section \ref{sub:c0} applies. We compare $c$ with 0. Put $\bar c=\sqrt{1-c^2}$,
+\[\mathbf U=(\mathbf b-c\,\mathbf a)/\bar c,\quad\mathbf V=(\mathbf a-c\,\mathbf b)/\bar c,\quad K=\mathbf a\wedge\mathbf b/\bar c=\mathbf a\wedge\mathbf U=-\mathbf b\wedge\mathbf V,\quad Z_i=\mathbf U\wedge e_i+\mathbf V\wedge f_i+p_iK\]
+for $i=1,2$, and $\mathcal E=e_1\wedge f_2-e_2\wedge f_1$. Then $g(\mathbf a,\mathbf U)=g(\mathbf b,\mathbf V)=0$, $g(\mathbf a,\mathbf V)=g(\mathbf b,\mathbf U)=\bar c$, $g(\mathbf U,\mathbf V)=-c$. By \eqref{eq:wedge1}, for every $c$ the spaces
+\[\Lambda^2\mathcal A,\quad\Lambda^2\mathcal B,\quad\mathbf U\wedge\mathcal A_t,\quad\mathbf V\wedge\mathcal B_t,\quad\R K,\quad\mathcal A_t\wedge\mathcal B_t\]
+are orthogonal to each other, and the inner products of $\mathbf a\wedge x$, $\mathbf b\wedge y$, $\mathbf U\wedge x$, $\mathbf V\wedge y$, $x\wedge y$, $K$ ($x\in\mathcal A_t$, $y\in\mathcal B_t$) among themselves do not depend on $c$. We call the coefficients with respect to such elements simply coefficients.
+
+With $\hat g_i=e_i+f_i+p_i\mathbf b$ we have $(\mathbf a+\mathbf b)\wedge\hat g_i=\bar cZ_i+(1+c)(\mathbf a\wedge e_i+\mathbf b\wedge f_i)$, so $Z_i\in S$; and $\hat g_1\wedge\hat g_2$ is, modulo $\Lambda^2\mathcal A+\Lambda^2\mathcal B$,
+\[D^0=\mathcal E+\bar cR_0,\qquad R_0=p_2\,e_1\wedge\mathbf U-p_1\,e_2\wedge\mathbf U .\]
+Let $\mathcal Z=\R Z_1+\R Z_2$, let $R$ be $R_0$ minus its orthogonal projection to $\mathcal Z$, and $D=\mathcal E+\bar cR$. As $\mathcal E\perp\mathcal Z$, we get the orthogonal decomposition
+\begin{equation}\label{eq:decomp}
+S=\Lambda^2\mathcal A\ \oplus\ \Lambda^2\mathcal B\ \oplus\ \mathcal Z\ \oplus\ \R D,\qquad|D|^2=|\mathcal E|^2+\bar c^2|R|^2,
+\end{equation}
+where the coefficients of $Z_1,Z_2,\mathcal E,R$ do not depend on $c$, and $\mathcal E\ne0$.
+
+\paragraph{The bracket.} Let $c_1=X_0+Y_0+Z_1$ and $c_2=X_1+Y_1+Z_2$ with $X_i\in\Lambda^2\mathcal A$, $Y_i\in\Lambda^2\mathcal B$. Write $X_i=\mathbf a\wedge x_i+\xi_i\varepsilon$ and $Y_i=\mathbf b\wedge y_i+\eta_i\varepsilon'$ with $x_i\in\mathcal A_t$, $y_i\in\mathcal B_t$ and $\varepsilon,\varepsilon'$ spanning $\Lambda^2\mathcal A_t$, $\Lambda^2\mathcal B_t$. We claim
+\begin{equation}\label{eq:bracket}
+[c_1,c_2]=\Lambda+c\,(\mathcal E-O)+\bar cR_1+R_2,\qquad O=x_0\wedge y_1-x_1\wedge y_0,
+\end{equation}
+with $\Lambda\in\Lambda^2\mathcal A+\Lambda^2\mathcal B$, $R_1\in\mathcal A_t\wedge\mathcal B_t$, $R_2\in\mathbf U\wedge\mathcal A_t+\mathbf V\wedge\mathcal B_t+\R K$, whose coefficients do not depend on $c$. This follows from \eqref{eq:wedge2} term by term:
+\begin{itemize}
+\item $[X_0,X_1]\in\Lambda^2\mathcal A$ and $[Y_0,Y_1]\in\Lambda^2\mathcal B$, with coefficients independent of $c$. As $g(\mathbf a,\mathbf b)=c$, $[\mathbf a\wedge x,\mathbf b\wedge y]=-c\,x\wedge y$, and $\varepsilon$ commutes with $\Lambda^2\mathcal B$; so $[X_0,Y_1]+[Y_0,X_1]=-c\,O$.
+\item $[\mathbf a\wedge x,Z_i]=-\bar c\,x\wedge f_i-g(x,e_i)K+p_i\,\mathbf U\wedge x$ and $[\mathbf b\wedge y,Z_i]=-\bar c\,y\wedge e_i+g(y,f_i)K-p_i\,\mathbf V\wedge y$. Moreover $[\varepsilon,Z_i]=[\varepsilon,\mathbf U\wedge e_i]\in\mathbf U\wedge\mathcal A_t$ and $[\varepsilon',Z_i]\in\mathbf V\wedge\mathcal B_t$, with coefficients independent of $c$.
+\item $[Z_1,Z_2]=c\,\mathcal E-e_1\wedge e_2-f_1\wedge f_2+\mathbf a\wedge(p_1e_2-p_2e_1)+\mathbf b\wedge(p_2f_1-p_1f_2)$.
+\end{itemize}
+
+\paragraph{Comparison with $c=0$.} Let $\kappa_s(c)\in S$ represent $\omega_s(c_1,c_2,\cdot)$ on $S$ for the inner product $g_c$. It is the projection to $S$ of $[c_1,c_2]+(s_1-1)[X_0,X_1]+(s_2-1)[Y_0,Y_1]$. By \eqref{eq:bracket} its part in $\Lambda^2\mathcal A+\Lambda^2\mathcal B+\mathcal Z$ has a norm that does not depend on $c$. Its component along $D$ is given by
+\[\ip{[c_1,c_2]}D=c\,\ip{\mathcal E}{\mathcal E-O}+\bar c\,\sigma,\qquad\sigma=\ip{R_1}{\mathcal E}+\ip{R_2}R ,\]
+and the signs do not enter, as $D\perp\Lambda^2\mathcal A+\Lambda^2\mathcal B$. Let $\mu=\ip{\mathcal E}{O-\mathcal E}$ and $N=|\mathcal E|^2+|R|^2$, which is $|D|^2$ at $c=0$. By the Cauchy-Schwarz inequality
+\begin{equation}\label{eq:cs}
+\frac{(\bar c\sigma-c\mu)^2}{\bar c^2N+c^2|\mathcal E|^2}\le\frac{\sigma^2}N+\frac{\mu^2}{|\mathcal E|^2},\qquad \bar c^2N+c^2|\mathcal E|^2=|D|^2 .
+\end{equation}
+At $c=0$ the element of $\Lambda^2\mathcal G_\varphi$ with orthogonal part $Z_i$ is $(\mathbf a+\mathbf b)\wedge\hat g_i=Z_i+\mathbf a\wedge e_i+\mathbf b\wedge f_i$. Let $\mathcal M:\Lambda^2\mathcal A\otimes\Lambda^2\mathcal B\to\mathcal A_t\wedge\mathcal B_t$ send $(\mathbf a\wedge x)\otimes(\mathbf b\wedge y)$ to $x\wedge y$, and tensors with a factor $\varepsilon$ or $\varepsilon'$ to 0. In the notation of Lemma \ref{lem:c0}, $\mathcal M(W)=O$ and $\mathcal M(W^\circ)=\mathcal E$. Since $\mathcal M$ is a partial isometry, $|\mu|\le|\mathcal E|\,\|W-W^\circ\|$. With \eqref{eq:cs} and Lemma \ref{lem:c0},
+\[|\kappa_s(c)|^2\le|\kappa_s(0)|^2+\|W-W^\circ\|^2\le|c_1\wedge c_2|^2 .\]
+Here $c_1,c_2$ at $c=0$ are the elements with the same coefficients. The last expression is computed at $c=0$, but it does not depend on $c$. So we have shown
+\begin{equation}\label{eq:twocol}
+|\kappa_s(c)|^2\le|c_1\wedge c_2|^2
+\end{equation}
+for $c_1,c_2$ as above. Under linear combinations with determinant $\delta$ both sides are multiplied by $\delta^2$, so \eqref{eq:twocol} holds for all $c_1,c_2\in\Lambda^2\mathcal A+\Lambda^2\mathcal B+\mathcal Z$ whose parts in $\mathcal Z$ are independent, and by continuity for all $c_1,c_2$ in this space.
+
+\paragraph{Three columns.} Let $c_1,c_2,c_3\in S$ be linearly independent (otherwise both sides of the proposition vanish). Their span meets the space $\Lambda^2\mathcal A+\Lambda^2\mathcal B+\mathcal Z$, which has codimension 1 in $S$, in at least two dimensions, so after a change of basis of the span we may assume that $c_1,c_2$ lie in it. Let $c_3'$ be the part of $c_3$ orthogonal to $c_1,c_2$. Then $|\omega_s(c_1,c_2,c_3)|=|\omega_s(c_1,c_2,c_3')|\le|\kappa_s(c)||c_3'|\le|c_1\wedge c_2||c_3'|=\sqrt{\det\Gram(c_1,c_2,c_3)}$. This proves Proposition \ref{prop:comass}, and with it Theorem \ref{thm:glue}.\hfill$\square$
+
+\section{A Hermitian matrix, and negative correlation}\label{sec:herm}
+Let $T$ have nonnegative entries and $D_0(T)>0$. We single out the terminal 0. With $(i,j,k)$ cyclic let $p_i=P_{jk}$, $m=p_1p_2p_3$, and suppose $m>0$. Put
+\[u_i=A_i=p_iP_{0i},\quad h=H_0/\sqrt m,\quad\beta_i=H_i\sqrt m/p_i,\quad\gamma_i=-d_i/2 .\]
+Then \eqref{eq:omega} reads
+\begin{equation}\label{eq:omega4}
+\tfrac14\Omega=(1-h^2)u_1u_2u_3-\sum_iu_i(\gamma_i^2+2h\beta_i\gamma_i+\beta_i^2)+2\Bigl(\gamma_1\gamma_2\gamma_3-\sum_i\gamma_i\beta_j\beta_k-2h\beta_1\beta_2\beta_3\Bigr).
+\end{equation}
+If $h<1$, put $g=\sqrt{1-h^2}$, $z_i=\gamma_i+(h+ig)\beta_i$ and let $\mathcal H(T)$ be the Hermitian $3\times3$ matrix with
+\begin{equation}\label{eq:H}
+\mathcal H_{ii}=g\,u_i,\qquad\mathcal H_{23}=(g+ih)z_1,\quad\mathcal H_{31}=z_2,\quad\mathcal H_{12}=z_3 .
+\end{equation}
+
+\begin{lemma}\label{lem:herm}
+Suppose $h<1$. Then $\det\mathcal H=\frac g4\Omega$.
+\end{lemma}
+\begin{proof}
+$|g+ih|=1$ and $|z_i|^2=\gamma_i^2+2h\beta_i\gamma_i+\beta_i^2$. With $h+ig=e^{i\theta}$ we have $g+ih=ie^{-i\theta}$, so the real part of $(g+ih)(h+ig)^n=ie^{i(n-1)\theta}$ is $g,\,0,\,-g,\,-2gh$ for $n=0,1,2,3$. Hence $\re(\mathcal H_{12}\mathcal H_{23}\mathcal H_{31})=g(\gamma_1\gamma_2\gamma_3-\sum\gamma_i\beta_j\beta_k-2h\beta_1\beta_2\beta_3)$, and $\det\mathcal H=g^3u_1u_2u_3-g\sum u_i|z_i|^2+2\re(\mathcal H_{12}\mathcal H_{23}\mathcal H_{31})$ is $g$ times \eqref{eq:omega4}.
+\end{proof}
+
+\begin{lemma}\label{lem:PD}
+Let $T$ be a good table with nonnegative entries, $\Phi(T)>0$ and $P_{12},P_{13},P_{23}>0$. Then $h<1$ and $\mathcal H(T)>0$.
+\end{lemma}
+\begin{proof}
+We join $T$ to a table with tiny weights, inside the set of tables with nonnegative entries, $D_0>0$, $P_{jk}>0$ and $\Phi>0$. Assume $D_0(T)=1$ and let $\bar\rho=(\rho,\dots,\rho)$. First go from $T$ to $T\ad\bar\rho$ by increasing the weight; $\Phi$ stays positive by Lemma \ref{lem:good}(b). Then go through $((1-s)T+s\one)\ad\bar\rho$, $0\le s\le1$; by Proposition \ref{prop:quintic}(b) $\Phi$ is $4\rho^6$ plus terms of lower degree in $\rho$ with coefficients bounded uniformly in $s$, so it is positive if $\rho$ was chosen large. Then decrease the weight in $\one\ad\bar\rho$ to a tiny value; $\Phi=4\rho^6>0$ by \eqref{eq:edges}. All $P_{jk}$ are positive in the last two parts because $\rho>0$.
+
+As $\rho\to0$, the table $\one\ad\bar\rho$ has $P_{ij}=\rho+O(\rho^2)$, $H_i=3\rho^2+O(\rho^3)$, $F_k=\rho^2+O(\rho^3)$ and $W=O(\rho^3)$. So $h=O(\rho^{1/2})$, $u_i=\rho^2+O(\rho^3)$, $\ell_k=2\rho^2+O(\rho^3)$, $d_k=O(\rho^3)$ and $\beta_i=O(\rho^{5/2})$. Hence $\rho^{-2}\mathcal H\to I$, and at this end of the path $h<1$ and $\mathcal H>0$.
+
+Now go back along the path towards $T$. As long as $h<1$, $\det\mathcal H=\frac g4\Omega>0$, so $\mathcal H$ stays positive definite. Suppose that $h$ reaches 1 at some point, for the first time. There $\mathcal H$ (which is continuous) is positive semidefinite with diagonal entries $gu_i=0$, so $z_i=\gamma_i+\beta_i=0$ for all $i$. But for $h=1$ and $\gamma_i=-\beta_i$ the right side of \eqref{eq:omega4} is $0+2(-1+3-2)\beta_1\beta_2\beta_3=0$, so $\Omega=0$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Convexity on a fibre]\label{lem:fibre}
+Let $T_1,\dots,T_n$ be good tables with nonnegative entries and $\Phi(T_\nu)>0$. Suppose that forgetting the terminal 0 gives the same table on $\{1,2,3\}$ for all of them, with $P_{12},P_{13},P_{23}>0$. Then every convex combination of the $T_\nu$ is good and has $\Phi>0$.
+\end{lemma}
+\begin{proof}
+By induction it is enough to take $n=2$. Along the segment from $T_1$ to $T_2$ the total $Z$, the $p_i$, $H_0$, and with them $m,h,g$, are constant. The quantities $P_{0i}$, $H_i$ ($i\ne0$), $W$, $F_k$ are affine in the table, so $A_k=p_kP_{0k}$, $\ell_k$, $d_k$, $\beta_i$, $\gamma_i$ are affine, and so is $\mathcal H$. By Lemma \ref{lem:PD} $\mathcal H>0$ at both ends, hence on the segment. So $\Omega>0$ there by Lemma \ref{lem:herm}, and $\Phi=Z^5\Omega>0$. As $D_0>0$ on the segment, the path lemma applies.
+\end{proof}
+
+\begin{proposition}\label{prop:nc}
+Let $G$ be a graph with distinct vertices $a,b,c,d$ and suppose that its table with the terminals $(0,1,2,3)=(a,b,c,d)$ is good. Let $\tilde G$ be $G$ with two additional edges $e=ab$ and $f=cd$ of positive weights. Then \eqref{eq:nc} holds in $\tilde G$.
+\end{proposition}
+\begin{proof}
+Let $r,s$ be the weights of $e,f$. Relative to the forests that avoid $e$ and $f$, the forests of $\tilde G$ have total weight $1+r\mathbf b+s\mathbf c+rs\,\mathbf d$. Here $\mathbf b=1-P_{01}$ and $\mathbf c=1-P_{23}$, since an edge can be added exactly if its ends are not yet connected. Both can be added exactly if $0\nsim1$, $2\nsim3$ and the partition is neither $02|13$ nor $03|12$, so $\mathbf d=(1-P_{01}-P_{23}+W+F_1)-F_2-F_3$. The inequality \eqref{eq:nc} says $rs\mathbf d(1+r\mathbf b+s\mathbf c+rs\mathbf d)\le(r\mathbf b+rs\mathbf d)(s\mathbf c+rs\mathbf d)$, that is $\mathbf d\le\mathbf b\mathbf c$. And
+\[\mathbf b\mathbf c-\mathbf d=P_{01}P_{23}-W-F_1+F_2+F_3=\ell_1 .\]
+So we have to show $\ell_1\ge0$ for the table $T$ of $G$. By continuity it is enough to show it for $T\ad v$ with $v\in(0,\infty)^6$. This table is good, has $\Phi>0$ and positive $P_{ij}$. By Lemma \ref{lem:PD} the minor of $\mathcal H$ with rows 2, 3 is positive: $|z_1|^2<g^2u_2u_3$. The imaginary part of $(h-ig)z_1=(h-ig)\gamma_1+\beta_1$ is $-g\gamma_1$, so $g^2\gamma_1^2\le|z_1|^2$ and $\gamma_1^2<u_2u_3=A_2A_3$. Hence
+\[\ell_1=A_2+A_3-d_1=A_2+A_3+2\gamma_1>A_2+A_3-2\sqrt{A_2A_3}\ge0.\]
+\end{proof}
+The identity $\mathbf b\mathbf c-\mathbf d=\ell_1$ is Corollary 3.3 of \cite{CR} in our notation.
+
+\section{Attaching terminals to one or two vertices}\label{sec:growth}
+\subsection{Pendant moves}
+For a table $T$ let $\mathbf ET$ be the result of forgetting the label 0 and putting it back as an isolated label.
+\begin{lemma}\label{lem:iso}
+$\Phi(\lambda\,\mathbf ET+\mu(T-\mathbf ET))=\lambda^2\mu^3\Phi(T)$ for all real $\lambda,\mu$. So $\Phi$ has degree 2 in $\mathbf ET$ and degree 3 in $T-\mathbf ET$.
+\end{lemma}
+\begin{proof}
+It is a polynomial identity, so let $\lambda,Z(T)\ne0$. Forgetting 0 in $T-\mathbf ET$ gives 0. So for the new table the total is $\lambda Z$, and $P_{12},P_{13},P_{23},H_0$ are unchanged. The unnormalised versions of $P_{0i}$, $H_i$ ($i\ne0$), $W$, $F_k$ do not see $\mathbf ET$, so after normalisation they are multiplied by $\kappa=\mu/\lambda$, and so are $A_k,\ell_k,d_k$. Each term of \eqref{eq:omega} contains exactly three factors of this kind. Hence $\Omega$ is multiplied by $\kappa^3$ and $\Phi$ by $\lambda^5\kappa^3$.
+\end{proof}
+
+\begin{lemma}[Pendant move]\label{lem:pendant}
+Let $T$ be good with nonnegative entries, $e\ge0$. Then $\mathbf ET+eT$ is good. It is the table that arises if the old terminal 0 becomes an unlabelled vertex and a new terminal 0 is joined to it by an edge of weight $e$. Moreover $\Phi(\mathbf ET+eT)=(1+e)^2e^3\Phi(T)$. If $\Phi(T)>0$ and $0<\kappa\le1$, then $(1-\kappa)\mathbf ET+\kappa T$ is good with $\Phi=\kappa^3\Phi(T)>0$.
+\end{lemma}
+\begin{proof}
+The interpretation is clear: the new edge is absent or present. The table is $(1+e)\mathbf ET+e(T-\mathbf ET)$, which gives the formula for $\Phi$. Let first $\Phi(T)>0$ and $e>0$. For $\lambda\ge\mu>0$ the table $\lambda\mathbf ET+\mu(T-\mathbf ET)$ has $D_0=(\lambda-\mu)D_0(\mathbf ET)+\mu D_0(T)>0$ and $\Phi=\lambda^2\mu^3\Phi(T)>0$. By the path lemma, starting from $\lambda=\mu=1$, it is good. This contains the last claim. If $\Phi(T)=0$ or $e=0$, use $T\ad v$ with $v\in(0,\infty)^6$ and $e'>0$, and let $v\to0$, $e'\to e$ (Lemma \ref{lem:good}(c); $D_0(\mathbf ET+eT)\ge D_0(T)>0$).
+\end{proof}
+Of course the same holds for each of the terminals.
+
+\subsection{Two terminals on the same vertices}
+Let $h_1,\dots,h_n$ be further labels, called \emph{hubs}, and let $\beta$ be a table with nonnegative entries on the labels $h_1,\dots,h_n,2,3$, positive at the discrete partition. Let $U_1,\dots,U_n>0$. For $x\in\R^n$ let $T(x)$ be the table on $0,1,2,3$ that arises if new labels 0 and 1 are joined to each hub $h_i$ by edges of weights $U_ix_i$ and $U_i(1-x_i)$ and then the hubs are forgotten. For $x\in[0,1]^n$ the entries are nonnegative; for other $x$ the table is defined by the same polynomials.
+
+\begin{proposition}\label{prop:degree}
+$D_0(T(x))$ does not depend on $x$ and is positive. $\Phi(T(x))$ is a polynomial in $x$ of total degree at most 6, and it is invariant under $x\mapsto(1,\dots,1)-x$. It vanishes to order 3 at $x=0$, and to order 2 at the points $x=-\mathbf e_i/U_i$, where $\mathbf e_i$ is the $i$-th unit vector.
+\end{proposition}
+\begin{proof}
+\emph{Symmetry.} The reflection exchanges the labels 0 and 1; use Proposition \ref{prop:quintic}(a).
+
+\emph{Structure of $T(x)$.} Fix a partition $\sigma$ of the labels of $\beta$. For a block $C$ let $x_C=\sum_{h_i\in C}U_ix_i$, $y_C=\sum_{h_i\in C}U_i(1-x_i)$ and $r_C=x_C+y_C=\sum_{h_i\in C}U_i$, which is constant. Each of 0 and 1 is joined to $C$ by at most one edge. A block without 2 and 3 contributes the factor $\one+r_C\one+x_Cy_C[01]$. So all these blocks together contribute $\mathcal L_\sigma\one+\mathcal M_\sigma[01]$ with a constant $\mathcal L_\sigma>0$. An output 0|1|2|3 needs that 2 and 3 are in different blocks of $\sigma$, and that 0, 1 are not joined to these blocks nor to each other. So $D_0(T(x))=\sum\beta(\sigma)\mathcal L_\sigma$ over the $\sigma$ that separate 2 and 3. This is constant, and positive since $\beta$ is positive at the discrete partition.
+
+\emph{Degree.} Put $x_i=\frac12+\nu v_i/U_i$ with $v\in\R^n$. Then $x_C=\frac12r_C+\nu v_C$, $y_C=\frac12r_C-\nu v_C$ with $v_C=\sum_{h_i\in C}v_i$. So $x_Cy_C$ and $\mathcal M_\sigma$ have degree at most 2 in $\nu$. We claim that
+\begin{equation}\label{eq:tworow}
+T=\nu^2\mathcal U+\nu\mathcal V+\mathcal S+\nu^2sJ
+\end{equation}
+with $s\in\R$, $\mathcal U$ supported on partitions with $0\sim1$, $\mathcal V$ antisymmetric and $\mathcal S$ symmetric under the exchange of 0 and 1, and $J$ from Proposition \ref{prop:quintic}(c). It is enough to see that each $\sigma$ contributes a polynomial of degree at most 2 in $\nu$ whose coefficient of $\nu^2$ is, outside the partitions with $0\sim1$, a multiple of $J$: the exchange of 0 and 1 amounts to $\nu\mapsto-\nu$, so the coefficient of $\nu$ is then antisymmetric and the constant one is symmetric.
+
+If 2 and 3 are in the same block $C$, the contribution is $\mathcal L_\sigma$ times the table with entries $1,x_C,y_C,x_Cy_C$ at $0|1|23$, $023|1$, $123|0$, $0123$, plus $\mathcal M_\sigma$ times the table with entries $1,r_C$ at $01|23$, $0123$. Outside $0\sim1$ there is no $\nu^2$.
+
+Let 2 and 3 be in different blocks $C$ and $C'$. The term with $\mathcal M_\sigma$ is $\mathcal M_\sigma$ times the constant table with entries $1,r_C,r_{C'},r_Cr_{C'}$ at $01|2|3$, $012|3$, $013|2$, $0123$. In the term with $\mathcal L_\sigma$ the edges from $\{0,1\}$ to $\{C,C'\}$ form an acyclic subgraph of a 4-cycle. Three edges contribute $x_Cy_C(x_{C'}+y_{C'})+x_{C'}y_{C'}(x_C+y_C)=x_Cy_Cr_{C'}+x_{C'}y_{C'}r_C$ at $0123$, of degree 2. Two edges give $x_Cy_C$ and $x_{C'}y_{C'}$ at $012|3$ and $013|2$, and
+\[x_Cx_{C'}\text{ at }023|1,\quad y_Cy_{C'}\text{ at }123|0,\quad x_Cy_{C'}\text{ at }02|13,\quad x_{C'}y_C\text{ at }03|12 ,\]
+whose $\nu^2$ coefficients are $v_Cv_{C'}$ times $+1,+1,-1,-1$. This is $v_Cv_{C'}J$ up to partitions with $0\sim1$. The claim is proved.
+
+By Proposition \ref{prop:quintic}(c) the term with $J$ can be dropped. So $\Phi(T)=\nu^{10}\Phi(\mathcal U+\nu^{-1}\mathcal V+\nu^{-2}\mathcal S)=O(\nu^6)$ as $\nu\to\infty$, by Proposition \ref{prop:quintic}(a), (d). As $v$ was arbitrary, the total degree is at most 6.
+
+\emph{Zeros.} At $x=0$ the label 0 is isolated, so $T-\mathbf ET$ vanishes there and is $O(|x|)$ nearby; by Lemma \ref{lem:iso} $\Phi=O(|x|^3)$. At $x=-\mathbf e_i/U_i$ the label 0 has a single edge, to $h_i$, with weight $-1$. So $T=T_\varnothing-T_i$, where $T_i$ is the table with 0 placed at $h_i$ and $T_\varnothing=\mathbf ET_i$. Hence $\mathbf ET=0$ there, and $\Phi$ vanishes to order 2 by Lemma \ref{lem:iso}.
+\end{proof}
+
+In what follows let $V_i=1+U_i$, $d_i=x_i(1-x_i)/V_i$.
+
+\begin{proposition}[Two hubs]\label{prop:twohubs}
+Let $n=2$, and let $\beta$ be a good table with nonnegative entries (with the terminals $h_1,h_2,2,3$). Then the table that arises by joining new terminals 0 and 1 to $h_1$ and $h_2$ with arbitrary weights $\ge0$ is good.
+\end{proposition}
+\begin{proof}
+\emph{Reductions.} By Lemma \ref{lem:good}(c) we may assume that all four weights are positive, that is $U_i>0$ and $x\in(0,1)^2$, and that $\beta$ is replaced by $\beta\ad v$ with $v\in(0,\infty)^6$. So $\Phi(\beta)>0$.
+
+\emph{The form of $\Phi$.} Put $\epsilon=(x_1-x_2)^2$ and $t=d_1+d_2+\epsilon$. We claim that there are real numbers with
+\begin{equation}\label{eq:two}
+\Phi(T(x))=t\bigl(c_0d_1d_2+t(c_1d_1+c_2d_2+c_3t)\bigr).
+\end{equation}
+Polynomials of degree at most 6 that are invariant under $x\mapsto(1,1)-x$ form a space of dimension $1+3+5+7=16$. By Proposition \ref{prop:degree} $\Phi$ satisfies $6+3+3=12$ linear conditions: order 3 at $x=0$, order 2 at the points $q_1=(-1/U_1,0)$ and $q_2=(0,-1/U_2)$. We show that the 12 conditions are independent; then the solutions form a space of dimension 4. The functions $1,d_1,d_2,d_1^2,d_1d_2,d_2^2$ have arbitrary Taylor polynomials of degree 2 at $x=0$. At $q_1$ we have $d_1=-1/U_1^2$, $\epsilon=1/U_1^2$, $d_2=t=0$, $\partial t/\partial x_1=(1-2x_1)/V_1+2x_1=-1/V_1$, $\partial d_2/\partial x_1=0$ and $\partial d_2/\partial x_2=1/V_2$. So $t,d_2$ are local coordinates there, and $d_1^3,d_1^2t,d_1^2d_2$ have arbitrary Taylor polynomials of degree 1 at $q_1$; they vanish to order 3 at $0$ and to order 2 at $q_2$. The same holds with 1 and 2 exchanged. This proves the independence. The four functions $td_1d_2$, $t^2d_1$, $t^2d_2$, $t^3$ satisfy the conditions. They are independent: if \eqref{eq:two} vanishes identically, then on $x_2=0$ we get $c_1d_1+c_3(d_1+x_1^2)=0$, so $c_1=c_3=0$; likewise $c_2=0$, and then $c_0=0$. So they span the solutions.
+
+\emph{The sides.} Let $x_2=0$ and $0<x_1<1$. Then $T(x)$ arises from $\beta$ as follows: place 0 at $h_1$; make 1 pendant at $h_2$ with weight $U_2$; add an edge 01 of weight $U_1(1-x_1)$; make 0 pendant with weight $U_1x_1$. By Lemma \ref{lem:pendant} and Lemma \ref{lem:good}(b) it is good with $\Phi>0$. With $c_1'=c_1+c_3$, \eqref{eq:two} gives $t^2(c_1'd_1+c_3\epsilon)>0$ for $d_1=x_1(1-x_1)/V_1$, $\epsilon=x_1^2$. Letting $x_1\to0$ and $x_1\to1$ we get $c_1'\ge0$ and $c_3\ge0$. Similarly $c_2'=c_2+c_3\ge0$.
+
+\emph{The corner.} Let $S_i$ be the table that arises if 0 is placed at the hub $h_i$ and 1 is joined to both hubs with the weights $U_1,U_2$. It is a pendant move of 1 followed by the addition of an edge 01, applied to $\beta$, so it is good with $\Phi(S_i)>0$. All $S_i$ give the same table if 0 is forgotten, and there $P_{12},P_{13},P_{23}>0$. Let $\xi_1,\xi_2>0$ with $\xi_1U_1+\xi_2U_2=1$. In $T(s\xi)$ the label 0 has edges of weights $s\xi_iU_i$ and the label 1 edges of weights $U_i(1-s\xi_i)$. Let $S_i^s$ be the table $S_i$ with these weights at the label 1. The forests in which 0 is isolated contribute $\mathbf ES_1^s$, those in which 0 has the single edge to $h_i$ contribute $s\xi_iU_iS_i^s$, and the others $O(s^2)$. As $S_i^s=S_i+O(s)$ and $\sum\xi_iU_i=1$, for $s\to0$
+\begin{align*}
+\mathbf ET(s\xi)&=\mathbf ES_1+O(s),\\
+T(s\xi)-\mathbf ET(s\xi)&=s\sum\xi_iU_i(S_i-\mathbf ES_i)+O(s^2)=s\Bigl(\sum\xi_iU_iS_i-\mathbf ES_1\Bigr)+O(s^2).
+\end{align*}
+Since $\mathbf E\sum\xi_iU_iS_i=\mathbf ES_1$, by Lemma \ref{lem:iso} $s^{-3}\Phi(T(s\xi))$ tends to $\Phi(\sum\xi_iU_iS_i)$, which is positive by Lemma \ref{lem:fibre}. On the other hand $d_i=s\xi_i/V_i+O(s^2)$ and $\epsilon=O(s^2)$. With $\varrho=(\xi_1/V_1)/(\xi_2/V_2)$, \eqref{eq:two} shows that the limit is a positive multiple of $c_0+(d_1+d_2)(c_1'/d_2+c_2'/d_1)$ evaluated at $d_1/d_2=\varrho$. Since $\varrho\in(0,\infty)$ is arbitrary,
+\[\mathcal K(\varrho):=c_0+c_1'+c_2'+c_1'\varrho+c_2'/\varrho>0\qquad\text{for all }\varrho>0 .\]
+
+\emph{The interior.} Let $x\in(0,1)^2$, so $d_1,d_2,t>0$. Put $P=(d_1+\epsilon)/d_2$, $Q=(d_2+\epsilon)/d_1$; then $PQ\ge1$. As $c_1d_1+c_2d_2+c_3t=c_1'd_1+c_2'd_2+c_3\epsilon$, we get from \eqref{eq:two}
+\[\frac{\Phi}{t\,d_1d_2}=c_0+c_1'+c_2'+c_1'P+c_2'Q+\frac{c_3\epsilon t}{d_1d_2}\ge\mathcal K(P)>0 .\]
+So $\Phi(T(x))>0$ in the open square and at the points $(x_1,0)$, $0<x_1<1$, where $T$ is good. As $D_0$ is constant, the path lemma shows that $T(x)$ is good in the open square.
+\end{proof}
+
+\section{Two terminals on the same three vertices}\label{sec:cube}
+\begin{theorem}[Cube theorem]\label{thm:cube}
+Let $n=3$, let $\beta$ be a table with nonnegative entries on the labels $h_1,h_2,h_3,2,3$, positive at the discrete partition. Let $U_1,U_2,U_3>0$. Suppose that
+\begin{enumerate}[label=(\roman*)]
+\item $T(x)$ is good for every $x$ on the boundary of the cube $[0,1]^3$, and
+\item $\Phi(T(x))$ does not vanish identically on any of the six faces of the cube.
+\end{enumerate}
+Then $T(x)$ is good for all $x\in[0,1]^3$.
+\end{theorem}
+Put $\Phi(x)=\Phi(T(x))$, $N=V_1+V_2+V_3-1$,
+\[e_i=(x_i-x_j)(x_i-x_k),\qquad t_i=d_i+e_i .\]
+Note that $V_i>1$, so $N$ is larger than each $V_i$ and than each $V_i+V_j$.
+
+\begin{lemma}\label{lem:28}
+There are a homogeneous cubic polynomial $f$ and homogeneous quadratic polynomials $g_1,g_2,g_3$ in three variables with $\Phi(x)=f(t)+\sum_id_i\,g_i(t)$.
+\end{lemma}
+\begin{proof}
+Polynomials in $x$ of degree at most 6 that are invariant under $x\mapsto(1,1,1)-x$ form a space of dimension $1+6+15+28=50$. By Proposition \ref{prop:degree} $\Phi$ satisfies $10+3\cdot4=22$ linear conditions: order 3 at 0 and order 2 at $q_i=-\mathbf e_i/U_i$.
+
+At $q_i$ we have $d_i=-1/U_i^2$, $e_i=1/U_i^2$, and $d_l=e_l=0$ for $l\ne i$; so $t=0$. The Jacobian matrix of $t$ at $q_i$ is invertible: $\partial t_i/\partial x_i=(1-2x_i)/V_i+2x_i=-1/V_i$, $\partial t_l/\partial x_i=0$ for $l\ne i$, and the block for the other two indices $j,k$ is $\diag(1/V_j,1/V_k)+\frac1{U_i}\bigl(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\bigr)>0$. So $t$ are local coordinates at $q_i$.
+
+The conditions are independent: the ten functions $1$, $d_i$, $d_id_l$ have arbitrary Taylor polynomials of degree 2 at 0. The four functions $d_i^3$, $d_i^2t_1$, $d_i^2t_2$, $d_i^2t_3$ vanish to order 3 at 0 and to order 2 at $q_l$, $l\ne i$, and have arbitrary Taylor polynomials of degree 1 at $q_i$. So the solutions form a space of dimension 28. All functions $f(t)+\sum d_ig_i(t)$ are solutions, as $d_i$ and $t_i$ vanish at 0 and $t$ vanishes at the $q_i$. There are $10+3\cdot6=28$ coefficients, and they are determined by the function: if $f(t)+\sum d_lg_l(t)=0$, then the terms of order 2 at the point $q_i$ give $d_i(q_i)\,g_i(t)=0$, so all $g_i=0$, and then $f=0$ because $t$ takes all values in an open set.
+\end{proof}
+
+\subsection{A family of curves}
+Fix $\tau\in\R^3$ such that $m_i:=V_i\tau_i$ are not all equal, and consider the line
+\[\mathcal Y_\tau=\{y\in\R^3:\ y_1+y_2+y_3=0,\ m_1y_1+m_2y_2+m_3y_3=-N\}.\]
+For $y\in\mathcal Y_\tau$ put $P_i=V_i+m_iy_i$, so $P_1+P_2+P_3=1$, and
+\[\sigma_i=y_jP_k-y_kP_j,\quad\alpha_i=\tfrac12(\sigma_j+\sigma_k-\sigma_i),\quad\Pi=y_1y_2y_3,\quad\Theta=\alpha_i^2+y_jy_kP_i .\]
+From $\sum y=0$ and $\sum P=1$ one gets $\alpha_j-\alpha_k=\sigma_k-\sigma_j=y_i$; also $\alpha_j+\alpha_k=\sigma_i$. So $\alpha_j^2-\alpha_k^2=y_i\sigma_i=y_iy_jP_k-y_iy_kP_j$, which shows that $\Theta$ does not depend on $i$. Where $\Theta>0$ define two points, exchanged by $x\mapsto(1,1,1)-x$, by
+\begin{equation}\label{eq:curve}
+x_i=\tfrac12+c\,\alpha_i,\qquad c=\pm\tfrac12\Theta^{-1/2}.
+\end{equation}
+
+\begin{lemma}\label{lem:curve}
+Let $y\in\mathcal Y_\tau$ with $\Theta>0$, $x$ as in \eqref{eq:curve} and $\lambda=\Pi/(4\Theta)$.
+\begin{enumerate}[label=(\alph*)]
+\item $x_j-x_k=cy_i$, $x_i(1-x_i)=c^2y_jy_kP_i$, $t=\lambda\tau$, and $\Phi(x)=\Pi^2C/(64\Theta^3)$, where $C$ is a polynomial of degree at most 3 in an affine coordinate on the line $\mathcal Y_\tau$, which depends on $\tau$ and not on the sign of $c$.
+\item If $x\in\R^3$ has distinct coordinates, and $\tau=t(x)$, then the $m_i$ are not all equal and $x$ is one of the points \eqref{eq:curve} for some $y\in\mathcal Y_\tau$ with $\Theta>0$ and $\lambda=1$. We have $y_i=-1/e_i$.
+\item If $\tau$ is replaced by $\nu\tau$, $\nu>0$, the set of points \eqref{eq:curve} does not change.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The first formula is clear, and $x_i(1-x_i)=\frac14-c^2\alpha_i^2=c^2(\Theta-\alpha_i^2)$. So $e_i=(x_i-x_j)(x_i-x_k)=-c^2y_jy_k$ and $t_i=c^2y_jy_k(P_i/V_i-1)=c^2\Pi\tau_i$, with $c^2\Pi=\lambda$. If $\Pi\ne0$, then $d_i=c^2y_jy_kP_i/V_i=\lambda(\tau_i+1/y_i)$, and Lemma \ref{lem:28} gives $\Phi(x)=\lambda^3\bigl(f(\tau)+\sum(\tau_i+1/y_i)g_i(\tau)\bigr)$. Let $C$ be $\Pi$ times the bracket. On the line, $\Pi$ is not identically zero: $y_i$ can be constant only if $m_j=m_k$, and then $(m_i-m_j)y_i=-N\ne0$. So the case $\Pi=0$ follows by continuity.
+
+(b) Let $u_i=x_j-x_k$, $c=u_1u_2u_3$, $y_i=u_i/c$. Then $\sum y_i=0$, and $e_i=-u_ju_k=-1/y_i$. Put $P_i=y_ix_i(1-x_i)$. By $x_i(1-x_i)=V_id_i=V_i(\tau_i+1/y_i)$ we have $P_i=V_i+m_iy_i$. By Lagrange interpolation $\sum_ix_i(1-x_i)/e_i$ is the coefficient $-1$ of $X^2$ in $X(1-X)$, so $\sum P_i=1$. Hence $\sum m_iy_i=-N\neq0$; as $\sum y_i=0$ the $m_i$ are not all equal, and $y\in\mathcal Y_\tau$. We have $\Pi=c^{-2}$ and $x_j-x_k=cy_i=c(\alpha_j-\alpha_k)$, so $x_i-\frac12=c\alpha_i+K$ with $K$ independent of $i$. Now $\frac14-(x_i-\frac12)^2=P_i/y_i=c^2y_jy_kP_i=c^2(\Theta-\alpha_i^2)$ shows that $(c\alpha_i+K)^2-c^2\alpha_i^2=2Kc\alpha_i+K^2$ does not depend on $i$. The $\alpha_i$ are distinct, so $K=0$, and then $c^2\Theta=\frac14$. So $\lambda=c^2\Pi=1$.
+
+(c) $y\in\mathcal Y_{\nu\tau}$ if and only if $\nu y\in\mathcal Y_\tau$, with the same $P_i$; $\alpha$ is divided by $\nu$, $\Theta$ by $\nu^2$, and \eqref{eq:curve} does not change.
+\end{proof}
+
+\paragraph{Poles.} A point $y\in\mathcal Y_\tau$ with $\Pi=0$ is called a \emph{pole}. Let $y_i=0$. Then $y_k=-y_j\ne0$, since $y=0$ is not on the line. So $P_i=V_i$, $\alpha_j+\alpha_k=\sigma_i=y_j(P_j+P_k)=y_j(1-V_i)=-U_iy_j$ and $\alpha_j-\alpha_k=0$. Hence $\Theta=\alpha_j^2=U_i^2y_j^2/4>0$, and the points \eqref{eq:curve} exist at a pole and near it. There $x_j=x_k$ and $x_j(1-x_j)=0$. After a reflection let $x_j=x_k=0$. Then $x_i^2=c^2y_j^2$ and $x_i(1-x_i)=-c^2y_j^2V_i=-V_ix_i^2$, so $x_i=-1/U_i$: this is the point $q_i$.
+
+\begin{lemma}\label{lem:pole}
+$T(q_i)$ is not good.
+\end{lemma}
+\begin{proof}
+By the proof of Proposition \ref{prop:degree}, $T(q_i)=\mathbf ET_i-T_i$, where $T_i$ has 0 placed at $h_i$. The entry of $\mathbf ET_i$ at $0|1|2|3$ is $D_0(T_i)+\sum_kT_i([0k])$, and $\mathbf ET_i$ vanishes at the partitions $[0k]$. So $D_0(T(q_i))=\sum_kT_i([0k])$, and the sum of the entries of $T(q_i)$ at $[01],[02],[03]$ is $-\sum_kT_i([0k])=-D_0(T(q_i))$. Hence $a_{01}+a_{02}+a_{03}=-1$ for this table, against Lemma \ref{lem:B}.
+\end{proof}
+
+\begin{lemma}\label{lem:zero}
+Let $y(s)$, $0\le s\le1$, run along a segment of $\mathcal Y_\tau$ on which $\Theta>0$, such that $y(1)$ is a pole and there is no pole for $s<1$. If $T(x)$ is good and $\Phi>0$ at $s=0$ (for one choice of the sign of $c$), then $C$ has a zero at some $s\in(0,1)$.
+\end{lemma}
+\begin{proof}
+Follow the points \eqref{eq:curve} with this sign. If $C$ had no zero, then $C>0$ and $\Phi(x)=\Pi^2C/(64\Theta^3)>0$ for all $s<1$. By the path lemma $T(x)$ is good for $s<1$, and by Lemma \ref{lem:good}(c) at $s=1$. By reflection this contradicts Lemma \ref{lem:pole}.
+\end{proof}
+
+\subsection{Proof of the cube theorem}
+\emph{Generic points.} Let $x^*$ be in the open cube. We call $x^*$ generic if its coordinates are distinct, the three numbers $m_i=V_it_i(x^*)$ are distinct, and there is no point $z$ on the boundary of the cube with $\Phi(z)=0$ and $t(z)=\lambda t(x^*)$, $\lambda>0$. We show that generic points are dense. The first two conditions exclude the zeros of nonzero polynomials (the coefficient of $x_i^2$ in $V_it_i-V_jt_j$ is $V_i-1=U_i$). For the third let $\mathcal B$ be the set of zeros of $\Phi$ on the boundary; by (ii) it is a semialgebraic set of dimension at most 1. Suppose that $x^*$ satisfies the first two conditions and $t(x^*)=\lambda^{-1}t(z)$ with $z\in\mathcal B$. By Lemma \ref{lem:curve}(b), (c) $x^*$ is one of the points \eqref{eq:curve} belonging to $\mathcal Y_{t(z)}$. For given $z$ these form a set of dimension at most 1. So the exceptional $x^*$ form a semialgebraic set of dimension at most $1+1=2$, and its complement is dense. By Lemma \ref{lem:good}(c), and since $D_0$ is a positive constant, it is enough to prove that $T(x^*)$ is good for generic $x^*$.
+
+\emph{Chambers.} Let $x^*$ be generic, $\tau=t(x^*)$ and $y^*\in\mathcal Y_\tau$ the point of Lemma \ref{lem:curve}(b). Let $x_k^*$ be the middle coordinate, and call the other two indices $i,j$. As $y_l^*=-1/e_l$, we have $y_i^*,y_j^*<0<y_k^*$, and $\tau_i,\tau_j>0$ because $e_i,e_j,d_i,d_j>0$. Consider the part of $\mathcal Y_\tau$ with $a_i:=-y_i>0$ and $a_j:=-y_j>0$, the \emph{chamber} with middle index $k$. It is given by
+\begin{equation}\label{eq:chamber}
+(m_i-m_k)a_i+(m_j-m_k)a_j=N,\qquad a_i,a_j>0 .
+\end{equation}
+We claim that the following holds for every choice of the middle index $k$ with $m_i,m_j>0$, and for all $y$ in its chamber.
+\begin{enumerate}[label=(\Alph*)]
+\item If $a_i\ge1/\tau_i$ and $a_j\ge1/\tau_j$, then $\Theta>0$ and the points \eqref{eq:curve} lie in $[0,1]^3$. If exactly one of the inequalities is an equality, they lie on the boundary of the cube.
+\item If $a_i>1/\tau_i$ or $a_j>1/\tau_j$, then $\Theta>0$.
+\end{enumerate}
+Indeed $a_i\ge1/\tau_i$ means $P_i=V_i-m_ia_i\le0$. Under the assumptions of (A) $P_i,P_j\le0$ and $P_k=1-P_i-P_j\ge1$. So $y_jy_kP_i$ and $y_iy_kP_j$ are nonnegative and $y_iy_jP_k>0$. Hence $\Theta=\alpha_k^2+y_iy_jP_k>0$, and all $x_l(1-x_l)\ge0$ by Lemma \ref{lem:curve}(a). If $a_i=1/\tau_i$, then $x_i(1-x_i)=0$. For (B) let $a_i>1/\tau_i$. Then $P_i<0$ and $\Theta=\alpha_i^2+y_jy_kP_i>0$.
+
+At $y^*$ all $x_l^*(1-x_l^*)>0$, so there $a_i>1/\tau_i$ and $a_j>1/\tau_j$ strictly. In a chamber $\Pi>0$, so $\lambda>0$, and by the choice of $x^*$ and (i) every point \eqref{eq:curve} on the boundary of the cube that belongs to an equality case of (A) is good with $\Phi>0$. In particular $C>0$ there, so $C$ is not the zero polynomial (such points exist: they are the ends of the sets $I$ below) and has at most three zeros on $\mathcal Y_\tau$, counted with multiplicity.
+
+\emph{Observation.} Suppose that in \eqref{eq:chamber} both coefficients are positive, that $m_i,m_j>0$, and that the set $\{a_i\ge1/\tau_i,\ a_j\ge1/\tau_j\}$ in this chamber contains a point with two strict inequalities. Then this set is a segment $I$ with two different ends, one with $a_i=1/\tau_i$ and $a_j>1/\tau_j$, the other with the roles exchanged. \emph{$C$ has a zero in the chamber on either side of $I$.} For let us move from the first end so that $a_i$ decreases to 0. Then $a_j$ increases, so $\Theta>0$ by (B), and the first pole is at $a_i=0$, where $a_j>0$ and $\Theta>0$. Lemma \ref{lem:zero} gives a zero of $C$ strictly between. The same holds at the other end.
+
+\emph{Case 1: $m_i>m_k$ and $m_j>m_k$.} By the observation $C$ has a zero on either side of $I$, and $y^*\in I$. At the ends of $I$ we have $C>0$, so the number of zeros in $I$ with multiplicity is even. As there are at most three zeros in all, there is none in $I$. So $\Phi(x)>0$ along $I$, for the sign of $c$ that belongs to $x^*$. One end of $I$ is good, and the path lemma shows that $T(x^*)$ is good.
+
+\emph{Case 2: $m_i>m_k>m_j$} (or the same with $i$ and $j$ exchanged). Not both coefficients in \eqref{eq:chamber} can be negative, as $N>0$, so this is the only remaining case. Here $a_i$ increases with $a_j$, and $a_i>N/(m_i-m_k)>N/m_i>V_i/m_i=1/\tau_i$ in the whole chamber. (We have $m_k>m_j>0$.) So the set in (A) is the ray $I=\{a_j\ge1/\tau_j\}$, and $y^*\in I$. From its end point let $a_j$ decrease to 0. Then $\Theta>0$ by (B), the first pole is at $a_j=0$, and by Lemma \ref{lem:zero} $C$ has a zero in the chamber with $0<a_j<1/\tau_j$.
+
+Now consider the chamber with middle index $j$ on the same line $\mathcal Y_\tau$; there $y_i,y_k<0<y_j$, so it is disjoint from the first one. With $b_i=-y_i$, $b_k=-y_k$ it is given by $(m_i-m_j)b_i+(m_k-m_j)b_k=N$ with two positive coefficients, and $m_i,m_k>0$. At $b_i=1/\tau_i=V_i/m_i$, $b_k=V_k/m_k$ the left side is $V_i+V_k-m_j(V_i/m_i+V_k/m_k)<V_i+V_k<N$. So the chamber contains points with $b_i>1/\tau_i$ and $b_k>1/\tau_k$, and by the observation it contains two zeros of $C$.
+
+These are three zeros of $C$ outside $I$, so there is none in $I$. At the end point of $I$ we have $C>0$ and a good table; so $\Phi(x)>0$ on $I$, and $T(x^*)$ is good by the path lemma.\hfill$\square$
+
+\section{Removing an edge between two inner vertices}\label{sec:removal}
+Let $\Gamma$ be a graph with nonnegative weights that contains the terminals $0,1,2,3$ and two further vertices $i,j$, and suppose that 0 has exactly the neighbours $i$ and $j$, with edges of weights $s_i,s_j>0$, and that $i,j$ are joined by an edge of weight $r>0$. Let $S=1+s_i+s_j$ and
+\[u_i=s_i/S,\qquad u_j=s_j/S,\qquad e=r+\frac{s_is_j}S .\]
+(A vertex joined only to $i$ and $j$ acts on the rest of a graph like an edge of weight $s_is_j/S$, up to the factor $S$: this is the series reduction of Sokal \cite{Sokal}, Section 4.5, equations (4.23) and (4.24), in the limit $q\to0$. So $e$ is the total weight between $i$ and $j$ after 0 is forgotten.) We define three graphs without this triangle $0ij$:
+\begin{itemize}
+\item $\Gamma_i$: remove 0 with its two edges, give the edge $ij$ the weight $e$, and let $i$ be the new terminal 0;
+\item $\Gamma_j$: the same with $j$ as the new terminal 0;
+\item $\Gamma'$: remove the edge $ij$, and give the edges $0i,0j$ the weights $s_i'=S'\theta u_i$, $s_j'=S'\theta u_j$, where $S'=1/(1-\theta(u_i+u_j))$ and $\theta>1$ is the solution of
+\begin{equation}\label{eq:theta}
+\frac{\theta^2u_iu_j}{1-\theta(u_i+u_j)}=e .
+\end{equation}
+\end{itemize}
+The left side of \eqref{eq:theta} increases from $s_is_j/S=e-r<e$ to $\infty$ for $\theta$ from 1 to $1/(u_i+u_j)$, since $1-u_i-u_j=1/S$. So $\theta$ exists and is unique. Note that $S'=1+s_i'+s_j'$.
+
+\begin{lemma}\label{lem:comb}
+With $\kappa=1-1/\theta\in(0,1)$ and $\varepsilon=\kappa(1+\frac1\theta-u_i-u_j)>0$,
+\begin{equation}\label{eq:comb}
+\frac1ST_\Gamma=\frac1{\theta^2S'}T_{\Gamma'}+\kappa\,(u_iT_{\Gamma_i}+u_jT_{\Gamma_j})+\varepsilon\,\mathbf ET_{\Gamma_i}.
+\end{equation}
+The coefficients on the right are positive with sum 1 for the tables $\frac1{S'}T_{\Gamma'},T_{\Gamma_i},T_{\Gamma_j},\mathbf ET_{\Gamma_i}$. If 0 is forgotten, these four tables and $\frac1ST_\Gamma$ all give the same table.
+\end{lemma}
+\begin{proof}
+Work with tables on the labels $0,1,2,3,i,j$. Let $\mathcal R$ be the table of $\Gamma$ without the edges $0i,0j,ij$; the label 0 is isolated in it. Let $\mathbf a=[0i]$, $\mathbf b=[0j]$, $\mathbf m=[ij]$. Their squares vanish, and $\mathbf{ab}=\mathbf{am}=\mathbf{bm}=:\mathbf j$, a product that vanishes if multiplied by $\mathbf a$, $\mathbf b$ or $\mathbf m$. Put $\mathcal K=\mathcal R(\one+e\mathbf m)$ and
+\[\mathcal Z(u)=\mathcal K\bigl(\one+u_i(\mathbf a-\one)+u_j(\mathbf b-\one)+u_iu_j(\mathbf j-\mathbf m)\bigr).\]
+The table of $\Gamma$ is $\mathcal R(\one+r\mathbf m)(\one+s_i\mathbf a)(\one+s_j\mathbf b)=\mathcal R(\one+r\mathbf m+s_i\mathbf a+s_j\mathbf b+(s_is_j+rs_i+rs_j)\mathbf j)$. After division by $S$ it equals $\mathcal Z(u)$: in $\mathcal Z(u)$ the coefficients of $\one,\mathbf a,\mathbf b$ are $1-u_i-u_j=1/S$, $u_i$, $u_j$; that of $\mathbf m$ is $e/S-u_iu_j=r/S$; that of $\mathbf j$ is $u_iu_j+e(u_i+u_j)$, and with $e=r+Su_iu_j$ and $1+S(u_i+u_j)=S$ this is $r(u_i+u_j)+Su_iu_j$. The same computation for $\Gamma'$, where the edge $ij$ has weight 0 and \eqref{eq:theta} says $e=0+s_i's_j'/S'$, shows that the table of $\Gamma'$ divided by $S'$ is $\mathcal Z(\theta u)$. Comparing the coefficients of $\mathcal K$, $u_i$, $u_j$, $u_iu_j$ one checks
+\[\mathcal Z(u)=\theta^{-2}\mathcal Z(\theta u)+\kappa(u_i\mathcal K\mathbf a+u_j\mathcal K\mathbf b)+\varepsilon\mathcal K .\]
+Now forget $i$ and $j$. $\mathcal K\mathbf a$ is $\mathcal K$ with 0 placed at $i$ and becomes $T_{\Gamma_i}$; $\mathcal K\mathbf b$ becomes $T_{\Gamma_j}$; and $\mathcal K$ becomes $\mathbf ET_{\Gamma_i}=\mathbf ET_{\Gamma_j}$. If 0 is forgotten, $\mathbf a$ and $\mathbf b$ act as $\one$ and $\mathbf j$ acts as $\mathbf m$, so $\mathcal Z(u)$, $\mathcal Z(\theta u)$, $\mathcal K\mathbf a$, $\mathcal K\mathbf b$ and $\mathcal K$ all give the same table. Comparing totals shows that the coefficients have sum 1.
+\end{proof}
+
+\begin{proposition}[Edge removal]\label{prop:removal}
+Consider graphs $\Gamma$ as above with a fixed set of edges, in which $i$ and $j$ are both joined to $1,2,3$ and the edges $12,13,23$ are present. Suppose that the tables of $\Gamma_i$, $\Gamma_j$ and $\Gamma'$ are good for all positive weights. Then the table of $\Gamma$ is good for all positive weights.
+\end{proposition}
+\begin{proof}
+In $\Gamma_i$ and $\Gamma_j$ all six pairs of terminals are joined by edges, and the tables with half of these six weights are good too, so $\Phi(T_{\Gamma_i}),\Phi(T_{\Gamma_j})>0$ by Lemma \ref{lem:good}(b). The table $T_{\Gamma'}$ is good, so $\Phi(T_{\Gamma'})\ge0$. We show that $\Phi(T_{\Gamma'})>0$ for a dense set of weights of $\Gamma$. With all other weights fixed, the weights $(s_i,s_j,r)$ correspond bijectively and bicontinuously to $(s_i',s_j',\theta)$ with $s_i',s_j'>0$, $\theta>1$: given these, $\theta u_i=s_i'/S'$ and $\theta u_j=s_j'/S'$ determine $u$, and then $S$, $s_i$, $s_j$, $e$ and $r=e-s_is_j/S>0$. If all weights of $\Gamma'$ except $s_i'$, $s_j'$ are fixed, $\Phi(T_{\Gamma'})$ is a polynomial in $s_i',s_j'$. At $s_j'=0$ the terminal 0 is pendant at $i$, and the value is $(1+s_i')^2s_i'^3\Phi(T_*)$, where $T_*$ is the table of $\Gamma'$ with $0$ placed at $i$ and without the edge $ij$. This table is a limit of good tables $T_{\Gamma_i}$, in which the weight of $ij$ tends to 0, so it is good; and all pairs of its terminals are joined by edges, so $\Phi(T_*)>0$ as before. Thus the polynomial is not zero, and $\Phi(T_{\Gamma'})\ne0$ for a dense set of $(s_i',s_j')$, hence of weights of $\Gamma$.
+
+For such weights combine the last term of \eqref{eq:comb} with the one of $\Gamma_i$: $\kappa u_iT_{\Gamma_i}+\varepsilon\mathbf ET_{\Gamma_i}$ is a positive multiple of $(1-\kappa')\mathbf ET_{\Gamma_i}+\kappa'T_{\Gamma_i}$ with $0<\kappa'<1$, which is good with $\Phi>0$ by Lemma \ref{lem:pendant}. So $\frac1ST_\Gamma$ is a convex combination of three good tables with $\Phi>0$ that become equal if 0 is forgotten, and there $P_{12},P_{13},P_{23}>0$ because of the edges $12,13,23$. By Lemma \ref{lem:fibre} $T_\Gamma$ is good. For the other weights use Lemma \ref{lem:good}(c).
+\end{proof}
+
+\section{Components with at most three vertices}\label{sec:assembly}
+\begin{theorem}\label{thm:pieces}
+Let $\Gamma$ be a graph with nonnegative weights that consists of the four terminals and at most three further vertices, called inner vertices. Then the table of $\Gamma$ is good.
+\end{theorem}
+\begin{proof}
+Edges between terminals may be added or omitted at any time: adding them keeps tables good (Lemma \ref{lem:good}(b)), and if the statement holds for all positive weights of these edges, it holds for weight 0 by Lemma \ref{lem:good}(c). By the same lemma a statement proved for all positive weights of some edges holds if some of these weights are 0; $D_0\ge1$ for all graphs. We say that a terminal \emph{misses} an inner vertex if there is no edge between them.
+
+\emph{No inner vertex.} This is \eqref{eq:edges}.
+
+\emph{One inner vertex $h$.} Start with the graph with terminals $h,1,2,3$ and no inner vertex, and make 0 pendant at $h$ (Lemma \ref{lem:pendant}).
+
+\emph{Two inner vertices $h_1,h_2$.} Start with the graph on $h_1,h_2,2,3$ without inner vertices and join 0 and 1 to $h_1,h_2$ (Proposition \ref{prop:twohubs}).
+
+\emph{A reduction for three inner vertices.}
+\begin{itemize}
+\item[(R)] If two terminals miss the same inner vertex $h$, the table is good. Say these are 0 and 1, and $h_1,h_2$ are the other inner vertices. The graph on $h_1,h_2,2,3$ with the inner vertex $h$ has a good table, by the case of one inner vertex. Join 0 and 1 to $h_1,h_2$ (Proposition \ref{prop:twohubs}).
+\end{itemize}
+
+\emph{The path.} Let the inner vertices be $u,h,v$, with edges $uh,hv$ but no edge $uv$.
+
+(a) \emph{A terminal, say 0, misses $u$ or $v$.} By symmetry let it miss $v$. Use Proposition \ref{prop:removal} with $\{i,j\}=\{u,h\}$. The graphs $\Gamma_i,\Gamma_j$ have two inner vertices. In $\Gamma'$ the edge $uh$ is absent, so the inner vertices form the components $\{u\}$ and $\{h,v\}$; by Lemma \ref{lem:product} the table is a product of tables with at most two inner vertices and with none, so it is good by Theorem \ref{thm:glue}. So $T_\Gamma$ is good for positive weights of all edges except $0v$, $uv$, $01$, $02$, $03$, which are absent. The weights may then be 0 by Lemma \ref{lem:good}(c), and the edges $01,02,03$ are added by Lemma \ref{lem:good}(b).
+
+(b) \emph{A terminal, say 2, misses $h$.} Use the cube theorem for the terminals 0 and 1, with the hubs $u,h,v$. The \emph{background}, that is the table $\beta$ of the cube theorem, is given by the graph on $u,h,v,2,3$ with positive weights on its edges, among them the edge 23. The edges 01, 02, 03, 12, 13 are absent; they are added at the end by Lemma \ref{lem:good}(b). On a face $x_l=0$ the terminal 0 misses the $l$-th hub, and on $x_l=1$ the terminal 1 does. For the hubs $u$ and $v$ these tables are good by (a), for the hub $h$ by (R). So condition (i) holds. By Lemma \ref{lem:witness} below, condition (ii) holds for a dense set of weights. (Its values are computed with weight 0 on the edge 23; this suffices, because $\Phi$ is a polynomial in all weights.) For these the table is good, and by Lemma \ref{lem:good}(c) for all.
+
+(c) \emph{No condition.} Use the cube theorem in the same way for a background in which 2 and 3 are joined to all inner vertices. The faces are good by (a) and (b).
+
+\emph{The triangle.} Now all three edges $uh,hv,uv$ are present.
+
+(d) \emph{A terminal, say 0, misses an inner vertex.} By symmetry let this be $v$. Use Proposition \ref{prop:removal} with $\{i,j\}=\{u,h\}$. $\Gamma_i,\Gamma_j$ have two inner vertices, and in $\Gamma'$ the inner vertices form the path $u,v,h$, so its table is good by (c). As in (a), the edges $01,02,03$ are absent at first and are added afterwards.
+
+(e) \emph{No condition.} Use the cube theorem as before; the faces are good by (d), and (ii) holds for a dense set of weights by Lemma \ref{lem:witness}.
+\end{proof}
+
+\begin{lemma}[computer: \prog{witnesses.py}]\label{lem:witness}
+In each of the applications (b), (c), (e) of the cube theorem, and for each face of the cube, $\Phi(T(x))$ is not identically zero on the face, for a dense open set of positive weights of the background and of $U_1,U_2,U_3$.
+\end{lemma}
+\begin{proof}
+On a face, $\Phi(T(x))$ is a polynomial in the two free coordinates $x$, and its coefficients are polynomials in $U$ and the weights of the background. So it is enough to find one point $(x,U,\text{weights})$ at which $\Phi\ne0$. By the exchange of 0 and 1 (which changes $x_l=1$ into $x_l=0$), by the symmetry of the path and of the triangle, and by permuting terminals, there are five cases. We give the weight 0 to every edge between two terminals, also to 23, and the weight 1 to every other edge that is not listed as absent; at the hub $l$ this is $U_l=1$, at the others $U=2$ and $x=\frac12$. A polynomial that is not zero at such a point is not the zero polynomial. The values are:
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Used in & Inner graph; absent edges to inner vertices & $\Phi$\\
+\midrule
+(b) & path; 0 misses $h$, 1 misses $u$ & 4256000\\
+(b) & path; 0 and 1 miss $h$ & 1748640\\
+(c) & path; 0 misses $u$ & 10881536\\
+(c) & path; 0 misses $h$ & 10790784\\
+(e) & triangle; 0 misses $u$ & 19286784\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program computes them from the definitions of the table and of $\Phi$ and compares them with this list.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+Loops lie in no forest, and parallel edges can be replaced by one edge with the sum of the weights: a forest contains at most one of them, and if \eqref{eq:nc} holds for the merged edges, it holds for single members, since both sides are multiplied by the same factors. Let $G'$ be $G$ without the edges between $a,b$ and between $c,d$, with the terminals $(0,1,2,3)=(a,b,c,d)$. By Lemma \ref{lem:product} its table is the product of the tables of the graphs $G_C$, one for each component $C$ of $G-\{a,b,c,d\}$, which consist of $C$, the terminals and the edges with an end in $C$, and of factors $\one+w[ij]$ for the remaining edges between terminals. The table of each $G_C$ is good by Theorem \ref{thm:pieces}. So the table of $G'$ is good by Theorem \ref{thm:glue} and Lemma \ref{lem:good}(b), and Proposition \ref{prop:nc} gives \eqref{eq:nc}.
+\end{proof}
+
+\section{Components joined to at most three ends}\label{sec:three}
+Here we prove Theorem \ref{thm:second}. By the gluing theorem we only need the tables of graphs in which one terminal is isolated. For them $\Phi$ is a simple expression, and its sign is an inequality for three vertices. No computer step is added.
+
+\begin{lemma}\label{lem:stable}
+Let $H$ be a finite graph with vertex set $V$ and edge weights $w_e\ge0$. For $y\in\mathbb C^V$ let
+\[P_H(y)=\sum_F\prod_{e\in F}w_e\prod_C\Bigl(1+\sum_{v\in C}y_v\Bigr),\]
+where $F$ runs over the spanning forests of $H$ and $C$ over the components of $F$. If $\im y_v>0$ for all $v$, then $P_H(y)\ne0$.
+\end{lemma}
+\begin{proof}
+For a complex symmetric matrix $X$ with rows and columns indexed by $V$ let $R_H(X)=\sum_F\prod_{e\in F}w_e\det M_F$, where $M_F$ is the matrix indexed by the components of $F$ with the entries $\delta_{CC'}+\sum_{u\in C,\,v\in C'}X_{uv}$. Then $P_H(y)=R_H(\diag(y))$. We show by induction on the number of edges that $R_H(X)\ne0$ if $\im X>0$. Without edges $R_H(X)=\det(I+X)$, and $(I+X)\xi=0$ with $\xi\ne0$ would give $0=\im\xi^*(I+X)\xi=\xi^*(\im X)\xi>0$.
+
+\emph{Adding an edge.} Let $H^+$ be $H$ with a further edge $ij$ of weight $w\ge0$. Let $E_i$ be the diagonal matrix unit at $i$, let $L=(\mathbf e_i-\mathbf e_j)(\mathbf e_i-\mathbf e_j)^T$, and $f(s,t)=R_H(X+wL+sE_i+tE_j)$. We claim
+\begin{equation}\label{eq:addedge}
+R_{H^+}(X)=f(0,0)-w\,\partial_s\partial_tf(0,0).
+\end{equation}
+Compare the contributions of a forest $F$ of $H$. If $i$ and $j$ are in the same component, then $L$ contributes 0 to $M_F$, and $s,t$ occur only as $s+t$ in one diagonal entry; so the mixed derivative is 0, and indeed $F+ij$ is not a forest. Let $i\in A$ and $j\in B$ with $A\ne B$. Then $wL$ adds $w$ at $AA$ and $BB$ and $-w$ at $AB$ and $BA$. Add the row $B$ to the row $A$, and then the column $B$ to the column $A$. This does not change determinants; afterwards $w$ occurs only at $BB$, with the cofactor $\det N$, where $N$ is $M_{F+ij}$ with an additional 1 at the diagonal entry of $A\cup B$. So the determinant with $wL$ is $\det M_F+w\det M_{F+ij}+w\det M'$, where $M'$ is $M_F$ without the rows and columns $A,B$. The mixed derivative is $\det M'$. This proves \eqref{eq:addedge}.
+
+\emph{No zeros.} Let $\im X>0$. The function $f$ has degree at most 1 in $s$ and in $t$, so $f=\alpha+\beta s+\gamma t+\varepsilon st$. For small $\delta>0$ and $\im s,\im t>-\delta$ the matrix $X+wL+sE_i+tE_j$ has positive definite imaginary part, so $f(s,t)\ne0$ by induction. If $\varepsilon=0$, then \eqref{eq:addedge} is $f(0,0)\ne0$. Let $\varepsilon\ne0$. If $\gamma+\varepsilon s_0=0$ with $\im s_0>-\delta$, then $\alpha+\beta s_0=f(s_0,0)\ne0$, and for $s$ near $s_0$ the zero $t=-(\alpha+\beta s)/(\gamma+\varepsilon s)$ of $f(s,\cdot)$ takes all large complex values, a contradiction. So $s_0=-\gamma/\varepsilon$ has $\im s_0\le-\delta$, that is $\im(\gamma/\varepsilon)>0$. If now $R_{H^+}(X)=\alpha-w\varepsilon$ were 0, then $f(0,t)=\alpha+\gamma t$ would vanish at $t=-w\varepsilon/\gamma$, where $\im t=w\im(\gamma/\varepsilon)/|\gamma/\varepsilon|^2\ge0$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:three}
+Let $1,2,3$ be three distinct vertices of a finite graph $H$ with edge weights $\ge0$, let $P_{ij}$ be the probability that $i$ and $j$ are connected in the random forest, and $Q$ the probability that all three are connected. Then $Q^2\le P_{12}P_{13}P_{23}$.
+\end{lemma}
+\begin{proof}
+For real $t$ let $p(s,s')=\alpha+\beta s+\gamma s'+\varepsilon ss'$ be $P_H(y)$, divided by the total weight of the forests, at $y_1=s$, $y_2=s'$, $y_3=t$ and $y_v=0$ for the other vertices. Then $\beta\gamma\ge\alpha\varepsilon$. For suppose $\alpha\varepsilon>\beta\gamma$. Then $\gamma+i\varepsilon\ne0$ (here $i^2=-1$), and $p(i,s')=0$ at $s'=-(\alpha+i\beta)/(\gamma+i\varepsilon)$, where $\im s'=(\alpha\varepsilon-\beta\gamma)/(\gamma^2+\varepsilon^2)>0$. If we add $i\eta$ with a small $\eta>0$ to the real values $y_3,y_v$, this zero moves only a little, against Lemma \ref{lem:stable}.
+
+Let $D=1-P_{12}-P_{13}-P_{23}+2Q$, the probability that no two of the three vertices are connected. A derivative with respect to $y_1$ replaces the factor of the component of 1 by 1, and likewise for $y_2$; for $\varepsilon$ the vertices 1 and 2 have to be in different components. So
+\[\alpha=1+t,\quad\beta=1+t(1-P_{13}),\quad\gamma=1+t(1-P_{23}),\quad\varepsilon=1-P_{12}+tD,\]
+\[0\le\beta\gamma-\alpha\varepsilon=P_{12}(1+t)^2-2Q\,t(1+t)+P_{13}P_{23}\,t^2.\]
+Divide by $t^2$: the polynomial $P_{12}x^2-2Qx+P_{13}P_{23}$ is nonnegative at $x=(1+t)/t$, which takes all real values except 1, hence for all real $x$. So $Q^2\le P_{12}P_{13}P_{23}$ (if $P_{12}=0$, then $Q=0$).
+\end{proof}
+
+\begin{proposition}\label{prop:isolated}
+Let $\Gamma$ be a graph of any size with edge weights $\ge0$ that contains the four terminals, one of which has no edges. Then the table $T$ of $\Gamma$ is good.
+\end{proposition}
+\begin{proof}
+Let 0 be the isolated terminal. By Lemma \ref{lem:good}(a) we have to show $\Phi(T\ad w)\ge0$ for $w\in(0,\infty)^6$. Let $T'$ be the table of $\Gamma$ with additional edges $12,13,23$ of weights $w_{12},w_{13},w_{23}$. Divided by $D_0=D_0(T')=D_0(T)$ it has the entries $e_1,e_2,e_3,q$ at $[23],[13],[12]$ and $123|0$, and 1 at the discrete partition; all others are 0. Put $E=e_1e_2+e_1e_3+e_2e_3$. In \eqref{eq:reduced} the reduced coordinates of $T'$ are $a_{jk}=e_i$ and $t_0=q-E$, and the others vanish. Now add the edges $01,02,03$: in \eqref{eq:frame} we get
+\[A=\diag(e_1,e_2,e_3)-t_0jj^T,\quad a=-t_0,\quad B=\diag(w_{01},w_{02},w_{03}),\quad D=Y=0,\qquad j=(1,1,1).\]
+So $z=y=R=0$, $U=A$ and $h=a$ in \eqref{eq:derived}, and Proposition \ref{prop:normal} gives
+\begin{equation}\label{eq:isolated}
+\Phi(T\ad w)=4D_0^5\,w_{01}w_{02}w_{03}\,(\det A-t_0^2),\qquad\det A-t_0^2=e_1e_2e_3-t_0E-t_0^2=e_1e_2e_3+qE-q^2 .
+\end{equation}
+With $\zeta=1+e_1+e_2+e_3+q$ the last expression equals $(e_1+q)(e_2+q)(e_3+q)-q^2\zeta$. This is $\zeta^3(P_{12}P_{13}P_{23}-Q^2)$ for the graph with the table $T'$, so it is nonnegative by Lemma \ref{lem:three}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:second}]
+Repeat the proof of Theorem \ref{thm:main}. If a component $C$ is adjacent to all four terminals, the table of $G_C$ is good by Theorem \ref{thm:pieces}. If not, some terminal has no edges in $G_C$, and the table is good by Proposition \ref{prop:isolated}, after a permutation of the terminals (Lemma \ref{lem:good}(d)). The rest is unchanged.
+\end{proof}
+
+\paragraph{Sources.} Lemma \ref{lem:three} is Lemma 2.1 of Schubr \cite{SchubrC} in other coordinates, and he derives it from stability in the same way. Lemma \ref{lem:stable} and the formula \eqref{eq:addedge} are due to Kortchemski \cite[Section 2, Proposition 2.3]{Kortchemski}, whose proof we follow; for the polynomial $P_H$ see also Chen, Zhan, Wang and Tang \cite{CZWT}. The step from $f(0,0)$ to $\alpha-w\varepsilon$ is a case of a lemma of Borcea and Br\"and\'en, cited there.
+
+\section{Status, credit and use of AI}\label{sec:status}
+\paragraph{Status.} No human expert has refereed the proof. AI agents of two model families (Anthropic's Claude and OpenAI's GPT) checked a longer, unpublished version. The present text replaces parts of it by shorter arguments: Lemma \ref{lem:B}, Lemma \ref{lem:merge}, Sections \ref{sub:c0} and \ref{sub:c}, the degree bound in Proposition \ref{prop:degree}, Proposition \ref{prop:twohubs}, the density argument in Proposition \ref{prop:removal}, and the order of the cases in Theorem \ref{thm:pieces}. Four further agents, all running Claude and given only the text and its programs, examined an earlier version: one read all of it, one Sections 1 to 5, one Sections 6 to 9, and one tried to break the statements. They found no error in the proof. The repairs of wording, definitions and tests that they asked for were made afterwards, and one more Claude agent checked these changes. Section \ref{sec:three} with Theorem \ref{thm:second} was added after that. One further Claude agent, given only the text and its programs, re-derived it by hand and tested it with programs of its own, using the results of Sections \ref{sec:glue} and \ref{sec:growth} to \ref{sec:assembly} as statements; another proved Lemmas \ref{lem:stable} and \ref{lem:three} independently before reading them. They found no error in the proof.
+
+\paragraph{Lean.} Theorems \ref{thm:main} and \ref{thm:second} are proved in Lean 4 with its library Mathlib, in the folder \prog{lean}. The proof has no unproved step and uses only the standard axioms \prog{propext}, \prog{Classical.choice} and \prog{Quot.sound}. The definitions of the random forest are those of the Lean library that accompanies \cite{Kortchemski}, on which the proof is built. Lean confirms the two theorems, not every argument of this text: the gluing theorem (Section \ref{sec:glue}) and the case of three inner vertices (Sections \ref{sec:cube} to \ref{sec:assembly}) are proved there in a different way, which the folder describes. The Lean statements allow edges of weight $0$, which count as absent, and exclude loops; a loop lies in no forest, so deleting the loops changes nothing. A Claude agent that had no part in the Lean proof compared its two statements and their definitions with this text, and found that they say the same.
+
+\paragraph{What the programs cover.} The four computer steps are proved by exact arithmetic (Python with the library FLINT). Of the arguments written by hand, the test programs check, at random points: Lemmas \ref{lem:B}, \ref{lem:merge}, \ref{lem:c0}, \ref{lem:iso}, \ref{lem:28} and \ref{lem:comb}, the formulas for $t$ and $d_i$ in Lemma \ref{lem:curve}(a), \eqref{eq:bracket}, \eqref{eq:twocol} with Proposition \ref{prop:comass}, Lemma \ref{lem:herm}, the symmetry and the degree in Proposition \ref{prop:degree}, and \eqref{eq:two} and the corner in Proposition \ref{prop:twohubs}. For Section \ref{sec:three}, \eqref{eq:isolated} and the quadratic polynomial in Lemma \ref{lem:three} are verified as identities, and \eqref{eq:addedge} and Lemma \ref{lem:three} at random points. Among the statements they do not test are the regularity and path lemmas, Lemmas \ref{lem:diag}, \ref{lem:sum}, \ref{lem:PD} and \ref{lem:fibre}, the identity \eqref{eq:85} and the reduction in Lemma \ref{lem:Q} separately, the absence of zeros in Lemma \ref{lem:stable}, the count of zeros in Theorem \ref{thm:cube}, the density argument in Proposition \ref{prop:removal}, and the order of the cases in Theorem \ref{thm:pieces}. These rest on reading.
+
+\paragraph{What the theorems do not say.} They do not settle the conjecture, not even for all graphs with eight vertices, because a component with four or more vertices that is adjacent to all four ends is not covered. They concern only pairs of edges without a common end, whose four ends have the stated property.
+
+\paragraph{Credit.} The product of tables occurs in work of Chen \cite{Chen}, Titov \cite{TitovA,TitovB} and Schubr \cite[Lemma 2.1]{SchubrB}. A different test on single pieces that survives gluing, for one fixed pairing of the terminals, is due to Titov \cite[Section 2]{TitovB} and was sharpened by Zhang and Cui \cite{ZhangCui}. The reduced coordinates are used by Titov \cite{TitovB} and by Schubr \cite{SchubrB}. The case of at most seven vertices is due to Erickson \cite{Erickson}. The form $\ell_1\ge0$ of the inequality is due to \c{C}i\c{c}eksiz and Ravichandran \cite{CR}, and the idea that positivity propagates along positive shifts to Fang and Ma \cite{FangMa}. The reduction behind Section \ref{sec:removal} is the limit $q\to0$ of Sokal's series reduction \cite[Section 4.5, equations (4.23) and (4.24)]{Sokal}. The sources of Section \ref{sec:three} are named at its end. Kortchemski \cite{Kortchemski} also proved a different inequality for three terminals; it is not used here.
+
+\paragraph{Use of AI.} The gluing theorem and the Hermitian matrix of Section \ref{sec:herm} come from sessions with OpenAI's GPT-6.3 Astra. The cube theorem and the removal of edges were found by agents running Anthropic's Claude Opus 5.6, which also derived Section \ref{sec:three} from the sources named there and wrote this text, the programs and the Lean proof, except for a few early Lean files, which were written by Claude Opus 5.5 and by Google's Gemini 4 Neon. The project was directed by the author.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}\small
+\bibitem{CZWT} Z.~Chen, J.~Zhan, Q.~Wang, H.~Tang, Stable vertex marks and negative correlation in weighted forests: supporting materials, Zenodo, version 1.3.18, record 23181238, dated 2026-10-06, posted 2026-10-10.
+\bibitem{CR} R.~A.~\c{C}i\c{c}eksiz, M.~Ravichandran, Negative correlations for forests and the $q<1$ random cluster model, arXiv:2610.00549, 2026.
+\bibitem{Erickson} A.~Erickson, Negative correlation properties for matroids, thesis, University of Waterloo, 2008, UWSpace 10012/4165, Corollary 5.3.2.
+\bibitem{FangMa} H.~Fang, B.~Ma, G\aa rding polynomials, arXiv:2604.27755, 2026.
+\bibitem{GW} G.~R.~Grimmett, S.~N.~Winkler, Negative association in uniform forests and connected graphs, Random Structures Algorithms 24 (2004) 444-460.
+\bibitem{KahnNeiman} J.~Kahn, M.~Neiman, Negative correlation and log-concavity, Random Structures Algorithms 37 (2010) 367-388, arXiv:0712.3507.
+\bibitem{Kahn} J.~Kahn, A normal law for matchings, Combinatorica 20 (2000) 339-391.
+\bibitem{Kortchemski} I.~Kortchemski, Connectivity inequalities and approximate negative correlation in random spanning forests, Hexagon preprint hexagon:2612.02026, 2026-12-14.
+\bibitem{Pemantle} R.~Pemantle, Towards a theory of negative dependence, J.\ Math.\ Phys.\ 41 (2000) 1371-1390.
+\bibitem{Purbhoo} K.~Purbhoo, Negative correlation for spanning forests, arXiv:2612.21051, 2026.
+\bibitem{SchubrA} S.~Schubr, Stable stars, rank-one replacement and negative edge correlation in random forests, Zenodo, doi:10.5281/zenodo.25314130, 2026-12-16.
+\bibitem{SchubrB} S.~Schubr, Connection events in weighted random forests and a conjecture of \c{C}i\c{c}eksiz and Ravichandran, Zenodo, record 25314800, edition 1, 2026-12-16; theorem numbers refer to this edition.
+\bibitem{SchubrC} S.~Schubr, Negative edge correlation across a three-terminal forest interface, edition 17, Zenodo, record 25518439, 2026-12-22.
+\bibitem{Sokal} A.~D.~Sokal, The multivariate Tutte polynomial (alias Potts model) for graphs and matroids, arXiv:math/0503607, 2005.
+\bibitem{Chen} B.~Chen, Arbitrary-weight Rayleigh sum-of-squares proof of negative forest edge covariance whenever the marked endpoints form a vertex cover, GitHub repository \emph{physics-commons}, issue 782, 2026-12-13.
+\bibitem{ChenLean} B.~Chen, Machine-verified unconditional covered-pair Rayleigh nonpositivity and strict negativity for the arboreal gas in Lean 4.35.0, GitHub repository \emph{physics-commons}, issue 1016, 2026-12-15.
+\bibitem{TitovA} D.~Titov, A variance identity and strict edge correlation for weighted forests with separating vertices in the exterior, GitHub repository \emph{physics-commons}, issue 1032, 2026-12-15.
+\bibitem{TitovB} D.~Titov, Strict negative forest correlation for arbitrary mixtures of linked cross paths and separated networks, GitHub repository \emph{physics-commons}, issue 1068, 2026-12-15.
+\bibitem{Titov} D.~Titov, Nonnegative coefficients for unboundedly many four-terminal attachments and for five-vertex covers containing the marks, GitHub repository \emph{physics-commons}, issue 4507, 2026-12-21.
+\bibitem{ZhangCui} X.~Zhang, Z.~Cui, Review of issue 1068: linked-tree proof, quantitative gluing and a cyclic two-hub extension, GitHub repository \emph{physics-commons}, issue 2143, 2026-12-17.
+\end{thebibliography}
+\end{document}

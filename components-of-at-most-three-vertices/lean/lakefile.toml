@@ -1,0 +1,20 @@
+name = "componentsThreeVertices"
+defaultTargets = ["ThreeVertices"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# ForestCorrelations (definitions, forests and matrices), Full and USF
+[[require]]
+name = "forestEdgeBound"
+path = "../../forest-edge-bound-76-75/lean"
+
+# When is a table good: the criterion by a Hermitian 3 x 3 matrix
+[[lean_lib]]
+name = "Criterion"
+
+# The proof of the two theorems; ThreeVertices.lean prints their statements and axioms
+[[lean_lib]]
+name = "ThreeVertices"
