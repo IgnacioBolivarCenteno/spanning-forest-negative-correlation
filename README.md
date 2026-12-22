@@ -13,7 +13,7 @@ product of its edge weights. The conjecture says that any two distinct edges e a
 
 | Result | Proof | Lean | Outside review |
 |---|---|---|---|
-| [The inequality holds with an extra factor 76/75](forest-edge-bound-76-75/) for every graph, all weights and any two distinct edges (2026-12-17, [doi:10.5281/zenodo.25341014](https://doi.org/10.5281/zenodo.25341014)) | Written, with an exact computer certificate | [Complete](forest-edge-bound-76-75/lean/) | None |
+| [The inequality holds with an extra factor 76/75](forest-edge-bound-76-75/) for every graph, all weights and any two distinct edges (2026-12-17, [doi:10.5281/zenodo.25341014](https://doi.org/10.5281/zenodo.25341014)). A better constant, 81/80, is due to [Bado](https://github.com/Hokma-edtech/correlation-negative-conjecture) (2026-12-20) | Written, with an exact computer certificate | [Complete](forest-edge-bound-76-75/lean/) | None |
 | [The inequality holds for two edges ab and cd without a common end](components-of-at-most-three-vertices/) if every component of G - {a, b, c, d} that is adjacent to all four ends has at most three vertices; all weights (2026-12-22, [doi:10.5281/zenodo.25544843](https://doi.org/10.5281/zenodo.25544843)) | Written, with four exact computer calculations | [Complete](components-of-at-most-three-vertices/lean/) | None |
 
 Each result has its own folder with the exact statement, the proof, what has been checked and by whom, the credits, and the

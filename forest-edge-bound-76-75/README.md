@@ -11,6 +11,8 @@ proportional to the product of its edge weights. For any two distinct edges e an
 
 The Kahn-Grimmett-Winkler conjecture says that the constant is 1. The best constant published before was 1.018781
 (Kortchemski et al., [hexagon:2612.02026](https://hexagonmath.org/2612.02026v1), 2026-12-14); 76/75 is 1.01333...
+Since 2026-12-20 there is a better constant, 81/80 = 1.0125, by [Bado](https://github.com/Hokma-edtech/correlation-negative-conjecture)
+(ForestCorrelations.pdf, Theorem 1.1; computer-assisted). An AI agent recomputed its certificate for us and found it correct.
 
 ## Status (2026-12-17)
 
