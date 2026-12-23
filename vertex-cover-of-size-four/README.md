@@ -1,5 +1,7 @@
 # Negative correlation in random spanning forests of graphs with a vertex cover of size four
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25550625.svg)](https://doi.org/10.5281/zenodo.25550625)
+
 **Theorem 1.** Let F be a random spanning forest of a finite graph G with nonnegative edge weights, chosen with probability
 proportional to the product of its edge weights. If some four vertices of G touch every edge (a vertex cover of size at most 4),
 then for any two distinct edges e and f

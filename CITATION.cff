@@ -25,3 +25,11 @@ references:
     year: 2026
     doi: 10.5281/zenodo.25544843
     journal: "Zenodo"
+  - type: article
+    title: "Negative correlation of edges in random spanning forests of graphs with a vertex cover of size four"
+    authors:
+      - family-names: "Bolívar Centeno"
+        given-names: "Ignacio"
+    year: 2026
+    doi: 10.5281/zenodo.25550625
+    journal: "Zenodo"
