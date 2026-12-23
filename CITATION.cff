@@ -33,3 +33,11 @@ references:
     year: 2026
     doi: 10.5281/zenodo.25550625
     journal: "Zenodo"
+  - type: article
+    title: "Negative correlation of edges in random spanning forests of dense graphs and random graphs"
+    authors:
+      - family-names: "Bolívar Centeno"
+        given-names: "Ignacio"
+    year: 2026
+    doi: 10.5281/zenodo.25574124
+    journal: "Zenodo"

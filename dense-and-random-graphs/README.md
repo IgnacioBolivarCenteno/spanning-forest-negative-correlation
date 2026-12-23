@@ -1,5 +1,7 @@
 # Negative correlation of edges in random spanning forests of dense graphs and random graphs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25574124.svg)](https://doi.org/10.5281/zenodo.25574124)
+
 Let F be a random spanning forest of a finite graph G with positive edge weights, chosen with probability proportional to the
 product of its edge weights. The Kahn-Grimmett-Winkler conjecture says that any two edges e and f are negatively correlated:
 
