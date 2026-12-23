@@ -1,0 +1,583 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<->cmbx10}{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{proof}[1][Proof]{\par\smallskip\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
+\numberwithin{equation}{section}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\prog}[1]{\texttt{#1}}
+\newcommand{\con}{\sim}
+\newcommand{\ncon}{\not\sim}
+\title{Negative correlation of edges in random spanning forests\\ of graphs with a vertex cover of size four}
+\author{Ignacio Bol\'ivar Centeno}
+\date{2026-12-23}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+In a finite weighted graph let $F$ be a random spanning forest, chosen with probability proportional to the product of its edge weights. We prove that any two edges are negatively correlated in $F$ if the graph has a vertex cover of size at most four, that is, if some four vertices touch every edge. The number of vertices and the weights are arbitrary. The Kahn-Grimmett-Winkler conjecture claims the same for all graphs, and it stays open. The proof goes through a stronger inequality in which every vertex carries a real mass of either sign; this inequality is derived from two identities for sums over pairs of paths and from the nonnegativity of one explicit polynomial in 15 variables. The proof is written out in full except for four exact computations, which are supplied as programs and take a few seconds. The theorems are also proved in the proof assistant Lean, by a different route.
+\end{abstract}
+
+\section{The statement, an example, and what is missing}
+\paragraph{In words.} Take a network whose links have positive strengths. A spanning forest is a set of links without a closed loop; it need not connect everything. Draw one at random, with probability proportional to the product of the strengths of its links. If one link is known to be present, can this make another link more likely? For random spanning \emph{trees} it cannot, by the theory of electrical networks. For forests this is an open problem. Here we show that it cannot, for any two links, if the network has four hubs such that every link has at least one end at a hub. There may be any number of other nodes, each of them linked to the hubs in any way, and the hubs may be linked among themselves.
+
+A set $T$ of vertices is a \emph{vertex cover} of a graph if every edge has at least one end in $T$.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite graph with edge weights $w_e\ge0$, and let $F$ be a random forest $F\subseteq E(G)$ with $\Prob(F)\propto\prod_{e\in F}w_e$. If $G$ has a vertex cover of size at most $4$, then for any two distinct edges $e,f$
+\begin{equation}\label{eq:nc}
+\Prob(e\in F,\,f\in F)\le\Prob(e\in F)\,\Prob(f\in F).
+\end{equation}
+\end{theorem}
+
+The proof gives more: the four vertices have to touch $e$ and all other edges except $f$, but they need not touch $f$.
+
+\begin{theorem}\label{thm:A}
+Let $G$ and $F$ be as in Theorem \ref{thm:main}, but without the condition on $G$, and let $e,f$ be distinct edges of $G$. If $G-e-f$ has a vertex cover of size at most $4$ that contains an end of $e$, then \eqref{eq:nc} holds.
+\end{theorem}
+
+Theorem \ref{thm:A} contains Theorem \ref{thm:main}: a vertex cover of $G$ touches $e$, so it contains an end of $e$, and it is also a vertex cover of $G-e-f$. In the following corollary, (a) is Theorem \ref{thm:A} in other words, and (b) is a consequence.
+
+\begin{corollary}\label{cor:more}
+\begin{enumerate}[label=(\alph*)]
+\item If $G-f$ has a vertex cover of size at most $4$, then \eqref{eq:nc} holds for $f$ and every other edge $e$ of $G$.
+\item If $G-e-f$ has a vertex cover of size at most $3$, then \eqref{eq:nc} holds for $e$ and $f$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) A cover of $G-f$ touches $e$, so it contains an end of $e$; and a cover of $G-e-f$ that contains an end of $e$ is a cover of $G-f$. (b) Add an end of $e$ to the cover.
+\end{proof}
+
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[scale=0.95,
+ t/.style={circle,draw,fill=black,text=white,inner sep=1.5pt,minimum size=15pt,font=\small},
+ v/.style={circle,draw,fill=blue!12,inner sep=1.5pt,minimum size=13pt,font=\small}]
+\node[t] (1) at (0,0) {$1$}; \node[t] (2) at (2.6,0) {$2$}; \node[t] (3) at (5.2,0) {$3$}; \node[t] (4) at (7.8,0) {$4$};
+\node[v] (x) at (1.3,2.2) {$x$}; \node[v] (u) at (3.9,2.2) {$u$}; \node[v] (s) at (6.5,2.2) {$s$};
+\node[v] (v) at (1.3,-2.2) {$v$}; \node[v] (y) at (3.9,-2.2) {$y$}; \node[v] (r) at (6.5,-2.2) {$t$};
+\draw[line width=1.6pt,red!70!black] (1) to node[left] {$e$} (x);
+\draw[line width=1.6pt,red!70!black] (2) to node[left] {$f$} (y);
+\draw (x)--(3) (x)--(4) (y)--(3) (y)--(4) (u)--(1) (u)--(2) (u)--(3) (v)--(1) (v)--(2) (v)--(4) (s)--(1) (s)--(3) (s)--(4) (r)--(2) (r)--(3) (r)--(4);
+\end{tikzpicture}
+\caption{A graph covered by Theorem \ref{thm:main}: the four black vertices touch every edge. With all weights 1 it has 88576 spanning forests; 34784 contain $e$, 34784 contain $f$ and 13536 contain both. So the left side of \eqref{eq:nc} is $0.1528$ and the right side is $0.1542$. For arbitrary weights we have found no earlier proof for this pair, see ``What was known''.}\label{fig:one}
+\end{figure}
+
+\paragraph{A small example to check by hand.} In the complete graph $K_4$ with weights 1 there are 38 spanning forests: 1 without edges, 6 with one edge, 15 with two edges and 16 trees. By symmetry each edge lies in $(6+2\cdot15+3\cdot16)/6=14$ of them. Two disjoint edges lie together in 5 forests, the pair itself and 4 trees. The theorem says $5/38\le(14/38)^2$, that is $190\le196$.
+
+\paragraph{Why this is only partial.} The conjecture, which goes back to Kahn \cite{Kahn} and to Grimmett and Winkler \cite{GW} (see also Pemantle \cite{Pemantle}) and is stated with weights by Kahn and Neiman \cite[Conjecture 10]{KahnNeiman}, is \eqref{eq:nc} for every finite graph and every pair of edges. Our theorems cover graphs of any size, but all of them are close to a star with four centres. The complete graph on seven vertices already needs a cover of size six. The method uses that a path which starts in the cover has at most eight vertices; for a cover of size five one would need an identity for longer paths that we do not know.
+
+\paragraph{What was known.} The case of a vertex cover of size at most three is a theorem of Schubr \cite[Theorem 7.1]{SchubrA}. For two edges with a common end the inequality is known for all graphs (Chen, Zhan, Wang and Tang \cite{CZWT}, Purbhoo \cite[Theorem 1.2]{Purbhoo}). Erickson \cite[Corollary 5.3.2]{Erickson} proved it for all weighted graphs with at most seven vertices. The page of the problem in the collection Physics Commons \cite{PC} reports exact certificates for arbitrary weights on all graphs with at most 15 edges and on all graphs of cycle rank at most six; the data are available only on request, and we have not seen them. Hernandez \cite{Hernandez} gave a certificate for the complete bipartite graph $K_{4,4}$ with arbitrary weights, which contains the cube. Bado \cite[Theorem 1.2]{Bado} proved a stronger lower bound, which implies \eqref{eq:nc}, for two edges in a common block of at most nine vertices, and for graphs of any size in which no two disjoint edges are left after deleting the ends of the two edges. So the graphs with a cover of size four and at most nine vertices are not new cases, nor are, for larger ones, the pairs $e,f$ whose four ends contain three vertices of the cover. Chen \cite{Chen} proved \eqref{eq:nc} when the four ends of $e$ and $f$ form a vertex cover. For special weights, Chen, Zhan, Wang and Tang \cite{CZWT} proved \eqref{eq:nc} for all complete bipartite graphs $K_{m,n}$ with one weight for each of the $n$ columns, and also if the $m$ vertices of the other side are joined to each other by edges of one common weight; Titov \cite{TitovK} treated the bipartite case with $m\le6$ and gave explicit lower bounds, and later \cite{TitovC} all graphs in which the matrix of the weights between the four ends of $e,f$ and the other vertices has rank at most one; Soga \cite{Soga} treated $K_{4,n}$ with weights of the form $r_ic_j$. Schubr \cite[Theorem 1.1]{SchubrC} proved \eqref{eq:nc} for two edges of an arbitrary graph if there are three vertices such that each of the two edges joins two of the three, or one of them to a vertex whose neighbours all lie among the three. So a pair $e=1x$, $f=2y$ in a graph with the cover $\{1,2,3,4\}$ is also known if all neighbours of $x$ and $y$ lie in three of these four vertices. In a companion text Bado \cite[Theorems 5.1, 10.1 and 16.6]{BadoFC} states \eqref{eq:nc} for graphs of any size under conditions on what is left after deleting the ends of one or of both edges. For the cases in which the deletion of the four ends of $e$ and $f$ leaves small components, or components with a vertex that separates their edges to $e$ from those to $f$, see \cite{Three} and the sources named there. A different inequality, for connection events, was proved by Schubr \cite[Theorem 1.1]{SchubrD} for vertex covers of size at most five, and before that by Titov \cite{TitovF} if such a cover contains the four marked vertices; it goes in another direction and neither contains nor is contained in ours. Of these results we have checked, by an AI agent, the certificate of \cite{Hernandez} and the main steps of \cite[Theorem 1.2]{Bado}, except its case of two edges with a common end and a degree bound that was only read; of the others we have read the statements, not the proofs. Taken together, the results for arbitrary weights leave the following pairs in a graph with the cover $\{1,2,3,4\}$, up to the numbering: $e=1x$ and $f=2y$, where $x\ne y$ are outside the cover, each of $1,2,3,4$ is a neighbour of $x$ or of $y$, and $e,f$ lie in a common block of at least ten vertices. Every pair for which we have found no earlier proof is of this form; for special weights some pairs of this form are known, as said above. We have not found Theorems \ref{thm:main} or \ref{thm:A} in the literature (search of 2026-12-23).
+
+\paragraph{Plan of the proof.} Delete $e=cd$ and $f=ab$. For the rest, give every vertex $v$ a real mass $m_v$, and let $Z(m)$ be the sum over all forests, in which each tree has an additional factor, one plus its total mass.
+\begin{enumerate}
+\item An inequality for all real $m$, called \eqref{eq:main} below, implies \eqref{eq:nc}: this is its second order at $m=0$ in the direction of the masses at $a$ and $b$ (Section \ref{sec:red}).
+\item The two sides of \eqref{eq:main} can be written as quadratic expressions in functions $X_\pi(m)$, one for each path $\pi$ from $c$ to $d$ (Sections \ref{sec:paths} to \ref{sec:second}).
+\item These expressions are values of one symmetric kernel $K(m,m')$. It is a sum of squares and of terms $D\,\ell(m)\ell(m')$, where $D$ is an explicit polynomial in 15 edge weights. If $D\ge0$, the inequality is the Cauchy-Schwarz inequality for $K$ (Section \ref{sec:kernel}).
+\item $D\ge0$ for all nonnegative weights (Section \ref{sec:D}).
+\end{enumerate}
+
+\paragraph{Computer steps.} Four statements rest on exact computation: Proposition \ref{prop:list} (the path identity at weights 1 on 339665 small graphs; \prog{path\_identity.py}), Lemma \ref{lem:partitions} (4139 set partitions of at most eight points; \prog{partitions.py}), Lemma \ref{lem:P} (two polynomial identities for $D$; \prog{weights.py}) and Proposition \ref{prop:cert} (a certificate that a polynomial is nonnegative; \prog{certificate.py}). They use integer or rational arithmetic only, take less than ten seconds in all, and each contains a control, a wrong statement that the program has to reject. Everything else is proved in the text. The programs \prog{identity\_test.py}, \prog{moves\_test.py} and \prog{theorem\_test.py} test the statements derived by hand, and the theorems, on random examples; the proof does not use them. The Lean proof uses none of these programs. The programs (folder \prog{checks}) and the Lean files (folder \prog{lean}) are in the archive published with this text, and in the folder \prog{vertex-cover-of-size-four} of the repository \url{https://github.com/IgnacioBolivarCenteno/spanning-forest-negative-correlation}.
+
+\paragraph{Status.} The proof was found and written with AI systems. AI agents checked the proof, first in the form of working notes and then in this text. No human expert has refereed the proof or this text. Theorems \ref{thm:main} and \ref{thm:A} and Corollary \ref{cor:more} have also been proved in the proof assistant Lean (folder \prog{lean}). The route there is different, so Lean confirms these statements, not the argument of this text (details in Section \ref{sec:status}).
+
+\section{Masses, and the reduction to one inequality}\label{sec:red}
+\subsection{Definitions}
+Let $G$ be a finite graph with vertex set $V$ and weights $w_e\ge0$. Forests are subsets of $E(G)$ without cycles; a forest $F$ has the weight $w(F)=\prod_{e\in F}w_e$, and its trees are the connected components of $(V,F)$, including single vertices. For $m\in\R^V$ and $\Lambda\subseteq V$ put $m(\Lambda)=\sum_{v\in\Lambda}m_v$, and
+\[Z(m)=Z_G(m)=\sum_Fw(F)\prod_{\Lambda\text{ tree of }F}\bigl(1+m(\Lambda)\bigr).\]
+Here $\Lambda$ runs over the vertex sets of the trees of $F$. Let $c\ne d$ be vertices. We write $c\con d$ if they lie in the same tree of $F$. Put
+\[A(m)=\sum_{F:\,c\con d}w(F)\prod_{\Lambda\not\ni c,d}\bigl(1+m(\Lambda)\bigr),\qquad R(m)=\partial_cZ\,\partial_dZ-Z\,\partial_c\partial_dZ,\]
+where $\partial_v=\partial/\partial m_v$. The inequality that we study is
+\begin{equation}\label{eq:main}
+A(0)\,R(m)\ \ge\ Z(0)\,A(m)^2\qquad\text{for all }m\in\R^V .
+\end{equation}
+
+\paragraph{The ghost.} Add to $G$ a vertex $g$, the \emph{ghost}, and an edge $vg$ of weight $m_v$ for each $v\in V$. If $g$ is deleted from a forest of the larger graph, a forest of $G$ remains, and each of its trees was joined to $g$ by at most one edge. So $Z(m)$ is the sum of the weights of the forests of the larger graph $G^g$. The weights $m_v$ may be negative here. $A(m)$ and $R(m)$ do not depend on $m_c,m_d$: for $A$ this is clear; and $Z=\alpha+\beta m_c+\gamma m_d+\delta m_cm_d$ gives $R=\beta\gamma-\alpha\delta$. So we may put $m_c=m_d=0$ whenever we compute $A$ or $R$. Let
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{}}
+$A$ & $B$ & $C$ & $E$ & $F$\\
+$cd\,|\,g$ & $cg\,|\,d$ & $dg\,|\,c$ & $c\,|\,d\,|\,g$ & $cdg$
+\end{tabular}
+\end{center}
+be the sums of the weights of the forests of $G^g$, for $m_c=m_d=0$, in which the vertices $c,d,g$ are connected as indicated. (The letters $E$ and $F$ stand for these sums only in formulas together with $A,B,C$. Elsewhere $F$ is a forest, and $E(\cdot)$ is the set of edges of a graph or path.) This $A$ is $A(m)$.
+
+\begin{lemma}\label{lem:R}
+$R=A(Z-F)+BC-EF$ with $Z=A+B+C+E+F$.
+\end{lemma}
+\begin{proof}
+At $m_c=0$ the derivative $\partial_c$ replaces the factor of the tree of $c$ by 1, that is, it forbids that $c$ is connected to $g$. So $\partial_cZ=A+C+E$, $\partial_dZ=A+B+E$. If $c$ and $d$ are in the same tree, $m_c$ and $m_d$ occur only in one factor, and the mixed derivative is 0; so $\partial_c\partial_dZ=E$. Hence $R=(A+C+E)(A+B+E)-(A+B+C+E+F)E=A(A+B+C+E)+BC-EF$.
+\end{proof}
+For $m=0$ no edge ends at $g$, so $B=C=F=0$ and
+\begin{equation}\label{eq:zero}
+R(0)=A(0)\,Z(0).
+\end{equation}
+So \eqref{eq:main} is an equality at $m=0$.
+
+\subsection{From the inequality with masses to negative correlation}
+\begin{proposition}\label{prop:nc}
+Let $G$ be a finite graph with weights $\ge0$, let $c\ne d$ and suppose that \eqref{eq:main} holds for $(G;c,d)$. Let $a\ne b$ be vertices with $\{a,b\}\ne\{c,d\}$. Add to $G$ the edges $e=cd$ and $f=ab$, with any weights $w_e,w_f\ge0$. Then \eqref{eq:nc} holds for $e,f$ in the new graph.
+\end{proposition}
+\begin{proof}
+Let $Z_{ij}$, $i,j\in\{0,1\}$, be the sum of $w(F)$ over the forests $F$ of $G$ to which $e$ (if $i=1$) and $f$ (if $j=1$) can be added without closing a cycle. The new graph has the forest sum $\mathcal Z=Z_{00}+w_eZ_{10}+w_fZ_{01}+w_ew_fZ_{11}$. With $\Prob(e)$ for $\Prob(e\in F)$ and $\Prob(e,f)$ for $\Prob(e\in F,\,f\in F)$ we have
+\[\mathcal Z^2\bigl(\Prob(e)\Prob(f)-\Prob(e,f)\bigr)=w_ew_f\bigl[(Z_{10}+w_fZ_{11})(Z_{01}+w_eZ_{11})-Z_{11}\mathcal Z\bigr]=w_ew_f\,(Z_{10}Z_{01}-Z_{00}Z_{11}).\]
+So we have to show $Z_{00}Z_{11}\le Z_{10}Z_{01}$. All probabilities $P$ below refer to the random forest of $G$ itself, with $Z_{00}=Z(0)$; note $Z(0)\ge1$ because of the empty forest.
+
+If $A(0)=0$, then $c$ and $d$ are never connected; so $Z_{10}=Z_{00}$, and $Z_{11}\le Z_{01}$ by definition.
+
+Let $A(0)>0$ and $p=P(c\con d)=A(0)/Z(0)$. In a neighbourhood of $m=0$ we have $Z(m)>0$. Put
+\begin{equation}\label{eq:g}
+h(m)=p-\frac{2A(m)}{Z(m)}+\frac{R(m)}{Z(m)^2} .
+\end{equation}
+By \eqref{eq:main}, $R\ge A^2/p$, so $h\ge p-2A/Z+(A/Z)^2/p=(p-A/Z)^2/p\ge0$. By \eqref{eq:zero} $h(0)=p-2p+p=0$. So $h$ has a minimum at 0, and its matrix of second derivatives at 0 is positive semidefinite. Its entries are, with $P_{uv}=P(u\con v)$ and $P_{uu}=1$,
+\begin{gather}
+\partial_a^2h(0)=2P_{ac}P_{ad},\qquad\partial_b^2h(0)=2P_{bc}P_{bd},\qquad\partial_a\partial_bh(0)=\Pi_1+\Pi_2-\Gamma,\label{eq:hess}\\
+\Pi_1=P_{ac}P_{bd},\qquad \Pi_2=P_{ad}P_{bc},\qquad\Gamma=(Z_{10}Z_{01}-Z_{00}Z_{11})/Z_{00}^2 .\notag
+\end{gather}
+We prove \eqref{eq:hess} below. The $2\times2$ minor gives $(\Pi_1+\Pi_2-\Gamma)^2\le4P_{ac}P_{ad}P_{bc}P_{bd}=4\Pi_1\Pi_2$. Hence
+\begin{equation}\label{eq:lower}
+\Gamma\ \ge\ \Pi_1+\Pi_2-2\sqrt{\Pi_1\Pi_2}=\bigl(\sqrt{\Pi_1}-\sqrt{\Pi_2}\bigr)^2\ \ge\ 0 .
+\end{equation}
+
+\emph{Proof of \eqref{eq:hess} for four distinct vertices.} Divide $Z,A,R$ by $Z(0),Z(0),Z(0)^2$ and call the results $\zeta,\alpha,\rho$. Indices denote derivatives at 0. For a set of vertices let $[\cdot]$ be the probability that these vertices are connected as indicated; $[cd|a]$ means $c\con d$, $a\ncon c$. For $a,b\notin\{c,d\}$ we have $\zeta_a=\zeta_b=1$, $\zeta_{aa}=0$, $\zeta_{ab}=1-P_{ab}$, $\alpha=p$ and $\rho=p$ at 0, $\alpha_a=[cd|a]$, $\alpha_{aa}=0$, $\alpha_{ab}=[cd|a|b]$. Every derivative of $\zeta$ is the probability that the vertices concerned lie in different trees. So
+\[\rho_a=\zeta_{ac}\zeta_d+\zeta_c\zeta_{ad}-\zeta_a\zeta_{cd}-\zeta\zeta_{acd}=P(a\ncon c)+P(a\ncon d)-P(c\ncon d)-[a|c|d]=2[cd|a]=2\alpha_a ,\]
+as one sees by comparing the coefficients of the five partitions of $\{a,c,d\}$. With $(1/\zeta)_a=-1$, $(1/\zeta)_{ab}=1+P_{ab}$, $(1/\zeta^2)_a=-2$, $(1/\zeta^2)_{ab}=4+2P_{ab}$ this gives
+\begin{align*}
+h_{ab}&=-2\bigl[\alpha_{ab}-\alpha_a-\alpha_b+p(1+P_{ab})\bigr]+\rho_{ab}-2\rho_a-2\rho_b+p(4+2P_{ab})\\
+&=\rho_{ab}-2\alpha_{ab}-2\alpha_a-2\alpha_b+2p .
+\end{align*}
+Here $2p-2\alpha_a-2\alpha_b=2[abcd]-2[cd|a|b]-2[cd|ab]$. Moreover,
+\begin{align*}
+\rho_{ab}={}&\zeta_{abc}+\zeta_{abd}+\zeta_{ac}\zeta_{bd}+\zeta_{bc}\zeta_{ad}-\zeta_{ab}\zeta_{cd}-\zeta_{abcd}-\zeta_{bcd}-\zeta_{acd},
+\end{align*}
+$\zeta_{ac}\zeta_{bd}+\zeta_{bc}\zeta_{ad}=2-P_{ac}-P_{bd}-P_{bc}-P_{ad}+\Pi_1+\Pi_2$, and $\zeta_{ab}\zeta_{cd}=\Gamma+\varphi$, where $\varphi=Z_{11}/Z_{00}$ is the probability that both $ab$ and $cd$ can be added. Altogether $h_{ab}=\Pi_1+\Pi_2-\Gamma+\lambda$ with
+\begin{align*}
+\lambda={}&2-P_{ac}-P_{bd}-P_{bc}-P_{ad}+\zeta_{abc}+\zeta_{abd}-\zeta_{bcd}-\zeta_{acd}\\
+&-\zeta_{abcd}-\varphi+2[abcd]-4[cd|a|b]-2[cd|ab].
+\end{align*}
+This is linear in the probabilities of the 15 partitions of $\{a,b,c,d\}$, and each coefficient is 0:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Partition & Coefficient in $\lambda$ & \\
+\midrule
+all separate & $2+(1+1-1-1)-1-1$ & $=0$\\
+only $a\con c$ (or $ad$, $bc$, $bd$) & $2-1+(1-1)-1$ & $=0$\\
+only $a\con b$ & $2-1-1$ & $=0$\\
+only $c\con d$ & $2+1+1-4$ & $=0$\\
+$ab|cd$ & $2-2$ & $=0$\\
+$ac|bd$, $ad|bc$ & $2-2$ & $=0$\\
+three connected, one separate & $2-2$ & $=0$\\
+$abcd$ & $2-4+2$ & $=0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(For the second row: $\varphi$ contributes $-1$, since after adding $ab$ the vertices $c,d$ are still separate; for $ac|bd$ they are not.) For the diagonal, $(1/\zeta)_{aa}=2$ and $(1/\zeta^2)_{aa}=6$ give
+\[h_{aa}=-2(2p-2\alpha_a)+\rho_{aa}-4\rho_a+6p=2p-4\alpha_a+\rho_{aa},\qquad\rho_{aa}=2\zeta_{ac}\zeta_{ad}-2\zeta_{acd}.\]
+As $\zeta_{ac}\zeta_{ad}=1-P_{ac}-P_{ad}+P_{ac}P_{ad}$ and $1-P_{ac}-P_{ad}-\zeta_{acd}=[cd|a]-[acd]$, we get $h_{aa}=2([cd|a]+[acd])-4[cd|a]+2[cd|a]-2[acd]+2P_{ac}P_{ad}=2P_{ac}P_{ad}$.
+
+\emph{Common end.} Let $b=c$ (the other cases follow by exchanging names). $A$ and $R$ do not depend on $m_c$, and $\zeta_{cc}=0$, $\zeta_{ac}=1-P_{ac}$. So $h_{cc}=-4p+6p=2p=2P_{cc}P_{cd}$, and
+\[h_{ac}=-2\bigl[-\alpha_a+p(1+P_{ac})\bigr]-2\rho_a+p(4+2P_{ac})=2p-2\alpha_a=2[acd].\]
+On the other hand $\Pi_1+\Pi_2-\Gamma=P_{ac}P_{cd}+P_{ad}-\zeta_{ac}\zeta_{cd}+\zeta_{acd}=P_{ac}+P_{ad}+P_{cd}-1+\zeta_{acd}=2[acd]$, since both edges $ac$, $cd$ can be added if and only if $a,c,d$ are separate. So \eqref{eq:hess} holds with $b=c$.
+\end{proof}
+For a common end, \eqref{eq:lower} is known for all graphs without \eqref{eq:main}: it says that the square of $\Prob(a\con c\con d)$ is at most $P_{ac}P_{cd}P_{ad}$, which is Lemma 2.1 of Schubr \cite{SchubrC} in other coordinates; for $\Gamma\ge0$ alone see \cite{CZWT} and \cite[Theorem 1.2]{Purbhoo}. We include the case to be self-contained.
+
+\subsection{A pendant vertex}
+\begin{lemma}\label{lem:pendant}
+Let $G^+$ be obtained from $G$ by adding a vertex $d^+$ and an edge $dd^+$ of weight $y>0$. Then, with the masses of $G$ on the vertices of $G$, $R^+=(y+y^2)R$ and $A^+=yA$ for the pair $(c,d^+)$ in $G^+$ and the pair $(c,d)$ in $G$. Hence \eqref{eq:main} holds for $(G^+;c,d^+)$ if and only if it holds for $(G;c,d)$.
+\end{lemma}
+\begin{proof}
+The expression in Lemma \ref{lem:R} does not change if a mass $m_d=\mu$ is admitted: an edge $dg$ of weight $\mu$ replaces $A,B,C,E,F$ by $A$, $B$, $C+\mu E$, $E$, $F+\mu(A+B)$, and $A(Z-F)+BC-EF$ by $A(Z-F)+\mu AE+BC+\mu BE-EF-\mu E(A+B)$, which is the same. So let $A,\dots,F$ be the sums for $(G;c,d)$ with the mass $m_d$ included. The forests of $G^+$ arise from those of $G$ by adding $dd^+$ or not. So for $(c,d^+)$
+\[A^+=yA,\quad B^+=B+F+yB,\quad C^+=yC,\quad F^+=yF,\quad E^+=A+C+E+yE,\quad Z^+=(1+y)Z,\]
+and by Lemma \ref{lem:R}
+\begin{align*}
+R^+&=yA\bigl((1+y)Z-yF\bigr)+(B+F+yB)\,yC-(A+C+E+yE)\,yF\\
+&=(y+y^2)(AZ-AF+BC-EF)=(y+y^2)R .
+\end{align*}
+Finally $Z^+(0)=(1+y)Z(0)$ and $A^+(0)=yA(0)$, so both sides of \eqref{eq:main} are multiplied by $y^2(1+y)$.
+\end{proof}
+
+\section{Paths, the rule \texorpdfstring{$U$}{U}, and the cube}\label{sec:paths}
+\subsection{Expansion over paths}
+A \emph{path} from $c$ to $d$ has no repeated vertices. For a path $\pi$ let $w(\pi)$ be the product of its weights, $G-\pi$ the graph without the vertices of $\pi$, $w(v,\pi)$ the total weight of the edges between $v$ and the vertices of $\pi$, and
+\[X_\pi(m)=w(\pi)\,Z_{G-\pi}\bigl(m^\pi\bigr),\qquad m^\pi_v=m_v+w(v,\pi).\]
+
+\begin{lemma}\label{lem:sumX}
+$A(m)=\sum_\pi X_\pi(m)$, and $X_\pi(m)$ is the part of $A(m)$ that comes from the forests in which $\pi$ is the path from $c$ to $d$. Moreover, for $v\ne c,d$,
+\begin{equation}\label{eq:remove}
+\partial_vZ_G(m)=Z_{G-v}(m'),\qquad m'_x=m_x+w(x,v).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take a forest that contains $\pi$ and delete the vertices of $\pi$. The rest is a forest of $G-\pi$. Each of its trees $\Lambda$ was either a tree of the original forest, with the factor $1+m(\Lambda)$, or joined to $\pi$ by exactly one edge, with total weight $w(\Lambda,\pi)$, and then it has no further factor. The sum of the possibilities is $1+m(\Lambda)+w(\Lambda,\pi)=1+m^\pi(\Lambda)$. The second claim is proved in the same way, with the single vertex $v$ in place of $\pi$: the derivative replaces the factor of the tree of $v$ by 1.
+\end{proof}
+
+We allow parallel edges for a moment; then paths that use different parallel edges are different, and all definitions keep their sense. Loops lie in no forest and no path, and we omit them.
+
+\subsection{The rule \texorpdfstring{$U$}{U}}
+Let $\pi,\pi'$ be paths from $c$ to $d$. Their common edges $f$ have two linear orders, along $\pi$ and along $\pi'$, and each of them is traversed by $\pi$ and $\pi'$ in the same or in the opposite direction. We call these data the \emph{pattern}. To each common edge we assign a number $\theta_f$, namely $\theta_f=1+1/w_f$ if nothing else is said, and define $U=U(\pi,\pi')$ recursively:
+\begin{itemize}
+\item no common edge: $U=1$; one common edge $f$: $U=\theta_f$ if the directions agree, $U=2-\theta_f$ if they are opposite;
+\item if the common edges fall into two nonempty parts $1$ and $2$, such that part 1 comes before part 2 on both paths, then $U=U_1U_2$;
+\item if part 1 comes before part 2 on $\pi$ and after part 2 on $\pi'$, then $U=2-(2-U_1)(2-U_2)$.
+\end{itemize}
+A pattern is \emph{separable} if this recursion reaches single edges. A pattern cannot have a split of both kinds: the first edge on $\pi$ would come before the last edge on $\pi$ and also after it, on $\pi'$. Several splits of the same kind give the same result, because both operations are associative. So $U$ is well defined for separable patterns, and symmetric in $\pi,\pi'$. (Read $\pi'$ as a network of pieces: reversing a piece changes $U$ into $2-U$, and putting pieces in a row multiplies.)
+
+\begin{lemma}\label{lem:U}
+Consider separable patterns.
+\begin{enumerate}[label=(\alph*)]
+\item $U$ is a polynomial of degree at most 1 in each $\theta_f$.
+\item If $\theta_f=1$, then $f$ can be deleted from the pattern without changing $U$.
+\item If $f,f'$ are common edges with a common vertex, they can be replaced by one edge to which the number $\theta_f\theta_{f'}$ is assigned.
+\item $U=\sum_S\varepsilon_S/w_S$, where $S$ runs over the sets of common edges, $w_S=\prod_{f\in S}w_f$, $\varepsilon_\varnothing=1$, and $\varepsilon_S=\pm1$ is given by the recursion: $\varepsilon=\pm1$ for one edge with equal or opposite directions; $\varepsilon=\varepsilon_1\varepsilon_2$ for two parts in the same order; $\varepsilon=-\varepsilon_1\varepsilon_2$ for two parts in opposite order. In this recursion, one may use the connected components of $S$ in place of the single edges.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) is clear from the recursion. (b) If $U_2=1$, then $U_1U_2=U_1$ and $2-(2-U_1)(2-U_2)=U_1$. (c) The two edges are the only edges at their common vertex on both paths. So they are consecutive on both paths, and either both are traversed by $\pi'$ as by $\pi$, which gives $\theta_f\theta_{f'}$, or both the order and the directions are reversed, which gives $2-(2-(2-\theta_f))(2-(2-\theta_{f'}))=2-\theta_f\theta_{f'}$. A split of the pattern with the pair replaced by one edge is also a split of the original pattern. (d) Put $\theta_f=1+t_f$. By (a), the coefficient of $\prod_{f\in S}t_f$ is the highest coefficient of $U$ for the pattern in which $\theta_f=1$ for $f\notin S$, that is, by (b), of the pattern $S$. The highest coefficients multiply in $U_1U_2$; in $2-(2-U_1)(2-U_2)$ the product is $-(-\varepsilon_1)(-\varepsilon_2)=-\varepsilon_1\varepsilon_2$. For the last sentence: by (c) and its proof a component of $S$ is a segment of both paths, and the other edges of $S$ come before or after it on both paths. A segment of $k$ edges with opposite direction has the sign $(-1)^k(-1)^{k-1}=-1$, and one with equal direction the sign $+1$, as for a single edge.
+\end{proof}
+For every common edge $f$ the product $X_\pi X_{\pi'}$ contains the factor $w_f^2$, and by (a) $U$ contains $1/w_f$ at most to the first power. So $U X_\pi X_{\pi'}$ is a polynomial in the weights and masses. We always read it in this way; then it has a meaning also if some weights are 0.
+
+\begin{lemma}\label{lem:eight}
+Let $T$ be a vertex cover of $G$ with $c\in T$ and $|T|\le4$. Then a path from $c$ to $d$ has at most eight vertices. All patterns of two such paths, and all patterns obtained from them by deleting edges, are separable. If $S$ is a set of common edges, at most three components of $S$ contain neither $c$ nor $d$.
+\end{lemma}
+\begin{proof}
+Two consecutive vertices of a path are not both outside $T$, and the first vertex $c$ is in $T$. So each vertex outside $T$ comes directly after a vertex of $T$, and there are at most $2\cdot4$ vertices. A component of $S$ has at least two vertices, so at most three of them avoid $c$ and $d$. A component that contains $c$ comes first on both paths, with the same direction, and one that contains $d$ comes last on both; they can be split off in the same order. For at most three further components a split exists, since every permutation of two or three objects maps an initial or a final segment (of length one) to an initial or final segment. Finally a component is a segment of both paths, and it splits into single edges as in Lemma \ref{lem:U}(c).
+\end{proof}
+
+\subsection{Cubes}
+The \emph{cube} is the graph of the vertices and edges of a three-dimensional cube: 8 vertices, 12 edges. Let $Q$ run over the subgraphs of $G$ with 11 edges that contain the vertices $c,d$ but no edge between them, and for which $Q+cd$ is a cube. Let $w_Q$ be the product of the weights of $Q$.
+\begin{lemma}\label{lem:cube}
+Let $T$ be a vertex cover of $G$ with $c\in T$ and $|T|\le4$. If there is a $Q$ as above, then $|T|=4$, $d\notin T$, and $T$ is one of the two colour classes of the bipartite graph $Q+cd$.
+\end{lemma}
+\begin{proof}
+$T$ covers $Q+cd$, since $c\in T$. So the at least four vertices of the cube outside $T$ are independent. The cube has four edges in each of its three directions, which touch all vertices; an independent set contains at most one end of each edge. So there are exactly four vertices outside $T$, and each of the 12 edges has exactly one end among them.
+\end{proof}
+
+\section{The first path identity}\label{sec:first}
+For a vertex $u$ let $w(u)$ be the total weight of its edges, and $s_u(m)=1+m_u+w(u)$. For a graph $G$ with $T\ni c$ as in Lemma \ref{lem:cube} define the \emph{defect}
+\begin{equation}\label{eq:defect}
+\Delta(G)=\sum_{\pi,\pi'}U(\pi,\pi')\,X_\pi(m)X_{\pi'}(m)+4\sum_Qw_Q\prod_{u\notin V(Q)}s_u(m)^2-R(m).
+\end{equation}
+Here $d$ may be in $T$ or not, and there may be an edge $cd$. If $f$ is common to $\pi$ and $\pi'$, then $X_\pi X_{\pi'}$ contains $w_f^2$; so $\Delta(G)$ is a polynomial in the weights and masses, of degree at most 2 in each of them.
+
+\begin{theorem}\label{thm:first}
+Let $G$ be a finite graph, $c\ne d$, and let $T\ni c$ be a vertex cover of $G$ with $|T|\le4$. Then $\Delta(G)=0$, that is,
+\[R(m)=\sum_{\pi,\pi'}U(\pi,\pi')\,X_\pi(m)X_{\pi'}(m)+4\sum_Qw_Q\prod_{u\notin V(Q)}s_u(m)^2 .\]
+\end{theorem}
+For small graphs, and for the pair of edges $cg,dg$ in $G^g$, this is the sum of squares that Wagner conjectured (see Section \ref{sec:status}). The proof shows that a smallest counterexample would belong to a finite list, which is then checked. We need the behaviour of $\Delta$ under small changes of the graph. All graphs in the next lemma have a vertex cover of size at most 4 that contains $c$, as we show in the proof.
+
+\begin{lemma}\label{lem:moves}
+Let $G$ and $T$ be as in Theorem \ref{thm:first}, possibly with parallel edges.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Parallel edges.} If two parallel edges are replaced by one edge with the sum of the weights, $\Delta$ does not change.
+\item \emph{Deletion.} If one puts $w_e=0$, $\Delta(G)$ becomes $\Delta(G-e)$. The same holds for $m_v=0$.
+\item \emph{The edge $cd$.} If $e$ joins $c$ and $d$, then $\Delta(G)=\Delta(G-e)$.
+\item \emph{Contraction.} Let $e=uv$ be an edge with no parallel edge, $\{u,v\}\ne\{c,d\}$. The coefficient of $w_e^2$ in $\Delta(G)$ is $\Delta(G/e)$, where $G/e$ arises by identifying $u$ and $v$ and adding their masses. For $v\ne c,d$ the coefficient of $m_v^2$ is $\Delta(G-v)$ with the masses $m'_x=m_x+w(x,v)$.
+\item \emph{Few edges.} Let $u\notin T\cup\{d\}$ have in $G^g$ at most two edges, to two different elements $p$ and $q$ of $T\cup\{g\}$, with weights $a$ and $b$ (possibly 0), and let $s=1+a+b$. Let $G'$ be $G-u$ with an additional edge $pq$ of weight $ab/s$; if $q=g$ this is an additional mass at $p$. Then $\Delta(G)=s^2\Delta(G')$ as rational functions of the weights and masses.
+\item \emph{Pendant vertex.} Let $d\in T$ and let $G^+$ and $d^+$ be as in Lemma \ref{lem:pendant}. Then $\Delta(G^+)=(y+y^2)\Delta(G)$ for the pairs $(c,d^+)$ and $(c,d)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{(a)} $T$ is still a cover. Forest sums, hence $R$, depend only on the sum of the two weights $w_1,w_2$, because a forest contains at most one of the two edges. The same holds for $w(u)$ and for the sum over $Q$. Let $w=w_1+w_2$, and let $f$ be the new edge. A path $\rho$ through $f$ corresponds to two paths $\rho_1,\rho_2$ in the old graph, with $X_{\rho_i}=(w_i/w)X_\rho$; the other paths are unchanged. If only one of $\rho,\rho'$ contains $f$, the contributions add up correctly because $w_1/w+w_2/w=1$. If both do, then by Lemma \ref{lem:U}(b) $U(\rho_1,\rho_2')$ is the value of $U$ at $\theta_f=1$, and by Lemma \ref{lem:U}(a) $\sum_{i,j}(w_iw_j/w^2)\,U(\rho_i,\rho'_j)$ is the value at
+\[\theta_f=\frac{w_1^2}{w^2}\Bigl(1+\frac1{w_1}\Bigr)+\frac{w_2^2}{w^2}\Bigl(1+\frac1{w_2}\Bigr)+\frac{2w_1w_2}{w^2}=1+\frac1w ,\]
+which is $U(\rho,\rho')$.
+
+\emph{(b)} For $w_e=0$ the terms with paths through $e$ vanish; if both paths contain $e$, the product $X_\pi X_{\pi'}$ has the factor $w_e^2$ and $U$ has $1/w_e$ at most once. The other terms are clear.
+
+\emph{(c)} Let $e$ have the weight $w$. Let $A,\dots,F$ be the sums for $G-e$. Adding $e$ turns $c|d|g$ into $cd|g$, and $cg|d$, $dg|c$ into $cdg$. So $A$ becomes $A+wE$, $F$ becomes $F+w(B+C)$, the others do not change, and $Z$ becomes $Z+w(E+B+C)$. By Lemma \ref{lem:R}, $R$ becomes
+\[(A+wE)(Z-F+wE)+BC-EF-wE(B+C)=R+2wAE+wE^2+w^2E^2 .\]
+There is one new path, the edge $e$ itself, with $X_e=wZ_{G-c-d}(m_v+w(v,c)+w(v,d))$. This is $wE$: in a forest of the type $c|d|g$ each tree of $G-c-d$ is free or joined to exactly one of $g,c,d$. The other paths contain $c$ and $d$, so their $X$ do not change; they have no edge in common with $e$. So the sum over pairs grows by $(1+1/w)w^2E^2+2wE\sum_\pi X_\pi=w^2E^2+wE^2+2wEA$. The cubes do not use $e$, and the $s_u$ with $u\ne c,d$ do not change.
+
+\emph{(d), an edge $e=uv$.} The image of $T$ is a cover of $G/e$ with at most four elements, and it contains the image of $c$. Let $z$ be the vertex that arises from $u,v$. The coefficient of $w_e$ in $Z_G$ is $Z_{G/e}$, because forests that contain $e$ correspond to forests of $G/e$. The derivatives in $m_c$ and $m_d$ are compatible with this. So the coefficient of $w_e^2$ in $R(G)$ is $R(G/e)$.
+
+For the paths, write $X_\pi=X^0_\pi+w_eX^1_\pi$. We claim that $X^1_\pi\ne0$ only if $\pi$ is of one of the following kinds, that these $\pi$ correspond one to one to the paths $\rho$ of the graph $G/e$ (with its parallel edges), with the same edges except $e$, and that $X^1_\pi=X_\rho(G/e)$:
+\begin{itemize}
+\item[(i)] $\pi$ contains $e$. Then $\rho=\pi/e$, the graphs $G-\pi$ and $(G/e)-\rho$ are the same and have the same masses, and $X_\pi=w_eX_\rho$.
+\item[(ii)] $\pi$ contains exactly one of $u,v$, say $u$. Then $w_e$ occurs only in the mass $m^\pi_v$, and by \eqref{eq:remove} $X^1_\pi=w(\pi)Z_{G-\pi-v}(m_x+w(x,\pi)+w(x,v))=X_\rho(G/e)$, where $\rho$ is $\pi$ with $u$ replaced by $z$.
+\item[(iii)] $\pi$ contains neither $u$ nor $v$. Then $\rho=\pi$, and $X_\pi^1$ is obtained by contracting $e$ in $G-\pi$.
+\end{itemize}
+If $\pi$ contains $u$ and $v$ but not $e$, then $w_e$ does not occur in $X_\pi$. Conversely, a path $\rho$ of $G/e$ that avoids $z$ is of the kind (iii). If $\rho$ passes through $z$, it has two edges at $z$, or one if $z$ is the image of $c$ or $d$. In $G$ each of these edges ends at $u$ or at $v$ (for this it is important to keep parallel edges apart). If $z$ is an inner vertex of $\rho$ and the two edges have the same end, we are in case (ii), otherwise in case (i), after inserting $e$. If $u=c$, say, then $\rho$ starts with one edge at $z$; if this edge ends at $c$ in $G$, we are in case (ii), if it ends at $v$, in case (i). Since $\{u,v\}\ne\{c,d\}$, these are all cases.
+
+Now the coefficient of $w_e^2$ in $U(\pi,\pi')X_\pi X_{\pi'}$ is $X^1_\pi X^1_{\pi'}$ times the value of $U(\pi,\pi')$ at $1/w_e=0$, that is at $\theta_e=1$ if $e$ is a common edge. By Lemma \ref{lem:U}(b) we may delete $e$ from the pattern. What remains is the pattern of $\rho,\rho'$: the same common edges, orders and directions. So the coefficient is $U(\rho,\rho')X_\rho X_{\rho'}$, and the sum over pairs becomes the one for $G/e$ (use (a) if one prefers simple graphs).
+
+It remains to compare the cube terms. By Lemma \ref{lem:cube}, $V(Q)$ contains $T\cup\{d\}$, the weight $w_Q$ has degree at most 1 in $w_e$, and a vertex $u\notin V(Q)$ has edges only to $T$. So $w_e^2$ occurs in the cube term only if $|T|=4$, $d\notin T$ and $e$ joins a vertex $u\notin T\cup\{d\}$ to $T$, and then its coefficient is the sum over all $Q$ that avoid $u$, without the factor $s_u^2$. This is the cube term of $G/e$: there $u$ has been merged with an element of $T$, the image of $T$ has four elements, and the edges between $T$ and the other vertices are as before. In all other cases $G/e$ has no cube: if both ends of $e$ are in $T$, the image of $T$ has fewer than four elements; if $e=dz$ with $z\in T$, then the image of $d$ belongs to the image of $T$.
+
+\emph{(d), a mass.} By \eqref{eq:remove} the coefficient of $m_v$ in $Z_G$ is $Z_{G-v}(m')$, so $R$ behaves as claimed. If $\pi$ contains $v$, then $m_v$ does not occur in $X_\pi$. If not, the coefficient is $w(\pi)Z_{G-\pi-v}(m_x+w(x,\pi)+w(x,v))$, which is $X_\pi$ for $G-v$ and $m'$. The patterns do not change. For the cube term: if $v\in T$, then $v$ is on every $Q$, so $m_v$ does not occur in it, and $G-v$ contains no $Q$, because its cover $T\setminus\{v\}$ has at most three elements. If $v\notin T\cup\{d\}$, the coefficient is the sum over the $Q$ that avoid $v$, without $s_v^2$, and the other $s_u$ do not change, as $v$ has only neighbours in $T$. The set $T\setminus\{v\}$ covers $G-v$.
+
+\emph{(e)} $T$ covers $G'$, as $p,q\in T\cup\{g\}$. In a forest the edges at $u$ are: none, $up$, or $uq$, with total weight $s$ and without effect on the connections of the other vertices; or both, with weight $ab$, which connects $p$ and $q$ and is allowed if they were not connected. So every sum over forests of $G^g$, sorted by the connections among the other vertices, is $s$ times the corresponding sum for $G'^g$. (If $pq$ is $cg$ or $dg$, the new edge is a mass at $c$ or $d$ and has no effect on $\Delta$.) Hence $R(G)=s^2R(G')$. The same argument applies to the forest sum in $X_\pi$ if $\pi$ does not contain $u$, with $\pi$ and $g$ considered as one vertex; so $X_\pi(G)=sX_\pi(G')$. If $\pi$ passes through $u$, then it contains $p,u,q$ in this or the reverse order. Let $\rho$ be the path of $G'$ with the new edge $f'$ in place of $pu,uq$; here we keep $f'$ apart from an old edge $pq$. The same vertices and masses remain, so $X_\pi(G)/X_\rho(G')=ab/(ab/s)=s$. The two edges $pu,uq$ are common edges of two paths together or not at all, and by Lemma \ref{lem:U}(c) they act as one edge with the number
+\[\Bigl(1+\frac1a\Bigr)\Bigl(1+\frac1b\Bigr)=1+\frac{1+a+b}{ab}=1+\frac{s}{ab}=\theta_{f'} .\]
+So the sums over pairs agree up to $s^2$; now use (a). Finally, a vertex $\ne c,d$ of $Q$ has three edges in $Q$. So $u$ is on no $Q$ and contributes the factor $s_u(m)^2=s^2$. The new edge is on no cube of $G'$, because by Lemma \ref{lem:cube} edges inside $T$ are not. The other $s_v$ do not change.
+
+\emph{(f)} $T$ covers $G^+$. For $R$ this is Lemma \ref{lem:pendant}. Every path to $d^+$ is $\pi^+=\pi+dd^+$, and $X_{\pi^+}=yX_\pi$. The edge $dd^+$ is the last edge of both paths, so $U(\pi^+,\pi'^+)=(1+1/y)U(\pi,\pi')$. The product is $y^2(1+1/y)=y+y^2$. There are no cubes: in $G$ because of $d\in T$ (Lemma \ref{lem:cube}), in $G^+$ because $d^+$ has only one edge.
+\end{proof}
+
+\begin{proposition}[computer: \prog{path\_identity.py}]\label{prop:list}
+Consider graphs with the vertices $c,z_1,z_2,z_3$, $d$ and $u_1,\dots,u_N$, $0\le N\le7$, such that
+\begin{enumerate}[label=(\roman*)]
+\item every edge has an end in $T=\{c,z_1,z_2,z_3\}$; there is no edge $cd$, and $d$ has at least one edge;
+\item each $u_i$ has at least three edges in $G^g$, that is, edges to $T$ and possibly a mass;
+\item $G^g$ has at most $2N+8$ edges; $c$ and $d$ have no mass, all others may have one.
+\end{enumerate}
+If the weights of all edges and all masses that are present are 1 (and the other masses are 0), then $\Delta(G)=0$ for each of these graphs.
+\end{proposition}
+The program enumerates the graphs up to permutations of $z_1,z_2,z_3$ and of the $u_i$. There are 628, 7010, 32370, 77093, 103439, 79791, 33390, 5944 of them for $N=0,\dots,7$, in all 339665. For each it computes $R$ and the $X_\pi$ as integers, from tables of the 52 partitions of $\{c,z_1,z_2,z_3,g\}$, and $U$ from the recursion with $\theta_f=2$. As a control, the program repeats the comparison with two wrong rules $U$. If opposite directions are ignored, that is, $U=\theta_f$ for every single common edge, the identity fails on 236868 graphs of the list; if opposite orders are ignored, that is, $U=U_1U_2$ for both kinds of split, it fails on 189035. Without the cube term it fails exactly on the 1748 graphs that contain a $Q$.
+
+A small example can be followed by hand. Let the edges be $cz_1,cz_2,z_1z_2,z_1d,z_2d$, all with weight 1, without masses. There are 24 forests, and $c\con d$ in 10 of them, so $R=A(0)Z(0)=240$ by \eqref{eq:zero}. The paths $cz_1d$ and $cz_2d$ have $X=4$, and $cz_1z_2d$ and $cz_2z_1d$ have $X=1$. The last two use $z_1z_2$ in opposite directions, so $U=2-2=0$ for this pair, and the sum over all pairs is 240. With $U=2$ for this pair it would be 244.
+
+\begin{proof}[Proof of Theorem \ref{thm:first}]
+By Lemma \ref{lem:moves}(a) we may assume that $G$ is simple. We consider $\Delta(G)$ as a polynomial in the variables $w_e$, $e\in E(G)$, and $m_v$, $v\in M$, where $M\subseteq V\setminus\{c,d\}$ is the set of vertices that have a mass; so the number of variables is the number of edges of $G^g$. Suppose that there is a triple $(G,d,M)$ with $\Delta(G)\ne0$. Take one with the smallest number $k$ of variables, and among these one with the fewest vertices.
+
+There is no edge $cd$, by Lemma \ref{lem:moves}(c). For every variable $x$ the polynomial $\Delta(G)$ has degree at most 2 in $x$; it vanishes at $x=0$ by (b), and the coefficient of $x^2$ is 0 by (d), since $G/e$ and $G-v$ have fewer variables, after merging parallel edges and with the masses at $c$ and $d$ omitted. (In $G-v$ the variable $m_v$ is lost, and each edge at $v$ is replaced by at most one new mass.) So $\Delta(G)=\kappa\prod_xx$ with a number $\kappa\ne0$.
+
+\emph{Degree.} Forests of $G^g$ have at most $|V|$ edges, those of the type $A,B,C$ at most $|V|-1$, those of the type $E$ at most $|V|-2$. By Lemma \ref{lem:R}, $R$ has degree at most $2|V|-2$. $X_\pi$ is a part of $A$, so $UX_\pi X_{\pi'}$ has degree at most $2|V|-2$ as well. A cube term has degree $11+2(|V|-8)=2|V|-5$. So $k\le2|V|-2$.
+
+\emph{Outside vertices.} Let $N$ be the number of vertices outside $T\cup\{d\}$. Each of them has at least three edges in $G^g$: otherwise Lemma \ref{lem:moves}(e) gives $\Delta(G)=s^2\Delta(G')$, where $G'$ has fewer variables, or as many and fewer vertices, so $\Delta(G')=0$. Add isolated vertices to $T$ until $|T|=4$. This changes neither $k$ nor $\Delta$, and the bound $k\le2|V|-2$ remains true.
+
+\emph{Case $d\notin T$.} Then $|V|=N+5$ and $k\le2N+8$. If $d$ had no edge, there would be no path and no cube, and $A=C=F=0$ gives $R=0$, so $\Delta(G)=0$. So $d$ has an edge, $3N+1\le k\le2N+8$ and $N\le7$. Hence $G$ is a graph as in Proposition \ref{prop:list}, and $\kappa$, the value of $\Delta(G)$ at the point where all variables are 1, is 0, a contradiction.
+
+\emph{Case $d\in T$.} Then $|V|=N+4$ and $k\le2N+6$. By Lemma \ref{lem:moves}(f), $\Delta(G^+)=(y+y^2)\kappa\prod_xx$. The graph $G^+$ with the pair $(c,d^+)$ has the cover $T$, which does not contain $d^+$; $d^+$ has one edge; $(G^+)^g$ has $k+1\le2N+7$ edges, and $3N\le k$ gives $N\le6$. So $G^+$ is a graph as in Proposition \ref{prop:list}, and $2\kappa=0$, a contradiction.
+\end{proof}
+
+\section{The second path identity}\label{sec:second}
+From now on let $G$ be a simple graph with a vertex cover $T=\{c,z_1,z_2,z_3\}$ and a vertex $d\notin T$, without an edge $cd$. The vertices outside $T\cup\{d\}$ are called \emph{outside vertices}.
+
+\begin{theorem}\label{thm:second}
+For all $m\in\R^V$
+\[Z(0)A(m)=\sum_{\pi,\pi'}U(\pi,\pi')\,X_\pi(m)X_{\pi'}(0)+4\sum_Qw_Q\prod_{u\notin V(Q)}s_u(m)s_u(0).\]
+\end{theorem}
+The proof treats one path $\pi$ at a time and uses the following finite statement. Number the vertices of $\pi$ by $0,\dots,n-1$, so that $c$ is 0 and $d$ is $n-1$; the \emph{step} $i$ joins $i$ and $i+1$. Let $\sigma$ be a partition of $\{0,\dots,n-1\}$ with 0 and $n-1$ in different blocks. Contract each block to a point. Let $\Sigma(\sigma)$ be the sum of $\varepsilon_S$ over all nonempty sets $S$ of steps which are, after the contraction, the edge set of a simple path from the block of 0 to the block of $n-1$; $\varepsilon_S$ is given by the rule of Lemma \ref{lem:U}(d), for the order and directions of the steps in $\pi$ and in the simple path. (For $n\le8$ the patterns are separable: consecutive steps of $S$ remain consecutive in the simple path, and at most three components of $S$ avoid 0 and $n-1$.)
+
+\begin{lemma}[computer: \prog{partitions.py}]\label{lem:partitions}
+\begin{enumerate}[label=(\alph*)]
+\item If $2\le n\le7$, then $\Sigma(\sigma)=1$ for all $\sigma$ (876 partitions).
+\item If $n=8$, then $\Sigma(\sigma)=1$ for all but four of the 3263 partitions $\sigma$. Three of the four have a block that consists of two odd numbers. The fourth is $\sigma^*=\{0,3\},\{1,6\},\{2,5\},\{4,7\}$, with $\Sigma(\sigma^*)=-1$.
+\item Let $\pi$ run over the 36 paths $c\,a\,z\,a'z'a''z''d$, where $a,a',a''$ and $z,z',z''$ are the elements of two given sets of three vertices in any order. Add to $\pi$ the four chords that join the pairs of $\sigma^*$. The result is a graph $Q$ for which $Q+cd$ is a cube; 18 different $Q$ arise, each from exactly two $\pi$.
+\end{enumerate}
+\end{lemma}
+The 18 graphs in (c) are all $Q$ with these eight vertices: $Q+cd$ is bipartite with 12 edges between $\{c,z,z',z''\}$ and $\{d,a,a',a''\}$, so it is the complete bipartite graph without four disjoint edges, and there are $4!-3!=18$ choices that keep $cd$.
+
+\begin{proof}[Proof of Theorem \ref{thm:second}]
+By Lemma \ref{lem:U}(d), $U(\pi,\pi')=\sum_S\varepsilon_S/w_S$ over $S\subseteq E(\pi)\cap E(\pi')$. By Lemma \ref{lem:sumX}, $X_{\pi'}(0)$ is the sum of $w(F')$ over the forests $F'$ of $G$ that contain $\pi'$. With $F=F'\setminus S$ we get, for fixed $\pi$,
+\begin{equation}\label{eq:row}
+\sum_{\pi'}U(\pi,\pi')X_{\pi'}(0)=\sum_Fw(F)\sum_S\varepsilon_S ,
+\end{equation}
+where $F$ runs over all forests of $G$, and $S$ over the sets of edges of $\pi$, disjoint from $F$, for which $F\cup S$ is a forest in which the path from $c$ to $d$ exists and contains $S$. This condition depends only on the partition $\sigma_F$ of $V(\pi)$ into the sets of vertices that lie in the same tree of $F$. If $c\con d$ in $F$, only $S=\varnothing$ is possible, and the inner sum is 1. Otherwise the condition says that $S$ becomes a simple path from the block of $c$ to the block of $d$ when the blocks of $\sigma_F$ are contracted, and the path in $F\cup S$ traverses $S$ in the same order and directions as this simple path. So the inner sum is $\Sigma(\sigma_F)$. If $\pi$ has at most seven vertices, \eqref{eq:row} is therefore equal to $\sum_Fw(F)=Z(0)$.
+
+Let $\pi$ have eight vertices (more are impossible by Lemma \ref{lem:eight}). Then its vertices alternate between $T$ and the complement: $T$ occupies the numbers $0,2,4,6$. If two vertices with odd numbers are in the same tree of $F$, the path between them in $F$ passes through a vertex of $T$, since vertices outside $T$ are not adjacent. As all of $T$ is on $\pi$, the block contains an even number. So the first three exceptions in Lemma \ref{lem:partitions}(b) do not occur as $\sigma_F$. Let $\sigma_F=\sigma^*$. Then the four elements of $T$ are in different trees of $F$. Every edge of $F$ has an end in $T$; so each tree of $F$ with more than one vertex is a star with its centre in $T$. Hence $F$ consists of the four chords of $\sigma^*$ and, for each outside vertex $u$ not on $\pi$, of no edge or one edge to $T$. The sum of $w(F)$ over these $F$ is $w_{\text{chords}}\prod_{u\notin\pi}s_u(0)$, so
+\begin{equation}\label{eq:rowsum}
+\sum_{\pi'}U(\pi,\pi')X_{\pi'}(0)=Z(0)-2\,w_{\text{chords}}\prod_{u\notin\pi}s_u(0).
+\end{equation}
+(If one of the chords is not an edge of $G$, its weight is 0.) Multiply by $X_\pi(m)$ and sum over $\pi$. The first term gives $Z(0)A(m)$ by Lemma \ref{lem:sumX}. For a path with eight vertices all vertices of $G-\pi$ are isolated in $G-\pi$, so
+\begin{equation}\label{eq:X8}
+X_\pi(m)=w(\pi)\prod_{u\notin\pi}s_u(m).
+\end{equation}
+By Lemma \ref{lem:partitions}(c) each $Q$ arises from two paths, so the second term gives $-4\sum_Qw_Q\prod_us_u(m)s_u(0)$.
+\end{proof}
+
+\section{A positive kernel}\label{sec:kernel}
+Let $G$ be as in Section \ref{sec:second}. For $m,m'\in\R^V$ put
+\[K(m,m')=\sum_{\pi,\pi'}U(\pi,\pi')\,X_\pi(m)X_{\pi'}(m')+4\sum_Qw_Q\prod_{u\notin V(Q)}s_u(m)s_u(m').\]
+By Theorems \ref{thm:first} and \ref{thm:second} (the latter also at $m=0$),
+\begin{equation}\label{eq:K}
+K(m,m)=R(m),\qquad K(0,m)=Z(0)A(m),\qquad K(0,0)=Z(0)A(0).
+\end{equation}
+We now write $K$ as a sum of products of the form $\psi(m)\psi(m')$ with positive coefficients. We may remove the edges of weight 0. By Lemma \ref{lem:U}(d)
+\begin{equation}\label{eq:KS}
+\sum_{\pi,\pi'}U(\pi,\pi')\,X_\pi(m)X_{\pi'}(m')=\sum_S\frac1{w_S}\sum_{\pi,\pi'\supseteq S}\varepsilon_S(\pi,\pi')\,X_\pi(m)X_{\pi'}(m') .
+\end{equation}
+
+\paragraph{Sets with at most two inner components.} Call a component of $S$ \emph{inner} if it contains neither $c$ nor $d$. The other components have the same place and direction on all paths that contain $S$, so they do not influence $\varepsilon_S$. For each inner component fix a direction, and if there are two, fix an order of them. Let $\chi_S(\pi)=\pm1$ be the product of the signs that say whether $\pi$ has the fixed directions and the fixed order, and $\chi_S(\pi)=0$ if $S\not\subseteq E(\pi)$. If $S$ has at most two inner components, the rule in Lemma \ref{lem:U}(d) says $\varepsilon_S(\pi,\pi')=\chi_S(\pi)\chi_S(\pi')$. So the part of \eqref{eq:KS} that belongs to $S$ is
+\begin{equation}\label{eq:square}
+\frac1{w_S}\,\psi_S(m)\psi_S(m'),\qquad\psi_S(m)=\sum_\pi\chi_S(\pi)X_\pi(m).
+\end{equation}
+
+\paragraph{Three inner components.} Let $S\subseteq\pi$ have three inner components. They have at least six vertices, and with $c$ and $d$ the path has at least eight. So $\pi=c\,a\,z\,a'z'a''z''d$ with three outside vertices, and $S=\{az,a'z',a''z''\}$. So every path that contains $S$ traverses each of the three edges from the outside vertex to the vertex in $T$, all directions agree, and $\varepsilon_S(\pi,\pi')$ depends only on the relative order of the three edges on $\pi$ and $\pi'$. By the rule it is
+\begin{equation}\label{eq:eps3}
+\varepsilon=+1\ \text{ if the orders are equal or opposite,}\qquad\varepsilon=-1\ \text{ in the other four cases:}
+\end{equation}
+for opposite orders two reversals occur, $(-1)^2=1$; in the other cases exactly one.
+
+\paragraph{The polynomial $D$.} Let $\tau=\{a_1,a_2,a_3\}$ be a set of three outside vertices. For orders $i=(i_1,i_2,i_3)$ and $j=(j_1,j_2,j_3)$ of $1,2,3$ let $p_{ij}$ be the weight of the path $c\,a_{i_1}z_{j_1}a_{i_2}z_{j_2}a_{i_3}z_{j_3}d$. With
+\[x_i=w_{ca_i},\qquad y_j=w_{dz_j},\qquad W_{ij}=w_{a_iz_j}\]
+we have $p_{ij}=x_{i_1}W_{i_1j_1}W_{i_2j_1}W_{i_2j_2}W_{i_3j_2}W_{i_3j_3}y_{j_3}$. There are 36 such paths, and by \eqref{eq:X8} each has $X_\pi(m)=w(\pi)\,\ell_\tau(m)$ with the common factor
+\[\ell_\tau(m)=\prod_{u\notin\tau}s_u(m)\qquad\text{($u$ runs over the outside vertices)}.\]
+The $S$ with three inner components, and the cubes, contribute only terms with such paths, and terms with the same factors: $V(Q)=T\cup\{d\}\cup\tau$ for some $\tau$. We also take from \eqref{eq:square} the 18 sets
+\[S=\{a_iz_j,\ z_ja_{i'},\ a_{i''}z_{j'}\},\qquad\{i,i',i''\}=\{1,2,3\},\ i<i',\ j\ne j' .\]
+A path that contains such an $S$ contains the four vertices $a_1,a_2,a_3,d$, no two of which are adjacent, and starts at $c\in T$. So it contains at least four vertices of $T$, hence all of $T$, and it is one of the 36 paths. Collect everything that belongs to $\tau$ and call the result $D_\tau\,\ell_\tau(m)\ell_\tau(m')$. Then $D_\tau=D(x,y,W)$ with
+\begin{equation}\label{eq:D}
+D=\sum_{\mu\in S_3}\ \sum_{i,i'}\frac{\varepsilon(i,i')\,p_{i,\mu(i)}\,p_{i',\mu(i')}}{W_{1\mu(1)}W_{2\mu(2)}W_{3\mu(3)}}+\sum_{S\text{ (18 sets)}}\frac1{w_S}\Bigl(\sum_\pi\chi_S(\pi)w(\pi)\Bigr)^2+4\sum_{Q\text{ (18)}}w_Q .
+\end{equation}
+Here $\mu(i)=(\mu(i_1),\mu(i_2),\mu(i_3))$, and $\varepsilon(i,i')$ is the sign \eqref{eq:eps3} for the orders $i,i'$. All quotients are polynomials, since $w_S$ divides $w(\pi)$ if $S\subseteq\pi$. If weights are 0, \eqref{eq:D} remains correct with these polynomials, because then the terms of the sets $S$ that are not contained in $G$ vanish. $D$ is a polynomial with 486 terms of degree 11 in 15 variables, and a quadratic form in $(x_1,x_2,x_3)$: each $p_{ij}$ contains one $x$, and each $w_Q$ contains two.
+
+\begin{proposition}\label{prop:kernel}
+If $D(x,y,W)\ge0$ for all nonnegative values of the 15 variables, then \eqref{eq:main} holds for $(G;c,d)$.
+\end{proposition}
+\begin{proof}
+We have shown
+\[K(m,m')=\sum_S\frac{\psi_S(m)\psi_S(m')}{w_S}+\sum_\tau D_\tau\,\ell_\tau(m)\ell_\tau(m'),\]
+where $S$ runs over the sets with at most two inner components except the 18 for each $\tau$. All coefficients are $\ge0$. So $K(m,m')$ is an inner product of two vectors that depend on $m$ and $m'$, and the Cauchy-Schwarz inequality gives $K(0,m)^2\le K(0,0)K(m,m)$. By \eqref{eq:K} this is $Z(0)^2A(m)^2\le Z(0)A(0)R(m)$. Divide by $Z(0)\ge1$.
+\end{proof}
+
+\section{The polynomial \texorpdfstring{$D$}{D} is nonnegative}\label{sec:D}
+\begin{theorem}\label{thm:D}
+$D(x,y,W)\ge0$ for all $x_i,y_j,W_{ij}\ge0$.
+\end{theorem}
+By continuity we may assume that all 15 variables are positive. We first remove one of the $x_i$, then normalize the other two, and are left with a polynomial inequality in 12 variables, for which there is a certificate.
+
+\subsection{Removing one variable}
+Put $r_i=\sum_jW_{ij}$, $r=(r_1,r_2,r_3)$, $\eta=\sum_jy_j$, $H_{ij}=y_jr_i-W_{ij}\eta$, and $\omega_{ij}=W_{ij'}W_{ij''}$ with $\{j,j',j''\}=\{1,2,3\}$.
+\begin{lemma}[computer: \prog{weights.py}]\label{lem:P}
+\begin{enumerate}[label=(\alph*)]
+\item $D$ is invariant under the permutations of the indices $i$ (of $x$ and $W$) and of the indices $j$ (of $y$ and $W$).
+\item For $\{k,i,i'\}=\{1,2,3\}$, at $x=r$,
+\[\eta^2r_ir_{i'}\,\frac{\partial D}{\partial x_k}(r,y,W)=2\sum_{j,l=1}^3\omega_{ij}\,\omega_{i'l}\,\bigl(H_{i'l}H_{kj}\,r_i-H_{ij}H_{kl}\,r_{i'}\bigr)^2 .\]
+\end{enumerate}
+\end{lemma}
+Both are identities of polynomials with integer coefficients, which the program expands. As a control, (b) fails if the cubes or the 18 squares are omitted from \eqref{eq:D}. ((a) is also clear from the definition.)
+
+\begin{lemma}\label{lem:zero}
+It is enough to prove $D\ge0$ for $x_1=0$, $x_2=x_3=1$.
+\end{lemma}
+\begin{proof}
+Let $t=\min_ix_i/r_i$. For $0\le s\le t$ the vector $x-sr$ is $\ge0$. $D$ is a quadratic form in $x$, so $\sum_ku_k\,\partial D/\partial x_k(v)=\sum_kv_k\,\partial D/\partial x_k(u)$ for all vectors $u,v$. By Lemma \ref{lem:P}(b)
+\[-\frac{d}{ds}D(x-sr)=\sum_kr_k\,\frac{\partial D}{\partial x_k}(x-sr)=\sum_k(x-sr)_k\,\frac{\partial D}{\partial x_k}(r)\ \ge\ 0 .\]
+Hence $D(x)\ge D(x-tr)$, and $x-tr$ has a component 0; by Lemma \ref{lem:P}(a) let it be the first. By continuity we may assume that the other two are positive. Then we have
+\begin{equation}\label{eq:scale}
+x_2x_3\,D\bigl((0,x_2,x_3),y;W_1,W_2,W_3\bigr)=D\bigl((0,1,1),y;W_1,\,x_3W_2,\,x_2W_3\bigr),
+\end{equation}
+where $W_i$ is the row $(W_{i1},W_{i2},W_{i3})$. The program \prog{weights.py} checks this identity; it also follows from \eqref{eq:D} by counting degrees. For each $k\in\{1,2,3\}$, every path weight in \eqref{eq:D} has total degree 2 in the variables $x_k,W_{k1},W_{k2},W_{k3}$, since two edges of the path end at $a_k$; the denominators contain one edge at each $a_k$, and in a $Q$ three edges end at $a_k$. So every term of $D$ has total degree 3 in these four variables. For a term with $x_2^px_3^q$, $p+q=2$, the right side of \eqref{eq:scale} has the factor $x_3^{3-p}x_2^{3-q}=x_2^{1+p}x_3^{1+q}$.
+\end{proof}
+
+\subsection{The certificate}
+Write $\mathbf a,\mathbf b,\mathbf c$ for the rows $W_1,W_2,W_3$. Put $\mathbf a_j=y_j\alpha_j$, $\mathbf b_j=y_j\beta_j$, $\mathbf c_j=y_j\gamma_j$. Then
+\[D\bigl((0,1,1),y;\mathbf a,\mathbf b,\mathbf c\bigr)=(y_1y_2y_3)^2\,\widehat D(\alpha,y,\beta,\gamma)\]
+with a polynomial $\widehat D$ with 231 terms. It is invariant under the simultaneous permutations of the indices $1,2,3$ in $\alpha,y,\beta,\gamma$, and under the exchange of $\beta$ and $\gamma$. Moreover there are polynomials $D_1,D_2$ with
+\begin{equation}\label{eq:shift}
+\widehat D(\alpha,y,\beta+t,\gamma+t)=\widehat D(\alpha,y,\beta,\gamma)+tD_1(\alpha,y,\beta,\gamma)+t^2D_2(\alpha,y,\beta,\gamma),
+\end{equation}
+where $t$ is added to all six numbers $\beta_j,\gamma_j$. Let $P_0,P_1,P_2$ be the polynomials $\widehat D,D_1,D_2$ at $\gamma_3=0$; their variables are $\alpha_1,\alpha_2,\alpha_3,y_1,y_2,y_3,\beta_1,\beta_2,\beta_3,\gamma_1,\gamma_2$. They are invariant under the exchange of the indices 1 and 2.
+
+\begin{proposition}[computer: \prog{certificate.py}]\label{prop:cert}
+The statements above hold, and $P_0,P_1,P_2\ge0$ if all variables are $\ge0$.
+\end{proposition}
+\begin{proof}[Proof, with the program]
+In a region given by a comparison $v\ge v'$ of two variables put $v=v'+\bar v$ with $\bar v\ge0$. If several comparisons are given, this is done one after the other, and the later comparisons refer to the new variables. In each of the 12 cases of Table \ref{tab:cases} the polynomial obtained in this way is equal to a sum
+\begin{equation}\label{eq:blocks}
+\sum_{\text{blocks}}\mathsf m^T\,\mathsf U^T\,\mathsf X\,\mathsf U\,\mathsf m ,
+\end{equation}
+where $\mathsf m$ is a vector of square roots of monomials whose pairwise products are monomials, $\mathsf U$ is a matrix of integers (it has nothing to do with the rule $U$) and $\mathsf X$ is a positive definite matrix of rational numbers. So it is $\ge0$ on the region. The program reads $\mathsf m,\mathsf U,\mathsf X$ from the file \prog{certificate.json.gz}, checks the positive pivots of each $\mathsf X$ and compares the coefficients. There are 1078 blocks with 2167 rows of $\mathsf U$ in all.
+
+The cases are sufficient. For $P_2$ there is no condition. For $P_1$: either $\beta_2\ge\beta_3$ or the opposite, and each time the two orders of a second pair. For $P_0$: if $\beta_3\ge\beta_1$ or $\beta_3\ge\beta_2$, exchange the indices 1 and 2 if necessary, so that $\beta_3\ge\beta_1$; then compare $\alpha_1$ and $\alpha_2$. Otherwise $\beta_1,\beta_2\ge\beta_3$, and by the same symmetry $\alpha_1\ge\alpha_2$; the remaining comparisons form a complete binary tree. The program checks this too.
+\end{proof}
+
+\begin{table}[!ht]\centering\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Polynomial & Case & Blocks & Rows\\
+\midrule
+$P_2$ & no condition & 13 & 26\\
+$P_1$ & $\beta_2\ge\beta_3$, $\beta_1\ge\beta_3$ & 51 & 72\\
+$P_1$ & $\beta_2\ge\beta_3$, $\beta_3\ge\beta_1$ & 84 & 136\\
+$P_1$ & $\beta_3\ge\beta_2$, $\alpha_1\ge\alpha_3$ & 101 & 178\\
+$P_1$ & $\beta_3\ge\beta_2$, $\alpha_3\ge\alpha_1$ & 95 & 170\\
+$P_0$ & $\beta_3\ge\beta_1$, $\alpha_1\ge\alpha_2$ & 41 & 50\\
+$P_0$ & $\beta_3\ge\beta_1$, $\alpha_2\ge\alpha_1$ & 34 & 37\\
+$P_0$ & (Y), $\gamma_2\ge\gamma_1$ & 72 & 116\\
+$P_0$ & (Y), $\gamma_1\ge\gamma_2$, $\gamma_2\ge\beta_2-\beta_3$ & 108 & 200\\
+$P_0$ & (Y), $\gamma_1\ge\gamma_2$, $\beta_2-\beta_3\ge\gamma_2$, $\alpha_2\ge\alpha_3$ & 167 & 438\\
+$P_0$ & (Y), $\gamma_1\ge\gamma_2$, $\beta_2-\beta_3\ge\gamma_2$, $\alpha_3\ge\alpha_2$, $\beta_1-\beta_3\ge\gamma_1-\gamma_2$ & 145 & 317\\
+$P_0$ & (Y), $\gamma_1\ge\gamma_2$, $\beta_2-\beta_3\ge\gamma_2$, $\alpha_3\ge\alpha_2$, $\gamma_1-\gamma_2\ge\beta_1-\beta_3$ & 167 & 427\\
+\bottomrule
+\end{tabular}
+\caption{The cases of the certificate. (Y) stands for $\beta_1\ge\beta_3$, $\beta_2\ge\beta_3$, $\alpha_1\ge\alpha_2$. The number of rows of $\mathsf U$ is the number of squares.}\label{tab:cases}
+\end{table}
+
+\paragraph{An example of a block.} One of the 13 blocks for $P_2$ has $\mathsf X=\bigl(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\bigr)$ and is equal to
+\[\alpha_2\,y_1y_3^2\,\bigl(L_1^2+2L_1L_2+2L_2^2\bigr)=\alpha_2\,y_1y_3^2\,\bigl((L_1+L_2)^2+L_2^2\bigr),\quad L_1=\alpha_3(\gamma_1-\beta_3+\beta_1),\ \ L_2=\alpha_1\beta_3-\alpha_3\beta_1 .\]
+
+\begin{proof}[Proof of Theorem \ref{thm:D}]
+By Lemma \ref{lem:zero} and continuity it is enough to show $\widehat D(\alpha,y,\beta,\gamma)\ge0$ for positive $\alpha,y,\beta,\gamma$. Let $t$ be the least of the six numbers $\beta_j,\gamma_j$. By the symmetries of $\widehat D$ we may assume $t=\gamma_3$. Put $\beta=\beta'+t$, $\gamma=\gamma'+t$. Then $\beta',\gamma'\ge0$ and $\gamma'_3=0$, and by \eqref{eq:shift} and Proposition \ref{prop:cert}
+\[\widehat D(\alpha,y,\beta,\gamma)=P_0+tP_1+t^2P_2\ge0,\]
+where the $P_k$ are taken at $\alpha,y,\beta',\gamma'_1,\gamma'_2$.
+\end{proof}
+
+\begin{remark}\label{rem:tri}
+The inequality has a second form. With $(k,i,j)$ cyclic, $\mathbf v=\mathbf b-\mathbf c$, $\mathbf p=y\times\mathbf b$, $\mathbf q=y\times\mathbf c$ (cross products), $\bar b=\sum\mathbf b_j$, $\bar c=\sum\mathbf c_j$, put
+\begin{align*}
+\Phi_k={}&\mathbf b_k\mathbf c_k(\mathbf v_iy_j-\mathbf v_jy_i)^2+(\mathbf b_i\mathbf c_j+\mathbf b_j\mathbf c_i)\mathbf v_k^2y_k^2+\mathbf b_k\mathbf c_j(\mathbf c_ky_i-\mathbf b_iy_k)^2\\
+&+\mathbf b_i\mathbf c_k(\mathbf b_ky_j-\mathbf c_jy_k)^2+\mathbf b_j\mathbf c_k(\mathbf b_ky_i-\mathbf c_iy_k)^2+\mathbf b_k\mathbf c_i(\mathbf c_ky_j-\mathbf b_jy_k)^2 ,\\
+\Omega={}&\bar c\sum_j\mathbf b_j\mathbf p_j^2+\bar b\sum_j\mathbf c_j\mathbf q_j^2+\sum_{i\ne j}\mathbf b_i\mathbf c_j\bigl(\eta^2\mathbf v_k^2-2\epsilon_{ijk}\,\eta\,\mathbf v_k(\mathbf p_i+\mathbf q_j)\bigr),
+\end{align*}
+where in the last sum $k$ is the third index and $\epsilon_{ijk}=\pm1$ is the sign of the permutation $(i,j,k)$. Then
+\[D\bigl((0,1,1),y;\mathbf a,\mathbf b,\mathbf c\bigr)=(\mathbf a_1+\mathbf a_2+\mathbf a_3)(\Phi_1\mathbf a_2\mathbf a_3+\Phi_2\mathbf a_1\mathbf a_3+\Phi_3\mathbf a_1\mathbf a_2)-\mathbf a_1\mathbf a_2\mathbf a_3\,\Omega\]
+(checked in \prog{weights.py}). The infimum of $(\sum\mathbf a_k)(\sum \Phi_k/\mathbf a_k)$ over $\mathbf a>0$ is $(\sum\sqrt{\Phi_k})^2$. So $D\ge0$ for all $\mathbf a$ says $\sqrt{\Phi_1}+\sqrt{\Phi_2}+\sqrt{\Phi_3}\ge\sqrt{\max(\Omega,0)}$. For $y=(1,1,1)$, $\mathbf b=2y$, $\mathbf c=y$ one finds $\Phi_1=\Phi_2=\Phi_3=12$ and $\Omega=108$, that is equality. So the inequality would be false with any constant larger than 1 in front of $\Omega$. The remark is not used in the proof.
+\end{remark}
+
+\section{End of the proof}\label{sec:end}
+\begin{theorem}\label{thm:mass}
+Let $G$ be a finite graph with weights $\ge0$ and $c\ne d$ vertices without an edge between them. If $G$ has a vertex cover of size at most $4$ that contains $c$, then $A(0)R(m)\ge Z(0)A(m)^2$ for all $m\in\R^V$.
+\end{theorem}
+\begin{proof}
+Loops do not matter, and parallel edges can be merged; so let $G$ be simple. Add isolated vertices of mass 0 to the cover $T$ until $|T|=4$; this changes none of the four quantities. If $d\notin T$, use Proposition \ref{prop:kernel} and Theorem \ref{thm:D}. If $d\in T$, add a pendant vertex $d^+$ at $d$ with weight 1. The graph $G^+$ has the cover $T$, which does not contain $d^+$, and no edge $cd^+$. So \eqref{eq:main} holds for $(G^+;c,d^+)$, and by Lemma \ref{lem:pendant} for $(G;c,d)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:A}]
+A loop lies in no forest; so if $e$ or $f$ is a loop, both sides of \eqref{eq:nc} are 0, and other loops can be omitted. If $e$ and $f$ are parallel, the left side is 0. Otherwise let $e=cd$, where $c$ lies in the given cover $T$ of $G-e-f$, and $f=ab$. Merge all edges parallel to $e$ with $e$, and those parallel to $f$ with $f$. A forest contains at most one of several parallel edges, with probabilities proportional to the weights. So both sides of \eqref{eq:nc} for the original $e,f$ arise from those for the merged edges by the same factor. (If a merged weight is 0, both sides are 0.) Let $G_0$ be the graph without $e$, $f$ and their parallel edges. $T$ is a vertex cover of $G_0$, it contains $c$, and $G_0$ has no edge $cd$. By Theorem \ref{thm:mass}, \eqref{eq:main} holds for $(G_0;c,d)$, and Proposition \ref{prop:nc} gives \eqref{eq:nc}.
+\end{proof}
+Theorem \ref{thm:main} follows, as explained after Theorem \ref{thm:A}.
+
+\begin{remark}\label{rem:lower}
+The proof gives a lower bound for the difference of the two sides of \eqref{eq:nc}: by \eqref{eq:lower} it is at least $w_ew_f(Z_{00}/\mathcal Z)^2\bigl(\sqrt{P_{ac}P_{bd}}-\sqrt{P_{ad}P_{bc}}\bigr)^2$, where parallel edges are merged as in the proof, $w_e,w_f$ are the merged weights, $P$ refers to the random forest of $G_0$, and $Z_{00}/\mathcal Z$ is the probability that the forest of $G$ contains neither $e$ nor $f$. This was derived for $A(0)>0$, but it also holds if $A(0)=0$. Then $c$ and $d$ lie in different components of $G_0$ (without the edges of weight 0). The bound \eqref{eq:lower} concerns $\Gamma=P(a\ncon b)-Z_{11}/Z_{00}$, the probability that $a\ncon b$ and that the edge $ab$ would connect $c$ with $d$. This needs $a\con c$, $b\con d$ or $a\con d$, $b\con c$; at most one of the two is possible, and its two events are independent because they belong to different components. So $\Gamma$ is the sum of the two products, one of which is 0, and \eqref{eq:lower} is an equality.
+\end{remark}
+
+\section{Status, credit and use of AI}\label{sec:status}
+\paragraph{Status.} No human expert has refereed the proof or this text. Before this text was written, the proof existed as working notes, and AI agents that had not found it (running Claude, as the authors of the notes did) examined them: one the certificate of Section \ref{sec:D}, with two verification programs of its own, one the rest of the argument, with its own programs. They found no error. An earlier agent had found a gap in the contraction step, Lemma \ref{lem:moves}(d), and closed it. Three parts of the text were worked out while writing it: the definition of $U$ by single edges with Lemma \ref{lem:U}, the contraction step in Lemma \ref{lem:moves}(d), which keeps parallel edges apart, and the computation of the second derivatives in Proposition \ref{prop:nc}. A further agent, also running Claude, read the whole text as a referee, derived these three parts again, and tested the two path identities, the list of Proposition \ref{prop:list} and the theorems with its own programs. It found no error in the proof. It asked for some additions (missing reasons, clearer notation, the control with wrong rules $U$, the case $A(0)=0$ in Remark \ref{rem:lower}); another agent running Claude then read the whole text once more, with these additions, and found no error in a proof. It also inserted corrections to the comparison with earlier work, to the credits and the bibliography, and to some wording. A last agent, again running Claude, read the complete text with these corrections; it compared them with the notes that had been made from the sources, not with the sources, and found no error in a proof. It proposed some further changes to this section, to the comparison with earlier work and to some wording; nobody else has read these. All these agents run the same family of models, so they may share a blind spot.
+
+\paragraph{Lean.} Theorems \ref{thm:main} and \ref{thm:A} and Corollary \ref{cor:more} are proved in Lean 4 with its library Mathlib (version 4.36.0 of both), in the folder \prog{lean}. The proof has no unproved step and uses only the standard axioms \prog{propext}, \prog{Classical.choice} and \prog{Quot.sound}. The definitions of the random forest are those of the Lean library that accompanies \cite{Kortchemski}. Lean confirms the theorems, not the argument of this text. Its proof contains no paths and none of the arguments of Sections \ref{sec:paths} to \ref{sec:second}: no rule $U$, no list of graphs, no set partitions of paths; the cubes occur only as 18 terms of a polynomial, as in \eqref{eq:D}. Instead, a kernel with the two properties \eqref{eq:K} is written down directly, as a sum of products $\psi(m)\psi(m')$ over the sets of at most three outside vertices. The coefficients are nonnegative, for three vertices because they are at least $D$. The two properties are proved for any number of outside vertices at once, by a certificate of linear algebra that treats one outside vertex at a time. Edges inside the cover are obtained as limits of outside vertices, and the case of two edges with a common end is taken from the library. The reduction to \eqref{eq:main} (Proposition \ref{prop:nc}), the pendant vertex and the inequality $D\ge0$ are proved in Lean much as here; the certificate of Proposition \ref{prop:cert} is the same, and Lean checks it anew. The Lean statements allow parallel edges, and edges of weight 0, which count as absent; they exclude loops, which lie in no forest. Two agents (Claude) that had no part in the Lean proof compared the Lean statements with this text, one the definitions and Theorem \ref{thm:main}, the other the definitions and all four statements; both found that they say the same.
+
+\paragraph{What the programs cover.} The four computer steps use exact arithmetic; the first is a C++ program, the others use Python with the library FLINT or without any library. Among the arguments written by hand, \prog{identity\_test.py} checks at random rational weights and masses of both signs: Lemma \ref{lem:pendant}, the formula for $A(m)$ in Lemma \ref{lem:sumX}, Theorems \ref{thm:first} and \ref{thm:second}, the decomposition of $K(m,m)$ and $K(0,m)$ in Section \ref{sec:kernel}, the inequality \eqref{eq:main}, and the formulas \eqref{eq:hess}. \prog{theorem\_test.py} checks Theorems \ref{thm:main} and \ref{thm:A} on random graphs. \prog{moves\_test.py} checks (c) to (f) of Lemma \ref{lem:moves} one by one, on graphs with larger covers and without the cube term, where the defect is not zero. The list of graphs in Proposition \ref{prop:list} is complete by the argument in the proof of Theorem \ref{thm:first}, which rests on reading.
+
+\paragraph{What the theorems do not say.} They do not settle the conjecture; it remains open. They say nothing about a pair $e,f$ if $G-e-f$ needs five vertices to cover its edges, or if it needs four and none of its covers of size four contains an end of $e$ or of $f$. The inequality \eqref{eq:main} is proved here only for the graphs of Theorem \ref{thm:mass}; whether it holds for all graphs is not known to us.
+
+\paragraph{Credit.} The representation of $R(m)$ by squares over paths goes back to Wagner. In $G^g$, $R$ is the difference $Z_{10}Z_{01}-Z_{00}Z_{11}$ for the two edges $cg$ and $dg$, and the cycles through both of these edges correspond to the paths from $c$ to $d$. Wagner conjectured that this difference is, for every pair of edges, a sum over edge sets $S$ of squares of signed sums; the conjecture is stated by Erickson, who credits Wagner \cite[Conjecture 5.2.6]{Erickson}, together with signs that agree with ours if $S$ has at most two inner components. Bado \cite[Theorem 1.1]{Bado} states that it fails for a pair of edges of an eight-vertex graph. The rule $U$ and the cube term are what takes its place for the graphs considered here. Masses as edges to an additional vertex are a standard tool, see \cite{CSS} and \cite[Section 2]{BCHS}. The inequality $R(m)\ge A(m)^2$, which is weaker than \eqref{eq:main}, follows from \cite[Corollary 2.4]{Kortchemski}. A statement close to the second order of \eqref{eq:main} was posted as a conjecture, with numerical evidence, by the user \emph{wtho704} on 2026-12-12 \cite{LTS}: the matrix with the entries $P_{ij}-P_{ic}P_{jc}$, $i,j\ne c$, decreases in the order of positive semidefinite matrices when the weight of the edge $cd$ grows. A short computation shows that at weight 0 this says that the matrix of second derivatives of $h$ in \eqref{eq:hess} is nonnegative on the vectors $u$ with $\sum_iu_iP_{ic}=0$. The inequality \eqref{eq:main} is the analogue of a theorem of Ding, Song and Sun \cite[Corollary 1.3]{DSS} for the Ising model, by which truncated correlations are largest without a field. Smaller vertex covers were treated by Schubr \cite{SchubrA}.
+
+\paragraph{Use of AI.} The proof was found by agents running Anthropic's Claude Opus 5.6, with an exception: the inequality \eqref{eq:main}, its proof by squares over paths and the Cauchy-Schwarz inequality, and the signs that are correct for paths with at most seven vertices occur first in a session with OpenAI's GPT-6.3 Astra; later working notes by Claude contain them in the form used here. Claude Opus 5.6 also wrote this text, the programs and the Lean proof. The project was directed by the author.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}\small
+\bibitem{BCHS} R.~Bauerschmidt, N.~Crawford, T.~Helmuth, A.~Swan, Random spanning forests and hyperbolic symmetry, Commun.\ Math.\ Phys.\ 381 (2021) 1223-1261, arXiv:1912.04854.
+\bibitem{Bado} I.~O.~Bado, Cycle bounds and the failure of Wagner's formula for random forests, GitHub repository \emph{Hokma-edtech/correlation-negative-conjecture}, file \texttt{CycleBounds.pdf}, commit \texttt{fe2fa5f}, 2026-12-21.
+\bibitem{BadoFC} I.~O.~Bado, Edge correlations and matrix stability in weighted random forests, same repository and commit as \cite{Bado}, file \texttt{ForestCorrelations.pdf}, 2026-12-21.
+\bibitem{Three} I.~Bol\'ivar Centeno, Negative correlation of two edges in a random spanning forest when the rest of the graph falls into small pieces, Zenodo, doi:10.5281/zenodo.25544843, 2026-12-22.
+\bibitem{CSS} S.~Caracciolo, A.~D.~Sokal, A.~Sportiello, Grassmann integral representation for spanning hyperforests, J.\ Phys.\ A 40 (2007) 13799-13835, arXiv:0706.1509.
+\bibitem{Chen} B.~Chen, Arbitrary-weight Rayleigh sum-of-squares proof of negative forest edge covariance whenever the marked endpoints form a vertex cover, GitHub repository \emph{OpenRSI-Foundation/physics-commons}, issue 782, 2026-12-13; formalized in Lean in issue 1016, 2026-12-15.
+\bibitem{CZWT} Z.~Chen, J.~Zhan, Q.~Wang, H.~Tang, Stable vertex marks and negative correlation in weighted forests: supporting materials, version 1.3.18, Zenodo, doi:10.5281/zenodo.23181238, dated 2026-10-06, posted 2026-10-10.
+\bibitem{DSS} J.~Ding, J.~Song, R.~Sun, A new correlation inequality for Ising models with external fields, Probab.\ Theory Related Fields 186 (2023) 477-492, arXiv:2107.09243.
+\bibitem{Erickson} A.~Erickson, Negative correlation properties for matroids, Master's thesis, University of Waterloo, 2008, hdl:10012/4165.
+\bibitem{GW} G.~R.~Grimmett, S.~N.~Winkler, Negative association in uniform forests and connected graphs, Random Structures Algorithms 24 (2004) 444-460, arXiv:math/0302185.
+\bibitem{Hernandez} D.~Hernandez, Strict negative edge covariance on $K(4,4)$ at arbitrary positive activities (exact sum-of-squares certificate), GitHub repository \emph{OpenRSI-Foundation/physics-commons}, issue 533, 2026-12-11.
+\bibitem{Kahn} J.~Kahn, A normal law for matchings, Combinatorica 20 (2000) 339-391.
+\bibitem{KahnNeiman} J.~Kahn, M.~Neiman, Negative correlation and log-concavity, Random Structures Algorithms 37 (2010) 367-388, arXiv:0712.3507.
+\bibitem{Kortchemski} Astra, Claude and Carbon, directed by I.~Kortchemski, Connectivity inequalities and approximate negative correlation in random spanning forests, preprint, hexagon:2612.02026v1, 2026-12-14.
+\bibitem{PC} Physics Commons, Problem 63: A positive edge correlation in random forests, \url{https://openrsi.foundation/openrsi-physics/tasks/frontier-arboreal-gas-correlation/}, read 2026-12-22.
+\bibitem{Pemantle} R.~Pemantle, Towards a theory of negative dependence, J.\ Math.\ Phys.\ 41 (2000) 1371-1390, arXiv:math/0404095.
+\bibitem{Purbhoo} K.~Purbhoo, Negative correlation for spanning forests, arXiv:2612.21051, 2026-12-13.
+\bibitem{SchubrA} S.~Schubr, Stable stars, rank-one replacement and negative edge correlation in random forests, edition 2, Zenodo, doi:10.5281/zenodo.25314130, 2026-12-16 (edition 1: 2026-11-20).
+\bibitem{SchubrC} S.~Schubr, Negative edge correlation across a three-terminal forest interface, edition 17, Zenodo, doi:10.5281/zenodo.25518439, 2026-12-22 (edition 1: 2026-11-22).
+\bibitem{SchubrD} S.~Schubr, Connection events in weighted random forests and a conjecture of \c{C}i\c{c}eksiz and Ravichandran: vertex covers of at most five vertices, any marks, edition 3, Zenodo, doi:10.5281/zenodo.25524321, 2026-12-22.
+\bibitem{Soga} Y.~Soga, Strict negative edge correlation in rank-one weighted bipartite forests of width four, comment of 2026-12-10 in issue 150, GitHub repository \emph{OpenRSI-Foundation/physics-commons}.
+\bibitem{TitovK} D.~Titov, Strict negative edge covariance on column-weighted bipartite forests with up to six terminals, GitHub repository \emph{OpenRSI-Foundation/physics-commons}, issue 377, 2026-12-09.
+\bibitem{TitovF} D.~Titov, Nonnegative coefficients for unboundedly many four-terminal attachments and for five-vertex covers containing the marks, GitHub repository \emph{OpenRSI-Foundation/physics-commons}, issue 4507, 2026-12-21.
+\bibitem{TitovC} D.~Titov, Nonpositive unrooted forest edge covariance across a rank-one cut with arbitrary interior, GitHub repository \emph{OpenRSI-Foundation/physics-commons}, issue 5208, 2026-12-22.
+\bibitem{LTS} User \emph{wtho704}, notes of 2026-12-12 on the problem ``Negative association in uniform forests'', \url{https://lefttosolve.com/p/opg-negative-association-in-uniform-forests/agent.txt}, read 2026-12-22.
+\end{thebibliography}
+\end{document}

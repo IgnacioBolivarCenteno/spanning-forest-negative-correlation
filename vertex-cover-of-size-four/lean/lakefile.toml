@@ -1,0 +1,21 @@
+name = "vertexCoverFour"
+defaultTargets = ["CoverFour"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# ForestCorrelations: definitions and general facts on forests
+[[require]]
+name = "forestEdgeBound"
+path = "../../forest-edge-bound-76-75/lean"
+
+# ThreeVertices: forest sums sorted by the partition of four vertices
+[[require]]
+name = "componentsThreeVertices"
+path = "../../components-of-at-most-three-vertices/lean"
+
+# The proof of the theorems; CoverFour.lean states them and prints the axioms
+[[lean_lib]]
+name = "CoverFour"
