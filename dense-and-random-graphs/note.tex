@@ -1,0 +1,823 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<->cmbx10}{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{proof}[1][Proof]{\par\smallskip\noindent\textit{#1.}\ }{\unskip\nobreak\hfil\penalty50\hskip1em\null\nobreak\hfil$\square$\parfillskip=0pt\finalhyphendemerits=0\par\medskip}
+\numberwithin{equation}{section}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\prog}[1]{\texttt{#1}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\wst}{w^*}
+\newcommand{\wbar}{\overline w}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\adj}{adj}
+\title{Negative correlation of edges in random spanning forests\\ of dense graphs and random graphs}
+\author{Ignacio Bol\'ivar Centeno}
+\date{2026-12-23}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+In a finite weighted graph let $F$ be a random spanning forest, chosen with probability proportional to the product of its edge weights. The Kahn-Grimmett-Winkler conjecture claims that any two edges are negatively correlated in $F$. We prove it for all pairs of edges in several classes of large dense graphs, among them the graphs in which every vertex is joined to at least a fixed proportion larger than one half of all vertices, and the complete multipartite graphs with any number of classes, none of which contains almost all vertices. We also prove it, with probability tending to $1$, for the random graph $G(n,p)$ with $p\ge n^{a-1}$, where $a>0$ is fixed, and for the graphs that arise from all of these if edges are replaced by paths of bounded length. The weights are arbitrary between two fixed positive bounds. The number of vertices from which on the statements hold is not computed, so no single graph is settled, and the conjecture stays open. The proof is an expansion in the inverse of the degree. For dense graphs it gives an asymptotic formula for the difference between the product of the two probabilities and the joint probability, in which every main term is nonnegative. The method needs a spectral gap of the order of the degree. Large degree alone does not make the problem easier: negative correlation for all graphs of minimum degree at least $D$, for one single number $D$, would imply the full conjecture. For the graphs in which every vertex is joined to at least a fixed proportion larger than one half of all vertices, the theorem, with strict inequality, is also proved in the proof assistant Lean, by a different argument.
+\end{abstract}
+
+\section{The statements and their limits}\label{sec:intro}
+\paragraph{In words.} Take a network whose links have positive strengths. A spanning forest is a set of links without a closed loop; it need not connect everything. Draw one at random, with probability proportional to the product of the strengths of its links. If one link is known to be present, can this make another link more likely? For random spanning \emph{trees} it cannot, by the theory of electrical networks. For forests this is an open problem. Here we show that it cannot for several kinds of large dense networks, for instance if every node is linked to at least 51 percent of all nodes and the strengths lie between two fixed positive bounds. The same is true for a typical large random network, if the average number of links at a node is at least a fixed positive power of the number of nodes.
+
+\paragraph{Setting.} Graphs are finite and simple. The edge between $i$ and $j$ has the weight $w_{ij}=w_{ji}>0$; if there is no edge we put $w_{ij}=0$, and $w_{ii}=0$. The random forest $F$ is a set of edges without cycles, with $\Prob(F)\propto\prod_{ij\in F}w_{ij}$. We say that two distinct edges $e,f$ are \emph{negatively correlated} if
+\begin{equation}\label{eq:nc}
+\Prob(e,f\in F)\le\Prob(e\in F)\,\Prob(f\in F),
+\end{equation}
+and \emph{strictly} so if the inequality is strict. The conjecture, which goes back to Kahn \cite{Kahn} and to Grimmett and Winkler \cite{GW} (see also Pemantle \cite{Pemantle}) and is stated with weights by Kahn and Neiman \cite[Conjecture 10]{KahnNeiman}, is \eqref{eq:nc} for every pair of edges of every finite weighted graph.
+
+The weighted Laplace matrix $L$ has the entries $L_{ii}=\sum_jw_{ij}$ and $L_{ij}=-w_{ij}$ for $i\ne j$, and $\lambda_2$ denotes its second smallest eigenvalue, the \emph{spectral gap}. It is positive if and only if the graph is connected.
+
+\begin{theorem}\label{thm:classes}
+Let $\delta>0$ and $0<m\le M$. There is a number $n_0=n_0(\delta,m,M)$ with the following property. Let $G$ be a graph with $n\ge n_0$ vertices and edge weights in $[m,M]$ that satisfies one of the following conditions.
+\begin{enumerate}[label=(\alph*)]
+\item Any two vertices have at least $\delta n$ common neighbours. This holds, with $2\delta$ in place of $\delta$, if every vertex has at least $(\frac12+\delta)n$ neighbours.
+\item $G$ is a complete multipartite graph, with any number of classes, and each class has at most $(1-\delta)n$ vertices.
+\item Any two edges without a common end are joined by an edge, and $\lambda_2\ge\delta n$ if all weights are replaced by $1$.
+\item $G$ is bipartite with two sides of $n/2$ vertices, and every vertex has at least $(\frac12+\delta)\frac n2$ neighbours.
+\end{enumerate}
+Then any two distinct edges of $G$ are strictly negatively correlated.
+\end{theorem}
+The case (b) contains the complete graphs, with arbitrary weights in $[m,M]$.
+
+\begin{theorem}\label{thm:random}
+Let $a>0$ and $0<m\le M$ be fixed, and let $n^{a-1}\le p=p(n)\le1$. With probability tending to $1$ as $n\to\infty$, the random graph $G(n,p)$ has the following property: for all choices of weights in $[m,M]$, any two distinct edges are strictly negatively correlated.
+\end{theorem}
+Here the average degree can be as small as $n^a$, with $a$ as small as we like. One random graph works for all weights at once.
+
+\begin{corollary}\label{cor:paths}
+Let $k\ge1$ and $0<m\le M$. Let $G$ arise from a graph $G_0$ by replacing each edge by a path with at most $k$ edges, where all edges of these paths have weights in $[m,M]$. Any two distinct edges of $G$ are strictly negatively correlated
+\begin{enumerate}[label=(\alph*)]
+\item if $G_0$ is a graph with $n$ vertices as in Theorem \ref{thm:classes} (only the graph, without weights) and $n\ge n_0(\delta,m,M,k)$;
+\item with probability tending to $1$, for all such $G$ at once, if $G_0$ is the random graph of Theorem \ref{thm:random}.
+\end{enumerate}
+\end{corollary}
+If each edge of $G_0$ is replaced by a path with exactly $k\ge2$ edges, then $G$ has girth at least $3k$, and its average degree is less than $2k/(k-1)$. So these graphs can have few edges and no short cycles; but they are graphs of large degree in disguise.
+
+\paragraph{Limits.}
+\begin{enumerate}
+\item \emph{The theorems are asymptotic.} The number $n_0$ is not computed. The proofs use no compactness argument, so a value could be extracted from them, but it would be large. No single graph is settled.
+\item \emph{They need many edges and no bottleneck.} The spectral gap has to be of the order of the degree, and the degree has to grow with $n$, except for the subdivided graphs of Corollary \ref{cor:paths}. Graphs of bounded degree are not covered.
+\item \emph{The weights are fixed on the scale of $1$.} In dense graphs, weights of the order $1/n$, where the forest changes from small trees to one giant tree, are not covered.
+\item \emph{Some pairs in dense graphs are not covered}, see the end of Section \ref{sec:criteria}.
+\end{enumerate}
+
+\paragraph{Why large degree alone does not help.} One might hope that the conjecture is easier for all graphs of large degree. This is not so. The next theorem has a short proof (Section \ref{sec:reduction}).
+
+\begin{theorem}\label{thm:reduction}
+\begin{enumerate}[label=(\alph*)]
+\item Suppose there is a number $D$ such that \eqref{eq:nc} holds for any two distinct edges of any graph with weights $1$ in which every vertex has at least $D$ neighbours. Then \eqref{eq:nc} holds for any two distinct edges of any finite weighted graph.
+\item Suppose there are $\eta>0$ and $n_0$ such that \eqref{eq:nc} holds for any two distinct edges of any weighted graph with $n\ge n_0$ vertices in which every vertex has at least $\eta n$ neighbours. Then it holds for any two distinct edges of any weighted graph with fewer than $1/\eta$ vertices.
+\end{enumerate}
+\end{theorem}
+The graphs that prove (a) are made of large complete graphs with few edges between them. Their degree is large, but their spectral gap is small. So the hypothesis on the spectral gap in our criteria cannot be replaced by one on the degrees, unless the full conjecture is proved on the way.
+
+\paragraph{Status.} The proofs were found, written and checked by AI agents (Anthropic's Claude). No human expert has refereed them or this text yet. Part (a) of Theorem \ref{thm:classes} and the criterion of Theorem \ref{thm:criterion}, both with the strict inequality, have also been proved in the proof assistant Lean, by a different argument. The parts (b), (c) and (d) of Theorem \ref{thm:classes}, Corollary \ref{cor:paths}, and Theorems \ref{thm:random}, \ref{thm:reduction}, \ref{thm:gap} and \ref{thm:sparse} have not been proved in Lean. Details are in Section \ref{sec:status}.
+
+\section{Criteria for a pair of edges, and a formula}\label{sec:criteria}
+\paragraph{Dense graphs.} Theorem \ref{thm:classes} follows from a statement about a single pair of edges. For $e=ab$ and $f=cd$ without a common end let $H=G-e-f$, let $w_{ij}$ be the weights of $H$, and put
+\[\wbar=\sum_{i\in e,\,k\in f}w_{ik},\qquad\kappa=\sum_{i\in e,\,k\in f}\ \sum_jw_{ij}w_{jk}.\]
+Here and below $i\in e$ means $i\in\{a,b\}$. If all weights are $1$, $\wbar$ is the number of edges that join $e$ to $f$, and $\kappa$ is the number of paths with two edges from an end of $e$ to an end of $f$.
+
+\begin{theorem}\label{thm:criterion}
+Let $\delta>0$ and $M>0$. There are $n_0$ and $C_0$, depending only on $\delta$ and $M$, such that the following holds for every graph $G$ with $n\ge n_0$ vertices, weights at most $M$ and $\lambda_2\ge\delta n$. Let $e\ne f$ be edges of $G$. If $e$ and $f$ have a common end, or if $n^2\wbar+\kappa\ge C_0$, then $e$ and $f$ are strictly negatively correlated.
+\end{theorem}
+So for weights in $[m,M]$ it is enough that one edge joins $e$ to $f$, or that there are sufficiently many paths of length two between them, a number that does not depend on $n$.
+
+\paragraph{The formula.} For $x,y\ge0$ let $Z(x,y)$ be the sum of the weights of all forests of the graph that arises from $H$ by adding $e$ with weight $x$ and $f$ with weight $y$. It has the form $Z_{00}+xZ_{10}+yZ_{01}+xyZ_{11}$. Put
+\begin{equation}\label{eq:N}
+N=Z_{10}Z_{01}-Z_{00}Z_{11},\qquad\text{so}\qquad\Prob(e\in F)\Prob(f\in F)-\Prob(e,f\in F)=\frac{w_ew_f\,N}{Z(w_e,w_f)^2},
+\end{equation}
+where $w_e,w_f$ are the weights in $G$; this is a direct computation. So the claim is $N>0$, a statement about $H$ in which $w_e$ and $w_f$ do not occur. We write $Z=Z_{00}$ for the forest sum of $H$ and $\rho_i=1/\sum_jw_{ij}$. Let $g$ be the pseudoinverse of the Laplace matrix $L$ of $H$, let $b_e=\mathbf 1_a-\mathbf 1_b$, $b_f=\mathbf 1_c-\mathbf 1_d$, and let $\alpha=gb_e$, $\beta=gb_f$ be the electric potentials of a unit current through $H$ from $a$ to $b$ and from $c$ to $d$. Put
+\begin{gather}
+K=b_e^{T}g\,b_f=\alpha_c-\alpha_d=\beta_a-\beta_b,\qquad\alpha'=\alpha-\alpha_c,\qquad\beta'=\beta-\beta_a,\notag\\
+E'=\sum_{i<j}w_{ij}\bigl(\alpha'_i\beta'_j-\alpha'_j\beta'_i\bigr)^2,\qquad S_2=\sum_{i\in e,\,k\in f}\rho_i^2\rho_k^2\sum_jw_{ij}w_{jk}\,\rho_j^2 .\label{eq:terms}
+\end{gather}
+
+\begin{theorem}\label{thm:gap}
+Let $\delta>0$ and $M>0$. There are $n_0$ and $C$, depending only on $\delta$ and $M$, such that for every graph $H$ with $n\ge n_0$ vertices, weights at most $M$ and $\lambda_2\ge\delta n$, and for any four distinct vertices $a,b,c,d$ with $w_{ab}=w_{cd}=0$,
+\begin{equation}\label{eq:gap}
+\Bigl|\frac N{Z^2}-\bigl(K^2+E'+S_2\bigr)\Bigr|\ \le\ C\Bigl(\frac{|K|}{n^3}+\frac{\wbar}{n^5}+\frac1{n^6}\Bigr).
+\end{equation}
+\end{theorem}
+All three main terms are nonnegative. $K^2$ is the value that belongs to random spanning trees, by the transfer current theorem; it is at most of the order $n^{-4}$, and it can vanish. $E'$ is of the order $\wbar n^{-4}$ or larger, and $S_2$ of the order $\kappa n^{-6}$; so in a dense graph the pair is controlled by an edge between $e$ and $f$ or, without such an edge, by the many paths of length two. The formula carries over to the probabilities: $Z_{10}/Z$ and $Z_{01}/Z$ are $O(1/n)$ and $Z_{11}/Z=O(1/n^2)$ by \eqref{eq:size10}, so \eqref{eq:N} gives
+\[\Prob(e\in F)\Prob(f\in F)-\Prob(e,f\in F)=w_ew_f\,\frac N{Z^2}\,\bigl(1+O(\tfrac1n)\bigr)\qquad\text{for }w_e,w_f\le M,\]
+where the constants in $O(\cdot)$ depend only on $\delta$ and $M$.
+
+\paragraph{Sparser graphs.} The next criterion needs a spectral gap of the order of the largest degree only. The weights need not be bounded, but no single edge may carry a large part of a degree.
+
+\begin{theorem}\label{thm:sparse}
+Let $\delta>0$. There are $n_0$, $C_0$ and $C_1$, depending only on $\delta$, such that the following holds for every graph $G$ with $n\ge n_0$ vertices. Let $d$ be the largest weighted degree, $d=\max_i\sum_jw_{ij}$, and let $\theta=\max_{ij}w_{ij}/d$. Suppose
+\[\lambda_2\ge\delta d,\qquad d\ge(\log n)^{C_1},\qquad\theta\le(\log n)^{-C_1}.\]
+Let $e\ne f$ be edges of $G$. If $e$ and $f$ have a common end, or if
+\begin{equation}\label{eq:sparse}
+\wbar+\frac{\kappa}{d^2}\ \ge\ C_0\Bigl(\theta^2+\frac{\theta}{d^2}\Bigr),
+\end{equation}
+then $e$ and $f$ are strictly negatively correlated.
+\end{theorem}
+If all weights are $1$, then $\theta=1/d$, and \eqref{eq:sparse} holds if an edge joins $e$ to $f$ or if there are at least $2C_0$ paths of length two between them. So in a regular graph of degree $d\ge(\log n)^{C_1}$ with $\lambda_2\ge\delta d$, all pairs of edges are covered that are joined by an edge or by sufficiently many paths of length two. For pairs of edges that are farther apart, the leading terms belong to longer paths; in Theorem \ref{thm:random} we use that there are many of them in a random graph.
+
+\paragraph{An example.} Let $G$ be the complete tripartite graph $K_{4,3,3}$ with weights $1$, let $e$ join the first class to the second, and let $f$ join another vertex of the first class to the third. There are $14180704$ forests; $3489644$ of them contain $e$, as many contain $f$, and $846728$ contain both. So $\Prob(e,f\in F)=0.05971$ and $\Prob(e\in F)\Prob(f\in F)=0.06056$. The formula \eqref{eq:gap} is not accurate for such small graphs; it becomes accurate slowly, with a relative error of the order $1/n$:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Graph $G$, weights $1$ & $n$ & $n^4N/Z^2$ & $n^4(K^2+E'+S_2)$ & ratio\\
+\midrule
+$K_{4,3,3}$ & 10 & 26.31 & 52.38 & 0.50\\
+$K_{7,6,6}$ & 19 & 23.73 & 30.55 & 0.78\\
+$K_{14,13,13}$ & 40 & 20.65 & 22.68 & 0.91\\
+$K_{20}$, no common end & 20 & 5.44 & 6.37 & 0.85\\
+$K_{80}$, no common end & 80 & 4.36 & 4.48 & 0.97\\
+$K_{160}$, no common end & 160 & 4.18 & 4.23 & 0.99\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third column is computed exactly.
+
+\paragraph{Pairs that are not covered.} If $K^2+E'+S_2$ is itself of the order $n^{-6}$ or smaller, \eqref{eq:gap} says nothing about the sign of $N$. Example: take a path with four vertices, replace each vertex by an independent set of $n/4$ vertices and each edge by all edges between the two sets, and add an edge $e$ inside the first set and an edge $f$ inside the last. Then $K=E'=S_2=0$ by symmetry.
+
+\paragraph{Plan of the proofs.}
+\begin{enumerate}
+\item In a dense graph the pseudoinverse $g$ of $L$ is close to the diagonal matrix with the entries $\rho_i$: the differences are at most $C/n^2$ (Section \ref{sec:green}).
+\item The forest sum is $Z=T\,\xi$, where $T$ is the sum over spanning trees and $\xi$ is a finite sum of products of entries of $g$ and of weights, organised in \emph{polymers} (Section \ref{sec:formula}).
+\item Sums over polymers are small, and removing one vertex changes $\xi$ by a factor $1+O(1/n)$ which depends on another vertex only to the order $n^{-2}$ (Section \ref{sec:sums}).
+\item $N/Z^2$ is a second derivative of $-\log Z$. The factor $T$ contributes $K^2$, and all derivatives of $\log\xi$ that matter are computed (Section \ref{sec:gap}). There are negative terms; they are cancelled exactly by a change of the constants in the two potentials, which is what turns $\alpha,\beta$ into $\alpha',\beta'$. This proves Theorems \ref{thm:gap} and \ref{thm:criterion}, and Section \ref{sec:classes} deduces Theorem \ref{thm:classes} and Corollary \ref{cor:paths}(a).
+\item In sparser graphs these estimates are too weak, and $\log\xi$ is expanded in full. The convergence of the sum over polymers is only used to discard all terms of high order (Lemma \ref{lem:tail}). The others are products along two paths that lead from $e$ to $f$ and can be estimated one by one (Section \ref{sec:sparse}, Theorem \ref{thm:sparse}).
+\item Section \ref{sec:random} treats random graphs, Section \ref{sec:reduction} the reduction of Theorem \ref{thm:reduction}.
+\end{enumerate}
+The proofs quote only linear algebra (with the matrix tree theorem), calculus, Cayley's formula and two further standard theorems: Theorem \ref{thm:sparse} uses the theorem of Ford and Fulkerson on flows, and Theorem \ref{thm:random} in addition Bernstein's inequality for sums of independent random variables. The proofs use no computer. The programs in the folder \prog{checks} test the formulas on examples (Section \ref{sec:status}).
+
+\paragraph{What was known.} For the complete graph with equal weights the inequality was proved by Stark \cite{Stark} for large $n$ and by Gupta \cite{Gupta} for every $n$; for other equal weights by Shmalo \cite{Shmalo}, and by Chen, Zhan, Wang and Tang \cite{CZWT}, who also treat the complete bipartite graphs, for which see also Cao and Fu \cite{CaoFu}. For complete graphs with weights of the form $t_it_j$ it is due to Schubr \cite[Theorem 6.1]{SchubrA}. For complete multipartite graphs with equal weights Chuang \cite[Theorem 7.1]{Chuang} proved it for two edges with a common end, and says that the method does not reach disjoint edges if there are three or more classes. For two edges with a common end the inequality is known for all graphs (Chen, Zhan, Wang and Tang \cite{CZWT}, Purbhoo \cite[Theorem 1.2]{Purbhoo}; for the strict form see Schubr \cite{SchubrS}, and for the random cluster model with $0<q<1$ Bencs, Borb\'enyi and Csikv\'ari \cite[Theorem 1.3]{BBC}); we include this case because the expansion gives it at no cost. For graphs with few vertices, few edges or a small vertex cover see \cite{Erickson, SchubrS, Cover} and the sources named there.
+
+The theorem closest to ours is due to Tang and Zhang \cite[Theorem 1.2]{TZ}. They prove strict negative correlation in the random cluster model with a fixed edge parameter $p\in(0,1)$ and cluster parameter $q\in[0,1)$ on regular graphs whose degree tends to infinity and which satisfy an isoperimetric condition, for pairs of edges whose distance is not too large; their proof expands in polymers, as ours does, and isolates a leading term of a definite sign, which comes from the shortest paths between the two edges. Forests are the limit in which $p$ and $q$ tend to $0$ together; as Tang and Zhang point out, this is a different limit, so their theorem and ours do not contain each other. They also show \cite[Proposition 1.1]{TZ} that for their model large degree alone, without a condition against bottlenecks, is as hard as the general case. Theorem \ref{thm:reduction} is the analogous statement for forests. A preprint submitted by Guo \cite[Corollary 1.3]{Guo} states that in the random cluster model with $0<q\le10^{-8}$ there is, for every value of $p$, a finite graph with a positively correlated pair of edges; as this preprint notes, together with \cite[Proposition 1.1]{TZ} this shows that in that model and for these $q$ large degree alone is not enough. For forests no such graph is known.
+
+Two of the three main terms in \eqref{eq:gap} are known. $K^2$ is the transfer current theorem of Burton and Pemantle \cite{BP}. \c{C}i\c{c}eksiz and Ravichandran \cite[Theorem 1.5]{CR} study a fixed graph in which all weights are equal to $\lambda$, for $\lambda\to\infty$; they show that if $K=0$, the next coefficient is $E'$, in the same form as in \eqref{eq:terms}; see also Bado \cite{Bado}. That in every fixed graph any two edges are negatively correlated if $\lambda$ is large enough is proved in \cite{Kortchemski}, with a recursion for the first nonzero coefficient; the threshold for $\lambda$ depends on the graph. If $K=E'=0$, this recursion gives the next coefficient, which we call $C_2$. We expect that $S_2$ is the leading order of $C_2$ in dense graphs, but we have compared the two in one family of examples only: if the vertices of a path with three vertices are replaced by independent sets of $k$ vertices, and $e$ lies in the first and $f$ in the last set, the quotient $C_2/S_2$ was $(k-1)/k$ for all $k$ that we computed ($k\le3$ exactly, and some $k\le18$ numerically). New here is, as far as we know, that the errors are bounded uniformly for all graphs as in Theorem \ref{thm:gap}, at fixed weights, and the term $S_2$ in this role; it is needed when $K$ is small and no edge joins $e$ to $f$. The leading order of the number $Z$ itself was announced by Bencs and Csikv\'ari \cite[Theorem 5.6]{BC} for convergent sequences of dense graphs with a linear minimum cut. The covariance was known asymptotically for complete graphs with weights $1$ \cite[Theorem 1.4]{Stark} and for complete bipartite graphs with equal weights of the order $1/n$ \cite[Theorem 14.1]{SchubrS}. The reduction for edges replaced by paths, Lemma \ref{lem:paths}, is known (Semple and Welsh \cite{SW}, Huang \cite[Theorem 2.6]{Huang}). We have not found Theorems \ref{thm:classes} to \ref{thm:sparse} in the literature (search of 2026-12-23 in arXiv, Zenodo, Hexagon and on the web, for negative correlation of forests in dense, regular and expanding graphs and in $G(n,p)$; MathSciNet was not searched, and there was no separate search for Theorem \ref{thm:reduction}). Of the works cited here we have read the statements or the abstracts, and parts of the proofs only in \cite{CR} and \cite{Kortchemski}. The works \cite{Has, LC, Myrvold}, which are named at Lemma \ref{lem:formula}, and \cite{BP, KP, SW, Stark, StarkB} were not read; they are cited as other sources quote them, or from memory.
+
+\paragraph{Constants.} In Sections \ref{sec:green} to \ref{sec:gap}, $\delta$ and $M$ are fixed. $C$ and $c$ denote positive constants that depend only on $\delta$ and $M$ and may change from line to line, and we always assume $n\ge n_0$ with a sufficiently large $n_0$ that depends only on $\delta$ and $M$. $x=O(y)$ means $|x|\le Cy$ with such a constant $C$.
+
+\section{The pseudoinverse of the Laplace matrix}\label{sec:green}
+Let $H$ be a graph with the vertex set $V$, $|V|=n$, weights $0\le w_{ij}\le M$ and $\lambda_2(L)\ge\delta n$. Let $J$ be the matrix with all entries $1$. The pseudoinverse $g$ of $L$ is symmetric and determined by $Lg=1-J/n$ and $gJ=0$. Let $\Delta_i=\sum_jw_{ij}$, so $\rho_i=1/\Delta_i$.
+
+\begin{lemma}\label{lem:green}
+$\delta n/2\le\Delta_i\le Mn$ for all $i$, and
+\[|g_{ii}-\rho_i|\le C/n^2,\qquad|g_{ij}|\le C/n^2\quad(i\ne j).\]
+\end{lemma}
+\begin{proof}
+The vector $\mathbf 1_i-1/n$ is orthogonal to the constants, its square norm is $1-1/n$, and the quadratic form of $L$ has the value $\Delta_i$ on it. So $\Delta_i\ge\delta n(1-1/n)\ge\delta n/2$. The upper bound is clear.
+
+Fix $j$, let $W=(w_{ik})$, and put $r=\rho_jW\mathbf 1_j-1/n$. Since $L\mathbf 1_j=\Delta_j\mathbf 1_j-W\mathbf 1_j$, we have $L(g\mathbf 1_j-\rho_j\mathbf 1_j)=(\mathbf 1_j-1/n)-(\mathbf 1_j-\rho_jW\mathbf 1_j)=r$. So $g\mathbf 1_j-\rho_j\mathbf 1_j=v-\rho_j/n$ with $v=gr$; the constant is found by summing all entries. Here $|r_i|\le C/n$, so the norm of $r$ is at most $Cn^{-1/2}$ and the norm of $v$ is at most $Cn^{-1/2}/(\delta n)\le Cn^{-3/2}$. The $i$-th row of $Lv=r$ reads $\Delta_iv_i=r_i+\sum_kw_{ik}v_k$, and by the Cauchy-Schwarz inequality $|\sum_kw_{ik}v_k|\le Mn^{1/2}\cdot Cn^{-3/2}=C/n$. So $|v_i|\le C/(n\Delta_i)\le C/n^2$.
+\end{proof}
+
+For $e=ab$ and $f=cd$ without a common end we use the numbers $s=\beta_a$, $t=\alpha_c$. Then $\beta_b=s-K$ and $\alpha_d=t-K$, and
+\begin{equation}\label{eq:gauge}
+\alpha'_c=0,\quad\alpha'_d=-K,\quad\beta'_a=0,\quad\beta'_b=-K .
+\end{equation}
+Lemma \ref{lem:green} gives $\alpha_a=\rho_a+O(n^{-2})$, $\alpha_b=-\rho_b+O(n^{-2})$, $\alpha_i=O(n^{-2})$ for $i\notin e$, and the same for $\beta$ with $c,d$. Hence
+\begin{equation}\label{eq:sizes}
+|K|,|s|,|t|\le\frac C{n^2},\qquad\sum_i|\alpha_i|,\ \sum_i|\beta_i|\le\frac Cn,\qquad\sum_i\alpha_i^2,\ \sum_i\beta_i^2\le\frac C{n^2},\qquad\sum_i|\alpha_i\beta_i|\le\frac C{n^3}.
+\end{equation}
+
+\section{The forest sum in terms of the pseudoinverse}\label{sec:formula}
+Let $H$ be any connected weighted graph with $n$ vertices, $Z$ its forest sum and $T$ the sum of the weights of its spanning trees. For a matrix $A$ and a set $S$ of indices, $A[S]$ is the submatrix with rows and columns in $S$; $\det A[\varnothing]=1$.
+
+The formula of this section is close to known ones. Step 1 of the proof is due to Liu and Chow \cite{LC} and Myrvold \cite{Myrvold}, and in terms of Grassmann variables to Caracciolo, Jacobsen, Saleur, Sokal and Sportiello \cite{CJSSS}. The symmetry in Step 2 is that of \cite[Section 7]{CSS}. The treatment of the constant mode in Step 3 follows an idea of Hasenfratz \cite{Has} for related models. An expansion of the same kind, with a Green function that is pinned at one vertex, is \cite[Lemma 3.1]{Kortchemski}; the one given here is its symmetric form, which has the advantage that $g$ is small off the diagonal.
+
+Let $n_i$, $i\in V$, be commuting symbols with $n_i^2=0$, and $n_S=\prod_{i\in S}n_i$. Put $\nu=\frac1n\sum_in_i$ and define numbers $c_S$ by
+\begin{equation}\label{eq:cS}
+\sum_{S\subseteq V}c_Sn_S=(1-\nu)^{-2}\exp\Bigl(\sum_in_i-\sum_{i<j}w_{ij}n_in_j\Bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:formula}
+$Z=T\sum_{S\subseteq V}c_S\det g[S]$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: roots.} By the matrix tree theorem for principal minors, $\det L[V\setminus S]$ is the sum of $w(F)=\prod_{ij\in F}w_{ij}$ over the forests $F$ with $|S|$ trees, each of which contains exactly one vertex of $S$. We claim
+\begin{equation}\label{eq:roots}
+Z=\sum_Sc^0_S\det L[V\setminus S],\qquad\sum_Sc^0_Sn_S=\exp\Bigl(\sum_in_i-\sum_{i<j}w_{ij}n_in_j\Bigr).
+\end{equation}
+A tree has one vertex more than it has edges. So each forest is counted exactly once if we choose in each of its trees either a vertex, with the sign $+$, or an edge, with the sign $-$, and sum over all choices. Remove the chosen edges, and let $S$ consist of the chosen vertices and the ends of the chosen edges. Then a forest remains in which each tree contains exactly one vertex of $S$, together with a set $\mu$ of disjoint pairs in $S$, the removed edges. Conversely, if $S$, $\mu$ and such a forest are given, adding the edges in $\mu$ joins trees in pairs, so no cycle arises. Hence $Z$ is the sum over $S$ of $\det L[V\setminus S]$ times $\sum_\mu\prod_{ij\in\mu}(-w_{ij})$, and this last sum is $c^0_S$.
+
+\emph{Step 2: Grassmann variables.} Consider the algebra generated by anticommuting $\psi_i,\bar\psi_i$, $i\in V$. For an element $A$ let $\int A$ be the coefficient of $\prod_i\bar\psi_i\psi_i$. Then $\int\exp(\bar\psi M\psi)=\det M$ for every matrix $M$, with $\bar\psi M\psi=\sum_{ij}\bar\psi_iM_{ij}\psi_j$. We realise $n_i$ as $\bar\psi_i\psi_i$; then $\int n_S\exp(\bar\psi M\psi)=\det M[V\setminus S]$. So \eqref{eq:roots} says
+\[Z=\int\Psi\,e^{\sum_in_i},\qquad\Psi=\exp\Bigl(\sum_{i<j}w_{ij}\bigl[(\bar\psi_i-\bar\psi_j)(\psi_i-\psi_j)-n_in_j\bigr]\Bigr).\]
+Let $Q$ be the odd derivation with $Q\psi_i=1-n_i$ and $Q\bar\psi_i=0$. Then $Qn_i=-\bar\psi_i(1-n_i)=-\bar\psi_i$, so $Q(1-n_i)=\bar\psi_i$. The bracket is equal to
+\[1-(1-n_i)(1-n_j)-\bar\psi_i\psi_j-\bar\psi_j\psi_i ,\]
+and $Q$ maps it to $-\bar\psi_i(1-n_j)-(1-n_i)\bar\psi_j+\bar\psi_i(1-n_j)+\bar\psi_j(1-n_i)=0$. Hence $Q\Psi=0$. Moreover $\int e^{\sum n_i}\,QA=0$ for every $A$. To see this let $A$ be a monomial and write $Q=\sum_iQ_i$, where $Q_i$ acts on $\psi_i$ only. Up to a sign the integral of $e^{\sum n_i}Q_iA$ is a product over the vertices, and the factor at $i$ is $\int e^{n_i}Q_iA_i$ with $A_i\in\{1,\psi_i,\bar\psi_i,n_i\}$. For $\psi_i$ it is the coefficient of $n_i$ in $(1+n_i)(1-n_i)=1$, which is $0$; for $n_i$ it is the integral of an odd element; for $1$ and $\bar\psi_i$ we have $Q_iA_i=0$.
+
+\emph{Step 3: change of the constant mode.} Let $\theta=\frac1n\sum_i\psi_i$ and $\bar\theta=\frac1n\sum_i\bar\psi_i$. Then $Q\theta=1-\nu$ and $Q(1-\nu)=\bar\theta$, so
+\[Q\bigl(\theta(1-\nu)^{-1}\bigr)=1-\theta\cdot\bigl(-(1-\nu)^{-2}\bar\theta\bigr)=1-\bar\theta\theta(1-\nu)^{-2}.\]
+Multiply by $\Psi$, which is even with $Q\Psi=0$, and integrate against $e^{\sum n_i}$. The left side gives $0$, hence
+\[Z=\int\Psi\,e^{\sum n_i}\,(1-\nu)^{-2}\,\bar\theta\theta=\sum_Sc_S\int\bar\theta\theta\,n_S\,e^{\bar\psi L\psi}.\]
+\emph{Step 4.} Since $\bar\theta\theta=\bar\psi(J/n^2)\psi$ has square $0$, the last integral is the coefficient of $k$ in $\det\bigl((L+kJ/n^2)[V\setminus S]\bigr)$. For $k\ne0$ the matrix $L+kJ/n^2$ has the determinant $\frac kn\cdot nT=kT$ and the inverse $g+J/k$. By Jacobi's identity the minor is $kT\det\bigl((g+J/k)[S]\bigr)=T\bigl(k\det g[S]+\mathbf 1^{T}\adj(g[S])\mathbf 1\bigr)$, and the coefficient of $k$ is $T\det g[S]$. For $S=\varnothing$ the minor is $kT$.
+\end{proof}
+
+\paragraph{Polymers.} Since $n_i^2=0$, $\nu^k=\frac{k!}{n^k}\sum_{|A|=k}n_A$, so $(1-\nu)^{-2}=\exp\bigl(2\sum_{k\ge1}\nu^k/k\bigr)$ and \eqref{eq:cS} give
+\begin{gather*}
+\sum_Sc_Sn_S=\exp\Bigl(\sum_{\varnothing\ne A\subseteq V}J_An_A\Bigr),\\
+J_{\{i\}}=1+\frac2n,\qquad J_{\{i,j\}}=-w_{ij}+\frac2{n^2},\qquad J_A=\frac{2(k-1)!}{n^k}\ \ (|A|=k\ge3).
+\end{gather*}
+So $c_S$ is the sum of $\prod_{A\in\cA}J_A$ over all partitions $\cA$ of $S$ into nonempty sets. We also expand $\det g[S]$ into permutations. This leads to the following definition. A \emph{polymer} is a triple $P=(X,\cA,\sigma)$ of a nonempty set $X\subseteq V$, a partition $\cA$ of $X$ and a permutation $\sigma$ of $X$, such that the graph on $X$ is connected in which $x,y$ are joined if they lie in the same set of $\cA$ or if $y=\sigma(x)$. We call $X=X_P$ its support, and
+\[\zeta(P)=\sgn(\sigma)\prod_{A\in\cA}J_A\prod_{x\in X}g_{x\sigma(x)}\]
+its weight. Any triple $(S,\cA,\sigma)$ falls into connected parts, the weight is the product over the parts, and so
+\begin{equation}\label{eq:xi}
+\frac ZT=\xi(V),\qquad\xi(\Lambda)=\sum\ \prod_P\zeta(P)\quad(\Lambda\subseteq V),
+\end{equation}
+where the sum in $\xi(\Lambda)$ runs over all finite sets of polymers with pairwise disjoint supports contained in $\Lambda$; the empty set contributes $1$.
+
+\section{Sums over polymers}\label{sec:sums}
+From now on $H$ is as in Section \ref{sec:green}. For later use we allow two marked pairs $e,f$ with $w_e=w_f=0$ and put $\wst_{ij}=w_{ij}+1$ if $ij$ is one of the marked pairs and $\wst_{ij}=w_{ij}$ otherwise. By Lemma \ref{lem:green} there is a constant $C_g$ with $|g_{ii}|\le C_g/n$ and $|g_{ij}|\le C_g/n^2$ for $i\ne j$. For a polymer $P=(X,\cA,\sigma)$ let $\ell(P)$ be the number of $x\in X$ with $\sigma(x)\ne x$, the \emph{moved} vertices, and
+\[b(P)=\prod_{A\in\cA}j_A\cdot\Bigl(\frac{C_g}n\Bigr)^{|X|}n^{-\ell(P)},\qquad j_{\{i\}}=3,\quad j_{\{i,j\}}=\wst_{ij}+\frac2{n^2},\quad j_A=J_A\ (|A|\ge3).\]
+Then $|\zeta(P)|\le b(P)$. If $\cA$ has at least two sets, each of them contains a moved vertex, since otherwise it would be a connected part by itself; so
+\begin{equation}\label{eq:moved}
+\ell(P)\ge|\cA|\quad\text{if }|\cA|\ge2 .
+\end{equation}
+
+\begin{lemma}\label{lem:count}
+Let $B\ge1$. There are $C$ and $n_0$, depending on $\delta,M,B$, such that for $n\ge n_0$ the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item For $R\subseteq V$ with $1\le|R|=r\le4$ and $0\le q\le4$, the sum of $B^{|X_P|}b(P)$ over all polymers $P$ with $X_P\supseteq R$ and $\ell(P)\ge q$ is at most $Cn^{-r-q}$.
+\item Let $i\ne k$. The sum of $B^{|X_P|}b(P)$ over all $P$ with $X_P\supseteq\{i,k\}$ and $\cA\ne\{\{i,k\}\}$ is at most $Cn^{-4}$. For $\cA=\{\{i,k\}\}$ it is at most $Cn^{-2}(\wst_{ik}+n^{-2})$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{(a)} Let $m=|X|$ and $h=|\cA|$, and put $p=q$ if $h=1$ and $p=\max(q,h)$ if $h\ge2$. By \eqref{eq:moved} only permutations with at least $p$ moved elements occur. At most $\binom m\ell\ell!\le m^\ell$ permutations of $X$ move exactly $\ell$ elements. Consider first $m\le n/2$. Then
+\[\sum_\sigma n^{-\ell(\sigma)}\le\sum_{\ell\ge p}\Bigl(\frac mn\Bigr)^\ell\le2\Bigl(\frac mn\Bigr)^p\le2\,p!\,e^m\,n^{-p}.\]
+Put $B_1=eBC_g$ and $u(A)=j_A(B_1/n)^{|A|}$. The sum in question is at most
+\[\sum_{h\ge1}2\,p!\,n^{-p}\sum_{|\cA|=h}\ \prod_{A\in\cA}u(A),\]
+where $\cA$ runs over the sets of $h$ disjoint nonempty subsets of $V$ whose union contains $R$. There is a constant $D\ge1$ with
+\begin{equation}\label{eq:sets}
+\sum_{A}u(A)\le D,\qquad\sum_{A\supseteq R'}u(A)\le Dn^{-|R'|}\quad(1\le|R'|\le4).
+\end{equation}
+Indeed, for sets of one or two elements this is clear, because $j_A\le M+3$. For the sets of $k\ge3$ elements that contain $R'$, $|R'|=r'$, the sum is at most
+\begin{equation}\label{eq:large}
+\sum_{k\ge\max(3,r')}\frac{n^{k-r'}}{(k-r')!}\cdot\frac{2(k-1)!}{n^k}\Bigl(\frac{B_1}n\Bigr)^k\le2n^{-r'}\sum_{k\ge3}k^{r'}\Bigl(\frac{B_1}n\Bigr)^k\le Cn^{-r'-3},
+\end{equation}
+where $(k-1)!/(k-r')!$ is replaced by $1$ if $r'=0$. If the sets of $\cA$ meet $R$ in $t$ nonempty parts, the other $h-t$ sets are free, and by \eqref{eq:sets}
+\begin{equation}\label{eq:families}
+\sum_{|\cA|=h}\prod_{A\in\cA}u(A)\le\sum_{t=1}^{\min(r,h)}15\,D^tn^{-r}\frac{D^{h-t}}{(h-t)!}\le60\,n^{-r}\,\frac{h^4D^h}{h!},
+\end{equation}
+since a set of at most four elements has at most $15$ partitions and $1/(h-t)!\le h^t/h!$. The terms with $h\ge2$ and $h\ge q$ have $p=h$. Together they give at most $Cn^{-r}\sum_hh^4(D/n)^h$, summed over $h\ge\max(2,q)$, which is $O(n^{-r-\max(2,q)})$. The at most four other terms have $p=q$ and give $O(n^{-r-q})$.
+
+If $m>n/2$, we use $\sum_\sigma n^{-\ell(\sigma)}\le\sum_{\ell\le m}(m/n)^\ell\le n+1$ and $1\le16^m4^{-n}$. With $16BC_g$ in place of $B_1$, \eqref{eq:sets} and \eqref{eq:families} hold with another constant $D$, and the sum is at most $C(n+1)4^{-n}n^{-r}$.
+
+\emph{(b)} If $|\cA|\ge2$, then $\ell\ge2$ by \eqref{eq:moved}, and (a) with $r=q=2$ gives $O(n^{-4})$. If $\cA$ consists of one set with at least three elements, \eqref{eq:large} with $r'=2$ gives $O(n^{-5})$ for $m\le n/2$, and for $m>n/2$ the bound at the end of (a) applies. For $\cA=\{\{i,k\}\}$ there are two permutations, and $b(P)\le j_{\{i,k\}}(C_g/n)^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:remove}
+For $n\ge n_0$ we have $\xi(\Lambda)>0$ for all $\Lambda\subseteq V$. For $x\in\Lambda$ let $R_x(\Lambda)=\xi(\Lambda)/\xi(\Lambda\setminus x)$. Then
+\begin{equation}\label{eq:R}
+|R_x(\Lambda)-1|\le\frac Cn\le\frac12,\qquad|R_x(\Lambda)-R_x(\Lambda\setminus y)|\le\frac C{n^2}\quad(x,y\in\Lambda,\ x\ne y).
+\end{equation}
+Consequently $\varphi(X)=\xi(V\setminus X)/\xi(V)$ satisfies, for all $X,Y\subseteq V$, in \eqref{eq:phi2} with $X\cap Y=\varnothing$,
+\begin{gather}
+0<\varphi(X)\le2^{|X|},\qquad|\varphi(X)-1|\le\frac Cn4^{|X|},\label{eq:phi1}\\
+|\varphi(X\cup Y)-\varphi(X)\varphi(Y)|\le\frac C{n^2}4^{|X|+|Y|}.\label{eq:phi2}
+\end{gather}
+\end{lemma}
+\begin{proof}
+A set of polymers with disjoint supports in $\Lambda$ contains no polymer or exactly one polymer $P$ with $x\in X_P$. So
+\begin{equation}\label{eq:recursion}
+\xi(\Lambda)=\xi(\Lambda\setminus x)+\sum_{P:\,x\in X_P\subseteq\Lambda}\zeta(P)\,\xi(\Lambda\setminus X_P).
+\end{equation}
+Let $C_3$ be the constant of Lemma \ref{lem:count}(a) for $B=4$, valid for $(r,q)=(1,0)$ and $(2,0)$. We prove by induction on $|\Lambda|$ that $\xi(\Lambda)>0$ and that \eqref{eq:R} holds with $C_3/n$ and $2C_3/n^2$, if $n\ge2C_3$. For $\Lambda=\varnothing$ we have $\xi=1$. Let $\Lambda\ne\varnothing$ and $x\in\Lambda$. For $P$ as in \eqref{eq:recursion} let $X_P=\{x_1,\dots,x_m\}$ with $x_1=x$, and $\Lambda_j=\Lambda\setminus\{x_1,\dots,x_{j-1}\}$. Then
+\[R_x(\Lambda)-1=\sum_P\zeta(P)\,\frac{\xi(\Lambda\setminus X_P)}{\xi(\Lambda\setminus x)}=\sum_P\zeta(P)\prod_{j=2}^mR_{x_j}(\Lambda_j)^{-1},\]
+and the sets $\Lambda_j$ with $j\ge2$ are smaller than $\Lambda$. By induction each factor is at most $2$, so $|R_x(\Lambda)-1|\le\sum_{P\ni x}b(P)2^{|X_P|}\le C_3/n\le\frac12$, and $\xi(\Lambda)>0$.
+
+For the second inequality compare with the same formula for $\Lambda\setminus y$. The polymers that contain $x$ and $y$ occur for $\Lambda$ only and contribute at most $C_3/n^2$. For the others the products differ in that $\Lambda_j$ is replaced by $\Lambda_j\setminus y$. By induction each $R_{x_j}$ changes by at most $2C_3/n^2$, its inverse by at most four times as much, and the product of the $m-1$ inverses by at most $(m-1)2^{m-2}\cdot8C_3/n^2\le4^m\cdot2C_3/n^2$. So
+\[|R_x(\Lambda)-R_x(\Lambda\setminus y)|\le\frac{C_3}{n^2}+\frac{2C_3}{n^2}\sum_{P\ni x}4^{|X_P|}b(P)\le\frac{C_3}{n^2}+\frac{2C_3}{n^2}\cdot\frac{C_3}n\le\frac{2C_3}{n^2}.\]
+
+The number $\varphi(X)$ is a product of $|X|$ factors $R_{x_j}(V\setminus\{x_1,\dots,x_{j-1}\})^{-1}$, each of which is at most $2$ and differs from $1$ by at most $2C_3/n$. This gives \eqref{eq:phi1}, with $m2^m\le4^m$. Next, $\varphi(X\cup Y)=\varphi(X)\prod_jR_{y_j}(V\setminus X\setminus\{y_1,\dots,y_{j-1}\})^{-1}$, and the product differs from $\varphi(Y)$ only in that $X$ is removed as well. Removing the vertices of $X$ one by one changes each $R_{y_j}$ by at most $|X|\cdot2C_3/n^2$ in all. So the left side of \eqref{eq:phi2} is at most $2^{|X|}\cdot|Y|2^{|Y|-1}\cdot4\cdot|X|\cdot2C_3/n^2$.
+\end{proof}
+
+\section{The gap formula}\label{sec:gap}
+\subsection{A second derivative}
+Let $e=ab$ and $f$ be two distinct pairs of vertices of $H$ with $w_e=w_f=0$; they may have a common end. For small $x,y\ge0$ add to $H$ the edge $e$ with weight $x$ and $f$ with weight $y$. The new Laplace matrix is $L+xb_eb_e^{T}+yb_fb_f^{T}$. By the definition of $N$,
+\begin{equation}\label{eq:second}
+\frac N{Z^2}=-\frac{\partial^2}{\partial x\,\partial y}\log Z(x,y)\Big|_{x=y=0}.
+\end{equation}
+By Section \ref{sec:formula}, $Z(x,y)=T(x,y)\,\xi$, where $\xi$ is evaluated at the pseudoinverse $g(x,y)$ and at the numbers $J_A(x,y)$, of which only $J_e=-x+2/n^2$ and $J_f=-y+2/n^2$ depend on $x,y$. Since $b_e$ and $b_f$ are orthogonal to the constants, at $x=y=0$
+\[\partial_xg=-\alpha\alpha^{T},\qquad\partial_yg=-\beta\beta^{T},\qquad\partial_x\partial_yg=K(\alpha\beta^{T}+\beta\alpha^{T}),\]
+with $\alpha=gb_e$, $\beta=gb_f$, $K=b_e^{T}gb_f$. Also $\partial_x\log T=b_e^{T}gb_e$, hence $-\partial_x\partial_y\log T=K^2$.
+
+We now regard $\xi=\xi(V)$ as a polynomial in independent variables $g_{ij}$, one for each \emph{ordered} pair $(i,j)$, and $J_A$, and put $\Phi=\log\xi$. All derivatives of $\Phi$ are taken at the values that belong to $H$. The chain rule gives $N/Z^2=K^2+N_1+N_2+N_3+N_4$ with
+\begin{align}
+N_1&=-K\sum_{i,j}\frac{\partial\Phi}{\partial g_{ij}}(\alpha_i\beta_j+\beta_i\alpha_j),&
+N_2&=-\sum_{i,j,k,l}\frac{\partial^2\Phi}{\partial g_{ij}\partial g_{kl}}\alpha_i\alpha_j\beta_k\beta_l,\notag\\
+N_3&=-\sum_{k,l}\frac{\partial^2\Phi}{\partial J_e\partial g_{kl}}\beta_k\beta_l-\sum_{i,j}\frac{\partial^2\Phi}{\partial J_f\partial g_{ij}}\alpha_i\alpha_j,&
+N_4&=-\frac{\partial^2\Phi}{\partial J_e\partial J_f}.\label{eq:four}
+\end{align}
+
+\paragraph{Derivatives.} Let $u,v$ be two of the variables. The polynomial $\xi$ has degree at most $1$ in each weight $\zeta(P)$, with $\partial\xi/\partial\zeta(P)=\xi(V\setminus X_P)$, and $\zeta(P)$ has degree at most $1$ in each variable. We say that $P$ contains $g_{ij}$ if $i,j\in X_P$ and $\sigma(i)=j$, and that it contains $J_A$ if $A\in\cA$. Let $\zeta_u=\partial\zeta/\partial u$ and $\zeta_{uv}=\partial^2\zeta/\partial u\partial v$. Then
+\begin{gather}
+\frac{\partial\Phi}{\partial u}=\sum_P\zeta_u(P)\varphi(X_P),\qquad
+\frac{\partial^2\Phi}{\partial u\partial v}=\sum_P\zeta_{uv}(P)\varphi(X_P)+\sum_{P,Q}\zeta_u(P)\zeta_v(Q)\,\chi(X_P,X_Q),\label{eq:dPhi}\\
+\chi(X,Y)=\varphi(X\cup Y)-\varphi(X)\varphi(Y)\ \text{ if }X\cap Y=\varnothing,\qquad\chi(X,Y)=-\varphi(X)\varphi(Y)\ \text{ otherwise}.\notag
+\end{gather}
+We call the two sums in the second derivative the \emph{single sum} and the \emph{double sum}. By Lemma \ref{lem:remove}, $|\chi(X,Y)|\le4^{|X|+|Y|}$, and $|\chi(X,Y)|\le Cn^{-2}4^{|X|+|Y|}$ if $X\cap Y=\varnothing$. The derivative of $\zeta(P)$ with respect to a variable that $P$ contains is, in absolute value, at most $b(P)$ times
+\begin{equation}\label{eq:cost}
+n/C_g\ \text{ for }g_{ii},\qquad n^2/C_g\ \text{ for }g_{ij},\ i\ne j,\qquad1\ \text{ for }J_e,J_f,
+\end{equation}
+the last because $j_e,j_f\ge1$. For a variable $u$ and a vertex $j$ let $U_u=\sum_P|\zeta_u(P)|4^{|X_P|}$, and let $U_u(j)$ be the part of this sum with $j\in X_P$. A polymer that contains $g_{ij}$ with $i\ne j$ has $i,j\in X_P$ and $\ell(P)\ge2$. So Lemma \ref{lem:count} and \eqref{eq:cost} give
+\begin{gather}
+U_{g_{ii}}\le C,\qquad U_{g_{ij}}\le Cn^{-2}\ (i\ne j),\qquad U_{J_e},U_{J_f}\le Cn^{-2},\label{eq:U}\\
+U_{g_{ii}}(j)\le Cn^{-1}(\wst_{ij}+n^{-2})\quad(j\ne i).\label{eq:Uj}
+\end{gather}
+
+\begin{lemma}\label{lem:derivatives}
+Let $i,j,k,l$ be vertices.
+\begin{enumerate}[label=(\alph*)]
+\item $\partial\Phi/\partial g_{ii}=O(1)$, and $\partial\Phi/\partial g_{ij}=O(n^{-2})$ for $i\ne j$.
+\item $\partial^2\Phi/\partial g_{ii}^2=O(1)$. For $k\ne l$, $\partial^2\Phi/\partial g_{ii}\partial g_{kl}=O(n^{-2})$ and $\partial^2\Phi/\partial g_{kl}\partial g_{lk}=O(1)$. For $i\ne j$, $k\ne l$ and $(k,l)\ne(j,i)$, $\partial^2\Phi/\partial g_{ij}\partial g_{kl}=O(n^{-2})$.
+\item For $i\ne k$,
+\[-\frac{\partial^2\Phi}{\partial g_{ii}\partial g_{kk}}=w_{ik}+\sum_jw_{ij}w_{jk}\,g_{jj}^2+O\Bigl(\frac{\wst_{ik}}n+\frac1{n^2}\Bigr).\]
+\item $\partial^2\Phi/\partial J_e\partial g_{aa}=g_{bb}+O(n^{-2})$ and $\partial^2\Phi/\partial J_e\partial g_{bb}=g_{aa}+O(n^{-2})$ for $e=ab$. For $k\notin e$, $\partial^2\Phi/\partial J_e\partial g_{kk}=O\bigl(n^{-3}(\wst_{ak}+\wst_{bk})+n^{-4}\bigr)$. For $k\ne l$, $\partial^2\Phi/\partial J_e\partial g_{kl}=O(n^{-4+h})$ with $h=|\{k,l\}\cap e|$. The same holds for $f$.
+\item If $e$ and $f$ have no common end, $\partial^2\Phi/\partial J_e\partial J_f=O(n^{-6})$; if they have one, it is $O(n^{-4})$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) is \eqref{eq:U}, since $\varphi(X)\le2^{|X|}$. In all double sums we use that the sum of the absolute values is at most $U_uU_v$.
+
+\emph{(b)} By \eqref{eq:U} the double sum is $O(1)$ for $g_{ii}$, $g_{ii}$, it is $O(n^{-2})$ for $g_{ii}$, $g_{kl}$, and it is $O(n^{-4})$ for two variables off the diagonal. The single sum is empty for two equal variables. It is also empty for $g_{ii}$, $g_{kl}$ if $i\in\{k,l\}$, because $\sigma(i)=i$; for $i\notin\{k,l\}$ Lemma \ref{lem:count}(a) with $r=3$, $q=2$ and \eqref{eq:cost} give $O(n^{-5}\cdot n\cdot n^2)$. For $g_{kl}$, $g_{lk}$ we have $r=q=2$ and $O(n^{-4}\cdot n^4)$. For two different variables $g_{ij}$, $g_{kl}$ with $(k,l)\ne(j,i)$ the set $\{i,j,k,l\}$ has $r\ge3$ elements, all of them moved, and we get $O(n^{-2r}\cdot n^4)$.
+
+\emph{(c)} \emph{Single sum.} $P$ contains $g_{ii}$ and $g_{kk}$. If $\cA=\{\{i,k\}\}$, then $\sigma=\mathrm{id}$, $\zeta_{uv}=J_{\{i,k\}}$ and $\varphi=1+O(1/n)$, which gives $-w_{ik}+O(w_{ik}/n+n^{-2})$. All other $P$ together give $O(n^{-4}\cdot n^2)$ by Lemma \ref{lem:count}(b).
+
+\emph{Double sum.} The pairs with $X_P\cap X_Q=\varnothing$ give $O(n^{-2})U_{g_{ii}}U_{g_{kk}}=O(n^{-2})$. The others have a common vertex $j$. For $j=i$ and for $j=k$ we get at most $U_{g_{ii}}U_{g_{kk}}(i)+U_{g_{ii}}(k)U_{g_{kk}}=O(\wst_{ik}/n+n^{-3})$. Let $j\ne i,k$. If $P$ has $\cA=\{\{i,j\}\}$ and $Q$ has $\cA=\{\{j,k\}\}$, both permutations are the identity, $j$ is the only common vertex, and the term is
+\[-J_{\{i,j\}}\,g_{jj}\,J_{\{j,k\}}\,g_{jj}\,\varphi(\{i,j\})\varphi(\{j,k\})=-w_{ij}w_{jk}g_{jj}^2+O(n^{-3}).\]
+The sum over $j$ is $-\sum_jw_{ij}w_{jk}g_{jj}^2+O(n^{-2})$. For all other pairs with a common vertex $j\ne i,k$ at least one of the two polymers belongs to the first sum in Lemma \ref{lem:count}(b), which with \eqref{eq:cost} has the size $O(n^{-4}\cdot n)$, and the other factor is $O(n^{-1})$ by \eqref{eq:Uj}. The sum over $j$ is $O(n\cdot n^{-3}\cdot n^{-1})$.
+
+\emph{(d)} \emph{The variable $g_{aa}$.} In the single sum the polymer with $\cA=\{\{a,b\}\}$ and $\sigma=\mathrm{id}$ gives $g_{bb}(1+O(1/n))$. All others have $|\cA|\ge2$ and give $O(n^{-4}\cdot n)$. The double sum is at most $U_{J_e}U_{g_{aa}}=O(n^{-2})$.
+
+\emph{The variable $g_{kk}$, $k\notin e$.} In the single sum $P$ contains the set $e$ and the vertex $k$, so $|\cA|\ge2$, and $r=3$, $q=2$ give $O(n^{-5}\cdot n)$. In the double sum, disjoint pairs give $O(n^{-2})U_{J_e}U_{g_{kk}}=O(n^{-4})$. Pairs with a common vertex in $e$ give at most $U_{J_e}\bigl(U_{g_{kk}}(a)+U_{g_{kk}}(b)\bigr)=O\bigl(n^{-3}(\wst_{ak}+\wst_{bk}+n^{-2})\bigr)$. If $j\notin e$ is a common vertex, $U_{J_e}(j)=O(n^{-5})$, again with $r=3$, $q=2$, and $\sum_jU_{g_{kk}}(j)=O(1)$ by \eqref{eq:U} for $j=k$ and \eqref{eq:Uj} for the other $j$.
+
+\emph{The variables $g_{kl}$, $k\ne l$.} The double sum is at most $U_{J_e}U_{g_{kl}}=O(n^{-4})$. In the single sum $P$ contains $r=4-h$ given vertices, and $\ell(P)\ge2$; this gives $O(n^{-r-2}\cdot n^2)$.
+
+\emph{(e)} Let $e,f$ have no common end. In the single sum $r=4$ and $|\cA|\ge2$, which gives $O(n^{-6})$. Disjoint pairs give $O(n^{-2})U_{J_e}U_{J_f}=O(n^{-6})$. If $P$ contains the set $e$, $Q$ contains the set $f$ and $j$ is a common vertex, then $j\notin f$ or $j\notin e$, and $U_{J_f}(j)=O(n^{-5})$ for $j\notin f$, $U_{J_e}(j)=O(n^{-5})$ for $j\notin e$. So the pairs with $j\in e\cup f$ give $O(n^{-2}\cdot n^{-5})$ and the others $O(n\cdot n^{-10})$. If $e$ and $f$ have a common end, no polymer contains both sets, because the sets of $\cA$ are disjoint, and the double sum is at most $U_{J_e}U_{J_f}$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:gap}}
+Let $e=ab$, $f=cd$ have no common end. We insert Lemma \ref{lem:derivatives} and \eqref{eq:sizes} into \eqref{eq:four}. Put $E(x,y)=\sum_{i<j}w_{ij}(x_iy_j-x_jy_i)^2$ for vectors $x,y$, and $R_e=b_e^{T}gb_e$, $R_f=b_f^{T}gb_f$.
+
+\paragraph{$N_1$.} The terms with $i=j$ give $|K|\cdot O(1)\cdot\sum_i|\alpha_i\beta_i|=O(|K|n^{-3})$. The other terms give $|K|\cdot O(n^{-2})\cdot\sum_i|\alpha_i|\cdot\sum_j|\beta_j|=O(|K|n^{-4})$.
+
+\paragraph{$N_2$.} The terms with $i=j=k=l$ and those with $(k,l)=(j,i)$, $i\ne j$, give at most $C\bigl(\sum_i|\alpha_i\beta_i|\bigr)^2=O(n^{-6})$. The terms with $i=j$, $k\ne l$ give at most $Cn^{-2}\sum_i\alpha_i^2\bigl(\sum_k|\beta_k|\bigr)^2=O(n^{-6})$, and so do those with $i\ne j$, $k=l$; the remaining terms with $i\ne j$, $k\ne l$ give $Cn^{-2}\bigl(\sum_i|\alpha_i|\bigr)^2\bigl(\sum_k|\beta_k|\bigr)^2=O(n^{-6})$. What remains are the terms with $i=j\ne k=l$, for which we use (c). Since $\alpha_i=O(n^{-2})$ for $i\notin e$ and $\beta_k=O(n^{-2})$ for $k\notin f$, and since $\wst$ is bounded,
+\begin{equation}\label{eq:outside}
+\sum_{i\ne k}\wst_{ik}\alpha_i^2\beta_k^2\le C\Bigl(\frac{\wbar}{n^4}+\frac1{n^5}\Bigr);
+\end{equation}
+here the pairs with $i\in e$, $k\in f$ give the first term, because $\wst_{ik}=w_{ik}$ for them, and for $i\notin e$ or $k\notin f$ one of the two sums of squares is $O(n^{-3})$ and the other $O(n^{-2})$. So the error terms in (c) contribute $O(\wbar n^{-5}+n^{-6})$. In the terms with $\sum_jw_{ij}w_{jk}g_{jj}^2=O(1/n)$, the pairs with $i\notin e$ or $k\notin f$ contribute $O(n^{-1}\cdot n^{-3}\cdot n^{-2})$, and for $i\in e$, $k\in f$ we may replace $\alpha_i^2,\beta_k^2,g_{jj}^2$ by $\rho_i^2,\rho_k^2,\rho_j^2$ with an error $O(n^{-7})$ for each $j$. Hence
+\[N_2=\sum_{i\ne k}w_{ik}\alpha_i^2\beta_k^2+S_2+O\Bigl(\frac{\wbar}{n^5}+\frac1{n^6}\Bigr).\]
+The first sum is $E(\alpha,\beta)+\sum_{i\ne k}w_{ik}\alpha_i\beta_i\alpha_k\beta_k$, and the last sum is at most $M\bigl(\sum_i|\alpha_i\beta_i|\bigr)^2=O(n^{-6})$.
+
+\paragraph{$N_3$.} We use (d) for the first sum. The terms with $k=l\in e$ give $-\beta_a^2g_{bb}-\beta_b^2g_{aa}+O(n^{-6})$. Those with $k=l\in f$ give $O\bigl(n^{-2}(\wbar n^{-3}+n^{-4})\bigr)$, and those with $k=l\notin e\cup f$ give $n\cdot O(n^{-4})\,O(n^{-3})$. For $k\ne l$ and $h=2,1,0$ we get $O(n^{-2}\cdot n^{-4})$, $O(n^{-3}\cdot n^{-2}\cdot n^{-1})$ and $O(n^{-4}\cdot n^{-2})$, since $\beta_a,\beta_b=O(n^{-2})$. The second sum is treated in the same way. With $\beta_a=s$, $\beta_b=s-K$, $\alpha_c=t$, $\alpha_d=t-K$ and $R_e=g_{aa}+g_{bb}+O(n^{-2})$, $R_f=g_{cc}+g_{dd}+O(n^{-2})$ we obtain
+\begin{equation}\label{eq:negative}
+N_3=-s^2R_e-t^2R_f+O\Bigl(\frac{|K|}{n^3}+\frac{\wbar}{n^5}+\frac1{n^6}\Bigr).
+\end{equation}
+
+\paragraph{$N_4$} is $O(n^{-6})$ by (e). So far we have
+\begin{equation}\label{eq:sofar}
+\frac N{Z^2}=K^2+S_2+E(\alpha,\beta)-s^2R_e-t^2R_f+O\Bigl(\frac{|K|}{n^3}+\frac{\wbar}{n^5}+\frac1{n^6}\Bigr),
+\end{equation}
+and it remains to absorb the two negative terms.
+
+For $K=0$ the next identity follows from \cite[Lemma 4.5]{CR} and the proof of \cite[Lemma 4.6]{CR}.
+\begin{lemma}\label{lem:gauge}
+$E(\alpha,\beta)=E'+s^2R_e+t^2R_f-2stK+2sK(K+\alpha'_b)+2tK(K+\beta'_d)$.
+\end{lemma}
+\begin{proof}
+With $D_{ij}=\alpha'_i\beta'_j-\alpha'_j\beta'_i$ we have $\alpha_i\beta_j-\alpha_j\beta_i=D_{ij}+s(\alpha'_i-\alpha'_j)-t(\beta'_i-\beta'_j)$. Square this, multiply by $w_{ij}$ and sum over $i<j$. Since $\sum_{i<j}w_{ij}(x_i-x_j)(y_i-y_j)=x^{T}Ly$, and $L\alpha'=b_e$, $L\beta'=b_f$, the square of $s(\alpha'_i-\alpha'_j)-t(\beta'_i-\beta'_j)$ gives $s^2R_e+t^2R_f-2stK$. For the mixed terms we need
+\begin{equation}\label{eq:mixed}
+\sum_{i<j}w_{ij}D_{ij}(\beta'_j-\beta'_i)=K^2+K\beta'_d,\qquad\sum_{i<j}w_{ij}D_{ij}(\alpha'_i-\alpha'_j)=K^2+K\alpha'_b .
+\end{equation}
+Write $x=\alpha'$, $y=\beta'$, and $y^2$ for the vector of the squares. Then $D_{ij}(y_j-y_i)=(x_iy_j^2-x_iy_iy_j)+(x_jy_i^2-x_jy_jy_i)$, so the first sum is the sum over all ordered pairs $\sum_{i,j}w_{ij}x_i(y_j^2-y_iy_j)$. As $\sum_jw_{ij}z_j=\Delta_iz_i-(Lz)_i$ for every vector $z$, it is equal to
+\[\sum_ix_i\bigl(y_i(Ly)_i-(Ly^2)_i\bigr)=\sum_ix_iy_i(b_f)_i-(Lx)^{T}y^2=x_cy_c-x_dy_d-y_a^2+y_b^2 .\]
+By \eqref{eq:gauge} this is $K\beta'_d+K^2$. The second equation is the first one with the roles of $e,\alpha'$ and $f,\beta'$ exchanged.
+\end{proof}
+Since $s,t,K=O(n^{-2})$ and $\alpha'_b,\beta'_d=O(n^{-1})$, all terms with a factor $K$ in Lemma \ref{lem:gauge} are $O(|K|n^{-3})$. So $E(\alpha,\beta)-s^2R_e-t^2R_f=E'+O(|K|n^{-3})$, and \eqref{eq:sofar} becomes \eqref{eq:gap}. This proves Theorem \ref{thm:gap}.\hfill$\square$
+
+\paragraph{The probabilities.} The chain rule for the first derivative, Lemma \ref{lem:derivatives}(a), \eqref{eq:sizes} and \eqref{eq:U} give
+\begin{equation}\label{eq:size10}
+\frac{Z_{10}}Z=\frac{\partial}{\partial x}\log Z(x,y)\Big|_{x=y=0}=R_e-\sum_{i,j}\frac{\partial\Phi}{\partial g_{ij}}\alpha_i\alpha_j-\frac{\partial\Phi}{\partial J_e}=R_e+O(n^{-2})=O(n^{-1}),
+\end{equation}
+and the same for $Z_{01}/Z$ and $R_f$. By \eqref{eq:N} and \eqref{eq:gap} it follows that $\frac{Z_{11}}Z=\frac{Z_{10}Z_{01}}{Z^2}-\frac N{Z^2}=O(n^{-2})$. These bounds are used in Section \ref{sec:criteria}, after Theorem \ref{thm:gap}.
+
+\subsection{Pairs with a common end, and proof of Theorem \ref{thm:criterion}}
+\begin{proposition}\label{prop:common}
+Let $H$ be as in Section \ref{sec:green}, and let $e=ab$, $f=ac$ with $b\ne c$ and $w_{ab}=w_{ac}=0$. Then
+\[\Bigl|\frac N{Z^2}-K^2\Bigr|\le\frac C{n^3},\qquad K=b_e^{T}gb_f=\rho_a+O(n^{-2}),\qquad b_e=\mathbf 1_a-\mathbf 1_b,\ b_f=\mathbf 1_a-\mathbf 1_c .\]
+In particular $N>0$ for $n\ge n_0$.
+\end{proposition}
+\begin{proof}
+$K=g_{aa}-g_{ac}-g_{ab}+g_{bc}$, so the claim on $K$ follows from Lemma \ref{lem:green}. The bounds \eqref{eq:sizes} hold except that now $|K|\le C/n$ and $\sum_i|\alpha_i\beta_i|\le C/n^2$. Insert Lemma \ref{lem:derivatives} into \eqref{eq:four}. $N_1$ is at most $C|K|\bigl(n^{-2}+n^{-2}\cdot n^{-2}\bigr)=O(n^{-3})$. In $N_2$ all derivatives are $O(1)$, those with $i\ne j$ or $k\ne l$ are $O(n^{-2})$ except for $(k,l)=(j,i)$, and therefore
+\[|N_2|\le C\sum_i\alpha_i^2\sum_k\beta_k^2+C\Bigl(\sum_i|\alpha_i\beta_i|\Bigr)^2+\frac C{n^2}\Bigl(\sum_i|\alpha_i|\Bigr)^2\Bigl(\sum_k|\beta_k|\Bigr)^2+\frac{C}{n^2}\cdot\frac{C}{n^4}=O(n^{-4}).\]
+In $N_3$ the derivatives with $k=l$ are $O(n^{-1})$ and those with $k\ne l$ are $O(n^{-2})$, so $N_3=O(n^{-1}\cdot n^{-2}+n^{-2}\cdot n^{-2})$; and $N_4=O(n^{-4})$. Finally $K^2\ge cn^{-2}$, because $\rho_a\ge1/(Mn)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:criterion}]
+Let $H=G-e-f$. Since $w_eb_eb_e^{T}+w_fb_fb_f^{T}$ has norm at most $4M$, $\lambda_2(L_H)\ge\delta n-4M\ge\frac\delta2n$ for $n\ge n_0$. So the results above apply to $H$ with $\delta/2$ in place of $\delta$. By \eqref{eq:N} we have to show $N>0$. For a common end this is Proposition \ref{prop:common}.
+
+Let $e,f$ have no common end. For $i\in e$ and $k\in f$, \eqref{eq:gauge} and Lemma \ref{lem:green} give $|\alpha'_i|=\rho_i+O(n^{-2})$, $|\beta'_k|=\rho_k+O(n^{-2})$ and $|\alpha'_k|,|\beta'_i|\le|K|=O(n^{-2})$, so
+\begin{equation}\label{eq:Dik}
+|\alpha'_i\beta'_k-\alpha'_k\beta'_i|=\rho_i\rho_k+O(n^{-3}).
+\end{equation}
+As $\rho_i\ge1/(Mn)$, we get $E'\ge c\,\wbar n^{-4}$ and $S_2\ge M^{-6}\kappa n^{-6}$. Moreover $C|K|n^{-3}\le\frac12K^2+\frac12C^2n^{-6}$. So Theorem \ref{thm:gap} gives
+\[\frac N{Z^2}\ge\frac12K^2+c\,\frac{\wbar}{n^4}+\frac{\kappa}{M^6n^6}-C\,\frac{\wbar}{n^5}-\frac C{n^6}\ge\frac{c}{n^6}\bigl(n^2\wbar+\kappa\bigr)-\frac{C}{n^6}\]
+for $n\ge n_0$, with new constants $c$ and $C$. The right side is positive if $n^2\wbar+\kappa\ge C_0$ with $C_0>C/c$.
+\end{proof}
+
+\section{The classes of graphs}\label{sec:classes}
+\begin{lemma}\label{lem:spectral}
+Let $G$ be a graph with $n$ vertices and all weights $1$.
+\begin{enumerate}[label=(\alph*)]
+\item If any two vertices have at least $\eta n$ common neighbours, $\eta>0$, then $\lambda_2\ge\eta n/4$.
+\item If $G$ is complete multipartite and its largest class has $r$ vertices, then $\lambda_2\ge n-r$.
+\item If $G$ is bipartite with two sides of $n/2$ vertices and every vertex has at least $(\frac12+\delta)\frac n2$ neighbours, then $\lambda_2\ge\delta n$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $x$ be a vector with $\sum_ix_i=0$ and $q=\sum_{uv}(x_u-x_v)^2$, summed over the edges, so $q=x^{T}Lx$; we have to bound $q$ from below by a multiple of $\|x\|^2$.
+
+(a) Here $n\|x\|^2=\sum_{i<j}(x_i-x_j)^2$. For each common neighbour $z$ of $i$ and $j$ we have $(x_i-x_j)^2\le2(x_i-x_z)^2+2(x_z-x_j)^2$. Taking the mean over the common neighbours we get $(x_i-x_j)^2\le\frac2{\eta n}\sum_z\bigl[(x_i-x_z)^2+(x_z-x_j)^2\bigr]$. In the sum over all pairs $i<j$ each edge occurs at most $2n$ times. So $n\|x\|^2\le\frac2{\eta n}\cdot2n\,q$.
+
+(b) The missing edges form disjoint complete graphs with at most $r$ vertices, whose Laplace matrices have norm at most $r$. The Laplace matrix of the complete graph is $n$ on vectors with sum $0$. So $q\ge(n-r)\|x\|^2$.
+
+(c) Let $k=n/2$. The Laplace matrix of the complete bipartite graph with two sides of $k$ vertices has the eigenvalues $0,k,2k$, and $0$ belongs to the constants only. The missing edges form a graph with degrees at most $(\frac12-\delta)k$; the norm of a Laplace matrix is at most twice the largest degree. So $q\ge\bigl(k-(1-2\delta)k\bigr)\|x\|^2=\delta n\|x\|^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:classes}]
+If every vertex has at least $(\frac12+\delta)n$ neighbours, any two vertices have at least $2(\frac12+\delta)n-n=2\delta n$ common neighbours. The spectral gap for weights in $[m,M]$ is at least $m$ times the one for weights $1$. So by Lemma \ref{lem:spectral} we have $\lambda_2\ge\delta'n$ in all four cases, with $\delta'=m\delta/4$. We apply Theorem \ref{thm:criterion} with $\delta'$ and $M$. For edges with a common end nothing else is needed. Let $e=ab$ and $f=cd$ have no common end.
+
+In the case (c) an edge of $G$ joins $e$ to $f$, so $\wbar\ge m$, and $n^2\wbar\ge mn^2\ge C_0$ for large $n$. The case (b) is contained in (c), with $m\delta$ in place of $\delta'$: if $a$ and $c$ are in different classes, they are joined; if they are in the same class, $b$ is in another class, so $b$ and $c$ are joined. In the case (a) the vertices $a$ and $c$ have at least $\delta n$ common neighbours in $G$. If $j$ is one of them, the edges $aj$ and $jc$ belong to $H$ unless $j=b$ or $j=d$. So $\kappa\ge m^2(\delta n-2)\ge C_0$ for large $n$. In the case (d) name the ends of $e$ and $f$ so that $a$ and $c$ are on the same side. They have at least $2(\frac12+\delta)\frac n2-\frac n2=\delta n$ common neighbours, and we conclude as in (a).
+\end{proof}
+
+\begin{lemma}\label{lem:paths}
+Let $G_0$ be a graph and let $G$ arise from $G_0$ by replacing each edge $h$ by a path $P_h$ whose edges have the positive weights $u_1,\dots,u_r$, $r=r(h)\ge1$. Put
+\[D_h=\prod_{i=1}^r(1+u_i)-\prod_{i=1}^ru_i,\qquad x_h=\Bigl(\prod_{i=1}^r\bigl(1+\tfrac1{u_i}\bigr)-1\Bigr)^{-1}.\]
+Then the forest sum of $G$ is $\prod_hD_h$ times the forest sum of $G_0$ with the weights $x_h$. If the strict inequality $\Prob(e,f\in F)<\Prob(e\in F)\Prob(f\in F)$ holds for any two distinct edges of $G_0$ with these weights, and $G_0-h$ is connected for every edge $h$ of $G_0$, then it holds for any two distinct edges of $G$.
+\end{lemma}
+\begin{proof}
+A set of edges of $G$ is a forest if and only if the paths $P_h$ that it contains completely belong to a forest of $G_0$; from the other paths it may contain any proper subset of the edges. The proper subsets of the edges of $P_h$ have the total weight $D_h$, the full path has the weight $\prod u_i=x_hD_h$. This proves the first claim. For two edges $e,f$ of a graph with forest sum $Z$, $\Prob(e,f\in F)-\Prob(e\in F)\Prob(f\in F)=w_ew_f\,\partial^2\log Z/\partial w_e\partial w_f$.
+
+Let $e,f$ be edges of $G$ on different paths $P_h,P_k$. The factors $D$ do not contribute to the mixed derivative of $\log Z$, so it is $\frac{\partial x_h}{\partial w_e}\frac{\partial x_k}{\partial w_f}$ times the mixed derivative of the logarithm of the forest sum of $G_0$ with respect to $x_h$ and $x_k$. The first two factors are positive and the last is negative by assumption.
+
+Let $e,f$ be on the same path $P_h$, with weights $u_1,u_2$, and let $Z_c$ and $Z_n$ be the sums over the forests of the rest of $G$ in which the ends of $P_h$ are connected and not connected. The forest sum of $G$ is $\prod_i(1+u_i)(Z_c+Z_n)-\prod_iu_i\,Z_c$. With $p=\prod_{i\ge3}(1+u_i)$, $q=\prod_{i\ge3}u_i$ and $z=Z_c+Z_n$ it is $(1+u_1)(1+u_2)pz-u_1u_2qZ_c$, and the number $N$ of \eqref{eq:N} for the pair $e,f$ is $(pz)^2-pz(pz-qZ_c)=pqzZ_c$. This is positive, because $G_0-h$ is connected.
+\end{proof}
+
+\begin{proof}[Proof of Corollary \ref{cor:paths}(a)]
+The number $x_h$ of Lemma \ref{lem:paths} increases with each $u_i$, and it satisfies $m'\le x_h\le M$ with $m'=((1+\frac1m)^k-1)^{-1}$, because $\prod(1+\frac1{u_i})-1\ge\frac1{u_1}$. So Theorem \ref{thm:classes} applies to $G_0$ with the weights $x_h\in[m',M]$ if $n\ge n_0(\delta,m',M)$. Moreover the spectral gap of $G_0$ with weights $1$ is at least $\delta'n$ with $\delta'=\delta'(\delta)>0$ and drops by at most $2$ if an edge is removed, so $G_0-h$ is connected for large $n$. Now use Lemma \ref{lem:paths}.
+\end{proof}
+
+\paragraph{Random graphs of fixed density.} For fixed $p\in(0,1]$ the statement of Theorem \ref{thm:random} already follows from Theorem \ref{thm:classes}(a), so Sections \ref{sec:sparse} and \ref{sec:random} are not needed for it. The number of common neighbours of two given vertices has the binomial distribution with the parameters $n-2$ and $p^2$. The probability that it is less than $p^2n/2$ is at most $e^{-cn}$ with $c=c(p)>0$, and there are fewer than $n^2$ pairs. So with probability tending to $1$ any two vertices have at least $p^2n/2$ common neighbours.
+
+\section{Sparser graphs}\label{sec:sparse}
+In this section $H$ is a graph with the vertex set $V$, $|V|=n$, and weights $w_{ij}\ge0$. Let $\Delta_i=\sum_jw_{ij}$, $\rho_i=1/\Delta_i$, $d=\max_i\Delta_i$, $\theta=\max_{ij}w_{ij}/d$, and suppose $\lambda_2(L)\ge\delta d$ with $0<\delta\le1$. The letters $C$ and $c$ denote positive constants that depend on $\delta$ only. We put $\ell=C_\ell(1+\log n)$ with a constant $C_\ell\ge1$ that is fixed in Lemma \ref{lem:sizes}, and we assume $n\ge n_0$, $d\ge\ell^{C_1}$ and $\theta\le\ell^{-C_1}$, where $n_0$ and $C_1$ are sufficiently large and depend on $\delta$ only. So $\ell^C/d$ and $\ell^C\theta$ are as small as we like, for every constant $C$ that occurs. Let $e=ab$ and $f$ be two distinct pairs of vertices with $w_e=w_f=0$. Unless we say otherwise, $f=cd$ has no common end with $e$; the letter $d$ as a vertex occurs only in $f=cd$ and as an index. We use $g,T,\xi,c_S,J_A,\alpha,\beta,K,N$ as before.
+
+\subsection{Sizes}
+\begin{lemma}\label{lem:sizes}
+For all $i\ne j$ we have $\Delta_i\ge\delta d/2$, $\theta\ge c/n$, and
+\[|g_{ii}-\rho_i|\le\frac{C\theta}d,\qquad|g_{ij}|\le\frac{C\theta}d,\qquad\sum_{k\ne i}g_{ik}^2\le\frac{C\theta}{d^2},\qquad\sum_k|g_{ik}|\le\frac\ell d .\]
+Put $\omega_{ij}=w_{ij}/d$, $\eta_{ij}=d|g_{ij}|+\omega_{ij}+\frac1n$ for $i\ne j$, and $\omega_{ii}=\eta_{ii}=0$. Then, with a suitable $C_\ell$, for all $i,j$
+\begin{gather}
+\sum_k\omega_{ik}\le1,\qquad\sum_k\eta_{ik}\le\ell,\qquad\eta_{ij}\le C\theta,\qquad(\eta^m)_{ij}\le C\theta\ell^{m-2}\quad(m\ge2),\label{eq:eta}\\
+\bigl((1+\eta)\,\omega\,(1+\eta)\bigr)_{ij}\le C\theta .\label{eq:omega}
+\end{gather}
+\end{lemma}
+\begin{proof}
+$\Delta_i\ge\delta d/2$ is proved as in Lemma \ref{lem:green}. Since $\Delta_i\le n\theta d$, it gives $\theta\ge\delta/(2n)$. With $r=\rho_jW\mathbf 1_j-1/n$ and $v=gr$ we have, as in that proof, $g\mathbf 1_j-\rho_j\mathbf 1_j=v-\rho_j/n$. Here $\|r\|^2\le2\rho_j^2\sum_iw_{ij}^2+2/n\le C\theta$, because $\sum_iw_{ij}^2\le\theta d\cdot d$. So $\|v\|\le C\theta^{1/2}/d$. The $i$-th row of $Lv=r$ gives $\Delta_i|v_i|\le|r_i|+(\sum_kw_{ik}^2)^{1/2}\|v\|\le C\theta$ for every $i$. This proves the first three bounds.
+
+For the fourth let $Y=1-L/(2d)$. This symmetric matrix has nonnegative entries and row sums $1$, and its eigenvalues on the vectors with sum $0$ lie in $[0,1-\delta/2]$. So $g=\frac1{2d}\sum_{q\ge0}(Y^q-J/n)$. The absolute values in a row of $Y^q-J/n$ have a sum of at most $2$, and also of at most $n(1-\delta/2)^q$. Use the first bound for $q\le\frac2\delta\log n$ and the second for larger $q$.
+
+In \eqref{eq:eta} only the last bound needs a word. For $m=2$ it is the Cauchy-Schwarz inequality with $\sum_k\eta_{ik}^2\le3\bigl(C\theta+\theta+\frac1n\bigr)\le C\theta$, and each further factor $\eta$ costs a row sum. In \eqref{eq:omega} the entries of $\omega$ are at most $\theta$. The rows of $\omega$ have square norms of at most $\theta$, those of $\eta$ of at most $C\theta$, and $\omega$ has the operator norm at most $1$; so the entries of $\eta\omega$, $\omega\eta$ and $\eta\omega\eta$ are at most $C\theta$ by the Cauchy-Schwarz inequality.
+\end{proof}
+In particular $c/d\le|\alpha_i|\le C/d$ for $i\in e$ and $|\alpha_i|\le C\theta/d$ for $i\notin e$, the same holds for $\beta$ and $f$, and $K,\alpha_c,\alpha_d,\beta_a,\beta_b=O(\theta/d)$ if $e$ and $f$ have no common end.
+
+\subsection{The logarithm of the forest sum, and the terms of high order}
+Let $W$ be a finite set, divided into nonempty parts $W_1,\dots,W_m$, and let $(g_{xy})_{x,y\in W}$ be a complex matrix. We say that a permutation $\pi$ of $W$ connects the parts if the graph on $\{1,\dots,m\}$ is connected in which $i$ and $j$ are joined if $\pi$ maps an element of one of the sets $W_i,W_j$ into the other. The \emph{truncated determinant} is
+\[{\det}^{\mathsf T}(W_1,\dots,W_m)=\sum_{\pi\text{ connects }W_1,\dots,W_m}\sgn(\pi)\prod_{x\in W}g_{x\pi(x)} .\]
+
+Now let $A_1,\dots,A_m\subseteq V$ be nonempty sets, not necessarily disjoint. Let $W$ be their disjoint union; an element of $W$ is called a \emph{copy} of a vertex, and this vertex is its position. We write $\det^{\mathsf T}(A_1,\dots,A_m)$ for the truncated determinant with the entries of $g$ at the positions. For a complex number $z$ let $\xi_z=\sum_Sc_Sz^{|S|}\det g[S]$, so $\xi_1=\xi(V)=Z/T$.
+
+\begin{lemma}\label{lem:log}
+As formal power series in $z$,
+\[\log\xi_z=\sum_{m\ge1}\frac1{m!}\sum_{A_1,\dots,A_m}z^{|A_1|+\dots+|A_m|}\prod_iJ_{A_i}\ {\det}^{\mathsf T}(A_1,\dots,A_m).\]
+\end{lemma}
+\begin{proof}
+$\sum_Sc_Sn_S=\exp(\sum_AJ_An_A)$ implies $\xi_z=\sum_m\frac1{m!}\sum_{A_1,\dots,A_m}z^{|W|}\prod_iJ_{A_i}\det(g_{xy})_{x,y\in W}$: if two of the sets meet, the product of the $n_{A_i}$ is $0$, and the determinant has two equal rows. Sort the permutations of $W$ by the partition of $\{1,\dots,m\}$ into the parts that they connect. So the determinant is the sum over all partitions of the products of truncated determinants, and the exponential formula gives the claim.
+\end{proof}
+
+Let $\Phi_q$ be the coefficient of $z^q$ in $\log\xi_z$. For complex $x,y$ with $|x|,|y|\le1$ we also consider $\Phi_q(x,y)$, formed with the pseudoinverse $g(x,y)$ of $L+xb_eb_e^{T}+yb_fb_f^{T}$ and with $J_e=-x+2/n^2$, $J_f=-y+2/n^2$. If one takes absolute values in Lemma \ref{lem:log}, the sum over all $m$ diverges, since the number of permutations grows too fast. But the sum over the polymers of Section \ref{sec:formula}, whose vertices are distinct, converges, and this is enough to discard the terms of high order.
+
+\begin{lemma}\label{lem:tail}
+$|\Phi_q(x,y)|\le n(C\ell^2/d)^{q/2}$ for $|x|,|y|\le1$, also if $e$ and $f$ have a common end. Consequently $\log\xi(V)=\sum_{q\ge1}\Phi_q$, and if $q_0\ge40\log n$, or if $d\ge n^{a}$ with $0<a\le1$, $q_0\ge100/a$ and $n\ge n_0(\delta,a)$, then
+\[\Bigl|\frac{\partial^2}{\partial x\,\partial y}\sum_{q>q_0}\Phi_q(x,y)\Big|_{x=y=0}\Bigr|\le n^{-8}d^{-4}.\]
+\end{lemma}
+\begin{proof}
+The numbers $b_e^{T}gb_e$, $b_f^{T}gb_f$ and $K$ are $O(1/d)$. So the formula for the inverse of a sum shows that $g(x,y)-g$ is a combination of $\alpha\alpha^{T},\alpha\beta^{T},\beta\alpha^{T},\beta\beta^{T}$ with coefficients of absolute value at most $2$, and by Lemma \ref{lem:sizes} the absolute values in a row of $g(x,y)$ have a sum of at most $C\ell/d$. For $0<\varepsilon\le\frac12$ and every vertex $i$ we have
+\begin{equation}\label{eq:Jsum}
+\sum_{A\ni i}|J_A|\,\varepsilon^{|A|}\le3\varepsilon+4d\varepsilon^2 ,
+\end{equation}
+since the sets with one, two and at least three elements contribute at most $3\varepsilon$, $(d+3)\varepsilon^2$ and $\sum_{k\ge3}\frac2n\varepsilon^k$.
+
+Let $\zeta_z(P)=z^{|X_P|}\zeta(P)$ be the weights of the polymers for $g(x,y)$ and these $J_A$, and let $t=c'd^{1/2}/\ell$ with a small constant $c'$. We claim
+\begin{equation}\label{eq:abs}
+\sum_{P:\,i\in X_P}2^{|X_P|}|\zeta_z(P)|\le\frac12\qquad(i\in V,\ |z|\le t).
+\end{equation}
+A polymer $P=(X,\cA,\sigma)$ with $i\in X$ can be described step by step. Begin with the list that consists of $i$ only, and take the vertices of the list one after the other. For the vertex $x$ first name the set of $\cA$ that contains it, if this set has not been named before, and add its elements to the list; then name $\sigma(x)$ and add it to the list, if it is not there. Since $P$ is connected, the list finally contains all of $X$, and $\cA$ and $\sigma$ are known. In the sum \eqref{eq:abs} each vertex $x\in X$ has a factor $2t|g_{x\sigma(x)}(x,y)|$, and the sum over all possible values of $\sigma(x)$ is at most $\varepsilon=2t\cdot C\ell/d$. We collect the factors $\varepsilon$ of the elements of a set $A\in\cA$ at the moment when $A$ is named. By \eqref{eq:Jsum} the sum over all possible sets at such a moment is at most $b=3\varepsilon+4d\varepsilon^2$. So the polymers with $|\cA|=k$ contribute at most $b^k$, and the left side of \eqref{eq:abs} is at most $\sum_{k\ge1}b^k$. As $\varepsilon=2c'Cd^{-1/2}$, we have $b\le\frac13$ if $c'$ is small enough.
+
+For $\Lambda\subseteq V$ let $\xi_z(\Lambda)$ be the sum in \eqref{eq:xi} with the weights $\zeta_z(P)$, so $\xi_z(V)=\xi_z$. We show by induction on $|\Lambda|$ that $\xi_z(\Lambda)\ne0$ and $|R-1|\le\frac12$ for $R=\xi_z(\Lambda)/\xi_z(\Lambda\setminus i)$, $i\in\Lambda$. By \eqref{eq:recursion}, $R-1$ is the sum of $\zeta_z(P)\,\xi_z(\Lambda\setminus X_P)/\xi_z(\Lambda\setminus i)$ over the polymers with $i\in X_P\subseteq\Lambda$. If we remove the other vertices of $X_P$ from $\Lambda\setminus i$ one by one, we see by induction that this quotient is at most $2^{|X_P|-1}$, and \eqref{eq:abs} gives the claim. Now remove all vertices from $V$ one by one, and let $G(z)$ be the sum of the principal values of the logarithms of the $n$ quotients $R$. For $|z|\le t$ we have $|G(z)|\le n$ and $\exp G(z)=\xi_z$. So $G(z)=\sum_q\Phi_q(x,y)z^q$, and Cauchy's estimate gives $|\Phi_q(x,y)|\le n\,t^{-q}$, which is the first claim. Since $t>1$, we have $\log\xi(V)=G(1)$. The last claim follows from Cauchy's estimate in the discs $|x|,|y|\le1$ and from $C\ell^2/d\le d^{-1/2}$: the terms with $q>q_0$ sum to at most $Cn\,d^{-q_0/4}$.
+\end{proof}
+
+\subsection{Diagrams and two paths}
+Let $q_0$ be the least integer $\ge40\log n$, and $\Phi=\sum_{q\le q_0}\Phi_q$, a polynomial in the independent variables $g_{ij}$ (ordered pairs) and $J_A$. With $D_e=\sum_{i,j}\alpha_i\alpha_j\frac{\partial}{\partial g_{ij}}+\frac\partial{\partial J_e}$ and $D_f=\sum_{i,j}\beta_i\beta_j\frac{\partial}{\partial g_{ij}}+\frac\partial{\partial J_f}$ the chain rule gives, as in Section \ref{sec:gap},
+\begin{equation}\label{eq:start}
+\frac N{Z^2}=K^2-K\sum_{i,j}\frac{\partial\Phi}{\partial g_{ij}}(\alpha_i\beta_j+\beta_i\alpha_j)-D_eD_f\Phi+O(n^{-8}d^{-4}).
+\end{equation}
+
+\paragraph{Diagrams.} By Lemma \ref{lem:log}, $\Phi$ is a sum over $m$, over $A_1,\dots,A_m$ and over the permutations $\pi$ of the set $W$ of the copies that connect the sets, with at most $q_0$ copies. We distinguish three kinds of sets, according to $J_{\{i\}}=1+\frac2n$, $J_{\{i,j\}}=-w_{ij}+\frac2{n^2}$ and $J_A=2(k-1)!\,n^{-k}$ for $|A|=k\ge3$:
+\begin{itemize}
+\item \emph{singles}, one copy, with the factor $1+\frac2n$;
+\item \emph{dimers}, two copies with the positions $i,j$, with the factor $-w_{ij}$;
+\item \emph{rings}, $k\ge2$ copies in a cyclic order, with the factor $2n^{-k}$. There are $(k-1)!$ cyclic orders, so the rings give the terms $2(k-1)!\,n^{-k}$. We think of $k$ links of the value $\frac1n$ each between neighbours in the cyclic order; for $k=2$ there are two links between the same copies.
+\end{itemize}
+An ordered pair $(x,\pi(x))$ of copies is called a \emph{line}; it has the factor $g_{x\pi(x)}$. In $D_eD_f\Phi$ each of $e$ and $f$ marks something, and different things: $e$ marks a line $(x,\pi(x))$, whose factor is replaced by $\alpha_x\alpha_{\pi(x)}$, or it marks a set $A_i=\{a,b\}$, whose factor is replaced by $1$; similarly for $f$. If $e$ marks a line, we insert a new node $e$ into it and speak of the lines from $x$ to $e$ and from $e$ to $\pi(x)$. If $e$ marks a set, this set is considered as the node $e$. Let $\mu\in\{0,1,2\}$ be the number of marked sets.
+
+Write $|g_{xy}|\le\frac Cd(1+\eta)_{xy}$ for the entries at the positions of $x,y$, $|\alpha_x|\le\frac Cd\sum_{i\in e}(1+\eta)_{ix}$, and $w_{ij}=d\,\omega_{ij}$. Each copy lies on two lines. Counting the lines, we see that the absolute value of a marked diagram is at most $C^{|W|}$ times
+\begin{equation}\label{eq:value}
+d^{-2-\mu}\ \prod_{\text{singles}}\frac1d\ \prod_{\text{dimers}}\frac{\omega_{ij}}d\ \prod_{\text{rings}}d^{-k}n^{-k}\ \prod_{\text{lines}}(1+\eta),
+\end{equation}
+where the products are over the sets that are not marked, and for a line that ends in a marked $e$ the factor is $\sum_{i\in e}(1+\eta)_{ix}$.
+
+\paragraph{Two paths.} Consider the graph whose nodes are the copies outside marked sets and $e,f$, and whose links are the lines, the dimers and the links of the rings.
+
+\begin{lemma}\label{lem:paths2}
+There are two paths from $e$ to $f$ in this graph, each of which visits no node twice, with the following properties. No line and no link of a ring is on both paths. A dimer that is on both paths is passed by both in the same direction. The nodes that are on both paths are passed by both in the same order, and each of them, except $e$ and $f$, belongs to a dimer on both paths or to a ring.
+\end{lemma}
+\begin{proof}
+The lines form closed curves, the cycles of $\pi$ with $e$ and $f$ inserted, and so do the links of a ring. So the number of lines and links of rings that lead from a set $U$ of nodes to its complement is even. If $e\in U$ and $f\notin U$, at least one line, link of a ring or dimer leads from $U$ to the complement, because $\pi$ connects the sets; so there is a dimer, or there are at least two others. Give the dimers the capacity $2$ and the other links the capacity $1$. By the theorem of Ford and Fulkerson there is a flow from $e$ to $f$ with integer values and strength $2$. Remove from it all closed directed curves, and divide the rest into two paths. If they met two nodes in different orders, or if one of them visited a node twice, there would be a closed directed curve. A copy that is on both paths and not in a dimer on both paths has four different links, so it belongs to a ring.
+\end{proof}
+For every marked diagram we choose such a pair of paths. The dimers that are on both paths are called \emph{shared}, their number is $k$. All other sets that are not marked are \emph{extra}. Let $r$ be the number of the extra singles, plus the number of the extra dimers, plus the number of copies in rings. So there are at most $2r$ copies in extra sets.
+
+Let $u=\omega/d$, that is $u_{ij}=w_{ij}/d^2$, and for a matrix $X$ let $X_{ef}=\sum_{i\in e,\,j\in f}X_{ij}$. Then
+\[u_{ef}=\frac{\wbar}{d^2},\qquad(u^2)_{ef}=\frac{\kappa}{d^4},\qquad(u^k)_{ef}\le\frac{4\theta}{d^k}\quad(k\ge1),\]
+the last because $\omega$ has row sums of at most $1$ and entries of at most $\theta$.
+
+\begin{lemma}\label{lem:cost}
+Put $y_0=\theta^2$ and $y_k=(u^k)_{ef}+(k+1)\theta^2d^{-k}$ for $k\ge1$. The sum of the absolute values of all terms of $D_eD_f\Phi$ that belong to diagrams with given $k,r,\mu$ is at most
+\begin{equation}\label{eq:cost2}
+C^k\,\Bigl(\frac{\ell^C}d\Bigr)^r\,d^{-2-\mu}\,y_k .
+\end{equation}
+If $k\ge1$ and $r+\mu=1$, or if $k=0$ and $r+\mu=2$, then $\ell^C$ can be replaced by a constant. If $e$ and $f$ have a common end, \eqref{eq:cost2} holds with $y_k=(k+1)d^{-k}$ for all $k\ge0$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: one diagram.} Fix everything but the positions of the copies, and sum \eqref{eq:value} over the positions. The nodes that are not on the paths can be ordered such that each of them is reached by a link from an earlier one or from a node on the paths. Sum over their positions in the opposite order. This costs at most $1+\ell$ for a line, at most $1$ for a dimer, since $\sum_j\omega_{ij}\le1$, and $1$ for a link of a ring, since $\sum_j\frac1n=1$. Every other link that is not on a path is bounded by a constant. So all this costs at most $(C\ell)^{2r}$.
+
+On the paths, a line, an extra dimer and a link of a ring have factors of at most $C(1+\eta)_{xy}$, since $\omega_{xy}\le\eta_{xy}$, and $\frac1n\le\eta_{xy}$ for $x\ne y$. We call them steps. Cut both paths at their common nodes. Between two successive common nodes at the positions $x$ and $y$, which are not joined by a shared dimer, the paths have $l$ and $l'$ steps, and the sum over their inner nodes gives at most $C^{l+l'}V_{xy}$ with $V_{xy}=\bigl((1+\eta)^{l}\bigr)_{xy}\bigl((1+\eta)^{l'}\bigr)_{xy}$. By \eqref{eq:eta}, with $B=(C\ell)^{2(l+l'-2)}$,
+\begin{equation}\label{eq:V}
+V_{xx}\le CB,\qquad V_{xy}\le CB\theta^2\ (x\ne y),\qquad\sum_{y\ne x}V_{xy}\le CB\ell^2\theta .
+\end{equation}
+The number $l+l'-2$ is the number of inner nodes, and all of them belong to extra sets. The same holds for the first and the last segment: there $x$ is replaced by the ends of $e$, and $V_{ey}$ is at most $CB$ for $y\in e$ and at most $CB\theta^2$ for $y\notin e$.
+
+So the sum over the remaining positions is at most $(C\ell)^{Cr}C^k$ times an entry of a product of matrices $V$, separated by $\omega$ at a shared dimer and by the unit matrix at a common node in a ring. Split each $V$ into its diagonal part and the rest. If only diagonal parts are taken, we get $(\omega^k)_{ef}$, and this is $0$ if $k=0$, because $e$ and $f$ have no common end. In all other terms we use the bound $CB\theta^2$ for one rest, and row sums for everything else; the row sums of the other rests are small by \eqref{eq:V} and those of $\omega$ are at most $1$. There are at most $k+1+r$ choices for this one rest. Together with the factor $\frac1d$ for each set we get \eqref{eq:cost2} for one diagram. If $e$ and $f$ have a common end, we use row sums only.
+
+\emph{Step 2: the number of diagrams.} We number the shared dimers in the order in which the paths pass them. This takes care of the factor $\frac1{m!}$ in Lemma \ref{lem:log}, because the shared dimers can have $m!/(m-k)!$ different positions in the list $A_1,\dots,A_m$. Each copy of a shared dimer has two lines, and both are on the paths. Each of these lines leads directly to the next shared dimer (or to $e$ or $f$), or it leads to a copy in an extra set. As there are at most $2r$ such copies, at most $4r$ lines of the second kind exist. So $\pi$ is determined by at most $(C(k+r+1))^{Cr}$ choices, up to a constant for the lines at marked sets. The other data (the kinds of the extra sets, the cyclic orders, the choice of the two copies in a shared dimer) add a factor of at most $C^k(Cr)^{Cr}$. Since $k,r\le q_0\le C\ell$, the number of diagrams is at most $C^k\ell^{Cr}$. This proves \eqref{eq:cost2} in both cases.
+
+\emph{Step 3: $k\ge1$ and $r+\mu=1$, without logarithms.} By Step 2 there are at most $C^k(k+2)^C$ diagrams, which is at most $C^k$ with another constant. Segments without inner nodes have $B=1$ in \eqref{eq:V}. So we only have to look at an extra set.
+
+If $\mu=1$ and $r=0$, there is none. If there is an extra single, it is on a path, because the lines of the shared dimers and of $e,f$ are all on the paths; it is the only inner node of a segment, and as $\bigl((1+\eta)^2\bigr)_{xy}\le C\theta$ for $x\ne y$, \eqref{eq:V} holds with a constant $B$. Let there be an extra dimer. At least one of its copies is on the paths. If one copy $x'$ is not, both ends of its lines belong to $x'$ itself, so the sum over its position is at most $C\sum_{x'}\omega_{xx'}\le C$, and the other copy is treated like a single. If both copies are on the paths and the dimer is not, the factor $\omega\le\theta$ makes up for all powers of $\ell$ in $B$. If the dimer is on one of the paths, then $1+\eta$ is replaced by $(1+\eta)\omega(1+\eta)$ in one factor of $V$, and by \eqref{eq:omega} the bounds \eqref{eq:V} hold with a constant $B$.
+
+\emph{Step 4: $k=0$ and $r+\mu=2$, without logarithms.} There is a bounded number of diagrams, and we have to bound the sums over the positions by $C\theta^2$. Every entry of $(1+\eta)^l$ with $l\le6$ is at most $C$, an entry off the diagonal is at most $C\theta$ if $l\le2$, and at most $C\ell^4\theta$ in general. We follow the closed curves that are formed by the lines.
+
+If $\mu=2$, the only copies are those in $e$ and $f$, and at least two lines join $e$ to $f$. This gives $C\theta^2$.
+
+Let $\mu=1$ and $r=1$, say $e$ is a marked set and $f$ is on a line. The closed curve through $f$ also passes through a copy in $e$, since otherwise only the extra dimer would lead to $e$, and it would be shared. Follow this curve from $f$ in both directions to the first copy in $e$. If each of the two arcs has at most one inner copy, they give $C\theta^2$. If one has two inner copies, these form the extra dimer; then $\omega\le\theta$ makes up for the powers of $\ell$. The extra copies on neither arc lie on closed curves or on arcs between copies in $e$, and the sum over their positions is at most a constant: for one such copy by the bound on the entries of $(1+\eta)^2$ or, if its partner in the dimer is elsewhere, by $\sum_j\omega_{ij}\le1$; for two of them on one arc by \eqref{eq:omega} and $1+\eta\le C$.
+
+Let $\mu=0$ and $r=2$. First let $e$ and $f$ be on the same closed curve. It consists of two arcs from $e$ to $f$, and each of them has an inner copy, since $e$ and $f$ mark different lines. If both have exactly one, they give $C\theta^2$. Each other copy then belongs to a dimer whose other copy is on an arc, because the diagram is connected, and the sum over its position is at most $C$. If there are at least three inner copies, both copies of a dimer are among them, and its factor $\omega\le\theta$ makes up for the powers of $\ell$. Now let $e$ and $f$ be on different closed curves. If there is a ring, it has two copies, one on each curve. The lines give at most a constant, and the ring gives $n^{-2}\le C\theta^2$, where we sum over the two positions with the lines from $e$ and to $f$. Otherwise two different dimers $\{x,y\}$ and $\{x',y'\}$ lead from one curve to the other, since a single one would be shared. The curves are $e,x,x'$ and $f,y,y'$. Bounding the lines between $x,x'$ and between $y,y'$ by constants, we get at most $C$ times the square of $\sum_{i\in e,\,j\in f}\bigl((1+\eta)\omega(1+\eta)\bigr)_{ij}\le C\theta$.
+\end{proof}
+
+\begin{lemma}\label{lem:Kterm}
+The second term on the right side of \eqref{eq:start} is at most $C|K|\theta d^{-2}$. If $e$ and $f$ have a common end, it is at most $|K|\ell^Cd^{-2}$.
+\end{lemma}
+\begin{proof}
+Now one line $(x,\pi(x))$ is marked by both $e$ and $f$; its factor is replaced by $\alpha_x\beta_{\pi(x)}$ or $\beta_x\alpha_{\pi(x)}$. All sets are extra, and $r\ge1$. In place of $d^{-2-\mu}$ we get $d^{-1}$ in \eqref{eq:value}. Follow $\pi$ from the mark until it returns to it. This is one path from $f$ to $e$ (or from $e$ to $f$) that consists of lines, with at least one inner copy. As in the last proof, the diagrams with given $r$ sum to at most $d^{-1}(\ell^C/d)^r\theta$, with $1$ in place of $\theta$ in the case of a common end. For $r=1$ and no common end there are no logarithms: one inner copy gives $C\theta$, and if there are two, they form a dimer with $\omega\le\theta$.
+\end{proof}
+
+\subsection{The leading terms, and proof of Theorem \ref{thm:sparse}}
+We return to pairs $e,f$ without a common end. Lemma \ref{lem:cost} leaves the diagrams with $k\ge1$, $r=\mu=0$, and those with $k=0$, $r+\mu=1$.
+
+If $k\ge1$ and $r=\mu=0$, all copies are in shared dimers $\{x_1,y_1\},\dots,\{x_k,y_k\}$, numbered along the paths. Both lines at $y_i$ lead to $x_{i+1}$, so $\pi$ exchanges $y_i$ and $x_{i+1}$ and fixes $x_1$ and $y_k$, and $e,f$ mark the lines $(x_1,x_1)$ and $(y_k,y_k)$. The factors $-w$ give the sign $(-1)^k$ and $\pi$ has the sign $(-1)^{k-1}$. So the contribution to $-D_eD_f\Phi$ is
+\begin{equation}\label{eq:chain}
+R_k=\sum\alpha_{x_1}^2\,w_{x_1y_1}\,g_{y_1x_2}^2\,w_{x_2y_2}\,g_{y_2x_3}^2\cdots w_{x_ky_k}\,\beta_{y_k}^2\ \ge0 ,
+\end{equation}
+where the sum runs over all positions in $V$ and $2k\le q_0$.
+
+If $k=0$ and $r+\mu=1$, there is only one set. It is a marked set, or it is a dimer $\{x,y\}$ such that $\pi$ exchanges $x$ and $y$ and both lines are marked; a single has only one line. Together with $R_1$, the diagrams with one dimer come from the part $-\sum_{x<y}w_{xy}\det g[\{x,y\}]$ of $\Phi$, and those with a marked set from $J_e\det g[e]+J_f\det g[f]$. As $D_eD_f(g_{xx}g_{yy}-g_{xy}g_{yx})=(\alpha_x\beta_y-\alpha_y\beta_x)^2$, the contribution of all of them to $-D_eD_f\Phi$ is, with $E$ as in Section \ref{sec:gap},
+\begin{equation}\label{eq:oneset}
+E(\alpha,\beta)-\bigl(\beta_a^2g_{bb}+\beta_b^2g_{aa}-2\beta_a\beta_bg_{ab}\bigr)-\bigl(\alpha_c^2g_{dd}+\alpha_d^2g_{cc}-2\alpha_c\alpha_dg_{cd}\bigr).
+\end{equation}
+Put $s=\beta_a$ and $t=\alpha_c$, so $\beta_b=s-K$ and $\alpha_d=t-K$. The first bracket is $s^2R_e-2sK\alpha_a+K^2g_{aa}$, and the second is $t^2R_f-2tK\beta_c+K^2g_{cc}$. Lemma \ref{lem:gauge}, which is an identity for every connected graph, shows that \eqref{eq:oneset} is $E'$ up to terms that contain $K^2$ or $sK$ or $tK$ and another factor of the order $1/d$. So
+\begin{equation}\label{eq:oneset2}
+\bigl|\eqref{eq:oneset}-E'\bigr|\le\frac Cd\,|K|\bigl(|K|+|s|+|t|\bigr).
+\end{equation}
+
+\begin{proof}[Proof of Theorem \ref{thm:sparse}]
+Let $H=G-e-f$. Removing $e$ and $f$ lowers $\lambda_2$ by at most $4\theta d$ and the largest degree by at most $2\theta d$. So the assumptions of this section hold for $H$, with $\delta/2$ in place of $\delta$ and with constants in \eqref{eq:sparse} that are smaller by a factor $c$. By \eqref{eq:N} we have to show $N>0$.
+
+\emph{A common end.} Let $e=ab$, $f=ac$. Then $K=g_{aa}-g_{ab}-g_{ac}+g_{bc}=\rho_a+O(\theta/d)\ge c/d$. Every marked diagram has $k+r+\mu\ge1$. So by \eqref{eq:start} and Lemmas \ref{lem:cost} and \ref{lem:Kterm}, $|N/Z^2-K^2|\le\ell^Cd^{-3}$, and this is smaller than $K^2$.
+
+\emph{No common end.} The sum of $C^ky_k$ over $k\ge1$ is at most $CY$ with $Y=u_{ef}+(u^2)_{ef}+\theta^2d^{-1}+\theta d^{-3}$. By Lemma \ref{lem:cost}, the diagrams with $k\ge1$ and $r+\mu\ge1$ sum to at most $Cd^{-3}Y$, and those with $k=0$ and $r+\mu\ge2$ to at most $Cd^{-4}\theta^2$: if $r+\mu$ has the least possible value there are no logarithms, and otherwise there is at least one more factor $\ell^C/d$. Since $K,s,t=O(\theta/d)$, the term in Lemma \ref{lem:Kterm} and the right side of \eqref{eq:oneset2} are at most $\frac14K^2+C\theta^2d^{-4}$. By Lemma \ref{lem:sizes} the error in \eqref{eq:start} is smaller than $\theta^2d^{-4}$. Altogether
+\[\frac N{Z^2}\ \ge\ \frac12K^2+E'+R_2-\frac C{d^3}\bigl(u_{ef}+(u^2)_{ef}\bigr)-\frac C{d^4}\Bigl(\theta^2+\frac\theta{d^2}\Bigr).\]
+For $i\in e$ and $j\in f$ we have $|\alpha'_i|,|\beta'_j|\ge c/d$ and $|\alpha'_j|,|\beta'_i|\le|K|\le C\theta/d$, so $E'\ge cd^{-4}\wbar=cd^{-2}u_{ef}$. The terms of $R_2$ with $x_1\in e$, $y_1=x_2$ and $y_2\in f$ give $R_2\ge cd^{-6}\kappa=cd^{-2}(u^2)_{ef}$. Hence, for $n\ge n_0$,
+\[\frac N{Z^2}\ \ge\ \frac c{d^4}\Bigl(\wbar+\frac\kappa{d^2}\Bigr)-\frac C{d^4}\Bigl(\theta^2+\frac\theta{d^2}\Bigr),\]
+and this is positive under the condition \eqref{eq:sparse} if $C_0$ is large enough.
+\end{proof}
+
+\section{Random graphs}\label{sec:random}
+In a sparse random graph most pairs of edges are far from each other, and Theorem \ref{thm:sparse} does not apply to them. Their leading terms are the $R_k$ of \eqref{eq:chain} with larger $k$. The next proposition says when these terms dominate.
+
+\begin{proposition}\label{prop:far}
+Let $0<a\le1$, $\delta,\Gamma>0$ and $k_0\in\mathbb N$ be fixed. Let $H$, $d$, $\theta$, $\omega$, $\eta$ be as in Section \ref{sec:sparse}, with $\lambda_2\ge\delta d$, and let $e,f$ be two pairs of vertices without a common end and with $w_e=w_f=0$. Put
+\[\Lambda=(\log n)^\Gamma,\qquad\hat u=\sum_{k=1}^{k_0}u^k,\qquad\hat\eta=\sum_{l=1}^{q_1}\eta^l,\qquad q_1=\max(\lceil200/a\rceil,2k_0)+1 .\]
+Suppose that $d\ge n^{a/2}$, $\theta\le\Lambda/d$, and for all $i\ne j$
+\begin{equation}\label{eq:hyp}
+\hat\eta_{ii}\le\Lambda,\qquad\hat\eta_{ij}^2\le\Lambda\Bigl(\hat u_{ij}+\frac1{n^2}\Bigr),\qquad(\hat u^2)_{ij}\le\Lambda\Bigl(\hat u_{ij}+\frac1{n^2d}\Bigr).
+\end{equation}
+If $\hat u_{ef}\ge n^{-2}d^{-3/2}$ and $n\ge n_0(a,\delta,\Gamma,k_0)$, then $N>0$.
+\end{proposition}
+\begin{proof}
+In this proof $C$ and $c$ may depend on $a,\delta,\Gamma,k_0$. We take $q_0=q_1-1$ in \eqref{eq:start}, which is allowed by Lemma \ref{lem:tail} with $a/2$ in place of $a$. The other assumptions of Section \ref{sec:sparse} hold for large $n$, since $d\ge n^{a/2}$ and $\theta\le\Lambda/d$. So all diagrams have a bounded number of copies, their number is bounded, and powers of $\ell$ and $\Lambda$ do no harm. Step 1 in the proof of Lemma \ref{lem:cost} remains valid with other bounds for $V$. The numbers $l,l'$ of steps are at most $q_1$, so $V_{xx}\le\Lambda^C$, and for $x\ne y$
+\[V_{xy}\le C\,\hat\eta_{xy}^2\le\Lambda^C\Bigl(\hat u_{xy}+\frac1{n^2}\Bigr),\qquad\sum_{y\ne x}V_{xy}\le\frac{\Lambda^C}d ;\]
+the last because $u$ has row sums of at most $1/d$ and $\frac1n\le C\theta\le C\Lambda/d$. Since the first and the last segment begin and end at one of two vertices, $V_{ey}$ is bounded by the sum of these bounds for $V_{ay}$ and $V_{by}$, up to a constant.
+
+Let $\mathcal K$ be the set of the matrices $X$ with nonnegative entries whose row and column sums are at most $\Lambda^C/d$ and whose entries off the diagonal satisfy $X_{xy}\le\Lambda^C(\hat u_{xy}+n^{-2})$. We show that for $X,X'\in\mathcal K$, with another constant $C$ on the right,
+\begin{equation}\label{eq:XX}
+(XX')_{xy}\le\Lambda^C\Bigl(\hat u_{xy}+\frac1{n^2d}\Bigr)\qquad(x\ne y),\qquad XX'\in\mathcal K .
+\end{equation}
+In $\sum_zX_{xz}X'_{zy}$ the terms with $z=x$ and $z=y$ have a factor on the diagonal, which is at most $\Lambda^C/d$. For the others we get at most $\Lambda^C\sum_zX_{xz}(\hat u_{zy}+n^{-2})\le\Lambda^C\bigl[\sum_z(\hat u_{xz}+n^{-2})\hat u_{zy}+n^{-2}\Lambda^C/d\bigr]$, and \eqref{eq:hyp} and the row sums of $\hat u$ give the claim.
+
+Now $u$ and the parts of the $V$ off the diagonal belong to $\mathcal K$. For $k\ge1$ the product of the matrices $V$ and $u$ in Step 1 is a sum of products of diagonal parts with such factors, among which there is $u$ at least once: either $u$ alone or at least two factors. So by \eqref{eq:XX} the sum of the absolute values of all diagrams with given $k,r,\mu$ is at most
+\[\Lambda^Cd^{-2-\mu-r}\Bigl(\hat u_{ef}+\frac1{n^2d}\Bigr)\ \text{ if }k\ge1,\qquad\Lambda^Cd^{-2-\mu-r}\Bigl(\hat u_{ef}+\frac1{n^2}\Bigr)\ \text{ if }k=0 .\]
+The diagrams with $k\ge1$ and $r+\mu\ge1$ and those with $k=0$ and $r+\mu\ge2$ therefore sum to at most $\Lambda^Cd^{-3}\bigl(\hat u_{ef}+n^{-2}d^{-1}\bigr)$.
+
+Let $\sigma=\max_{i\in e,\,j\in f}\hat\eta_{ij}$. In the proof of Lemma \ref{lem:Kterm} we can use $C\sigma$ for the path of lines, and $|s|,|t|\le C\sigma/d$ by the definition of $\eta$. So the second term in \eqref{eq:start} and the right side of \eqref{eq:oneset2} are together at most $\frac14K^2+\Lambda^C\sigma^2d^{-4}\le\frac14K^2+\Lambda^Cd^{-4}(\hat u_{ef}+n^{-2})$.
+
+As before $E'\ge cd^{-2}u_{ef}$. For $2\le k\le k_0$ we have $2k\le q_0$, and the terms of \eqref{eq:chain} with $x_1\in e$, $y_k\in f$ and $y_i=x_{i+1}$ give $R_k\ge cd^{-2}(u^k)_{ef}$, since $g_{ii}\ge c/d$. Altogether
+\[\frac N{Z^2}\ \ge\ \frac12K^2+\frac c{d^2}\,\hat u_{ef}-\frac{\Lambda^C}{d^3}\,\hat u_{ef}-\frac{\Lambda^C}{n^2d^4}-\frac1{n^8d^4}.\]
+Since $d\ge n^{a/2}$ and $\hat u_{ef}\ge n^{-2}d^{-3/2}$, the second term dominates the negative ones for large $n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:random}]
+Let $\bar d=np\ge n^a$, where we may assume $a\le1$. In this proof $\Lambda$ denotes a power of $\log n$ whose exponent depends only on $a,m,M$ and may change from line to line, and $C$, $c$ depend on $a,m,M$ only. We put $k_0=\lceil2/a\rceil+1$, define $q_1$ as in Proposition \ref{prop:far}, and let $Q=q_1(k_0+1)$. For $x\ne y$ let $\Pi_q(x,y)$ be the number of paths with $q$ edges from $x$ to $y$ in $G=G(n,p)$, without repeated vertices, and let $t_q=\bar d^{\,q}/n$.
+
+\emph{Step 1: the number of paths.} We show that with probability tending to $1$
+\begin{enumerate}[label=(\alph*)]
+\item all vertices have between $\bar d/3$ and $3\bar d$ neighbours;
+\item $\Pi_q(x,y)\le\Lambda(1+t_q)$ for all $x\ne y$ and $1\le q\le Q$;
+\item there is a number $h$ with $2\le h\le k_0$ such that $\Pi_h(x,y)\ge ct_h$ for all $x\ne y$, and such that $t_{h-1}\le\Lambda$ and $\Pi_{h-1}(x,y)\le t_h/\log n$.
+\end{enumerate}
+We use Bernstein's inequality in the following form. Let $X$ be a sum of independent random variables with values in $[0,B]$, and let $\nu$ be its mean. Then $X\le2\nu+8B\log n$ with probability at least $1-n^{-3}$, and $X\ge\nu/2$ with probability at least $1-e^{-\nu/(10B)}$. This gives (a).
+
+For (b) let $\Pi_{q-1}(x,z;G-y)$ be the number of paths in $G-y$. Then
+\begin{equation}\label{eq:lastedge}
+\Pi_q(x,y)=\sum_z\mathbf 1[zy\in E(G)]\,\Pi_{q-1}(x,z;G-y),
+\end{equation}
+and the edges at $y$ are independent of the graph $G-y$. Suppose that (a) holds and that (b) holds for $q-1$ with a bound $B_{q-1}$. Then in $G-y$ all degrees are at most $3\bar d$ and all terms in \eqref{eq:lastedge} are at most $B_{q-1}$; these properties of $G-y$ do not involve the edges at $y$. Given such a graph $G-y$, the mean of \eqref{eq:lastedge} is at most $p(3\bar d)^{q-1}\le3^qt_q$. So $\Pi_q(x,y)\le B_q:=2\cdot3^qt_q+8B_{q-1}\log n$ except with probability $n^{-3}$, and there are fewer than $n^2$ pairs $x,y$. With $B_1=1$ and induction this proves (b).
+
+For (c) let $A$ be a large constant exponent, and let $h$ be the least number with $t_h\ge(\log n)^A$. As $t_1=p\le1$ and $t_q\ge n^{aq-1}$, we have $2\le h\le1/a+1\le k_0$ for large $n$. In \eqref{eq:lastedge} with $q=h$ the terms are at most $B_{h-1}\le\Lambda(1+t_{h-1})$, where the exponent in $\Lambda$ does not depend on $A$. In $G-y$ all degrees are at least $\bar d/3-1$ by (a). So for large $n$ at least $(\bar d/4)^{h-1}$ paths with $h-1$ edges, without repeated vertices, begin at $x$, and the mean for given $G-y$ is at least $p(\bar d/4)^{h-1}\ge ct_h$. The quotient of the mean and $B_{h-1}$ is at least $c(\log n)^A/\Lambda$ if $t_{h-1}\le1$, and at least $c\bar d/\Lambda$ otherwise. For a suitable $A$ both are larger than $(\log n)^2$, and the lower bound follows for all pairs $x,y$ from Bernstein's inequality. The same comparison gives $\Pi_{h-1}(x,y)\le B_{h-1}\le t_h/\log n$. The choice of $h$ gives $t_{h-1}<(\log n)^A$.
+
+From now on we consider a fixed graph $G$ with (a), (b), (c), arbitrary weights in $[m,M]$, two edges $e=ab$, $f$ of $G$, and $H=G-e-f$. Nothing else is random. So the conclusion holds for all weights and all pairs $e,f$ at once.
+
+\emph{Step 2: the spectral gap.} For a vector $x$ with sum $0$ let $q(x)=\sum_{ij\in E(G)}(x_i-x_j)^2$. For $i\ne j$ take the mean of $(x_i-x_j)^2\le h\sum(x_k-x_l)^2$, where the sum is over the edges $kl$ of a path from $i$ to $j$, over all paths with $h$ edges. Each edge of $G$ lies on at most $C\bar d^{\,h-1}$ paths with $h$ edges. So $n\|x\|^2=\sum_{i<j}(x_i-x_j)^2\le C\,\frac{\bar d^{\,h-1}}{t_h}\,q(x)=\frac{Cn}{\bar d}\,q(x)$, that is $q(x)\ge c\bar d\,\|x\|^2$. Hence $\lambda_2(L_H)\ge mc\bar d-4M\ge c\bar d$. The largest weighted degree $d$ of $H$ lies between $c\bar d$ and $3M\bar d$; in particular $d\ge n^{a/2}$. So the assumptions of Section \ref{sec:sparse} hold with a constant $\delta=\delta(a,m,M)$ and $\theta\le M/d$. The same is true for $G$ itself, and so Theorem \ref{thm:sparse} settles the pairs $e,f$ with a common end. Let now $f=cd$ have no common end with $e$.
+
+\emph{Step 3: walks.} Let $\mathsf A$ be the adjacency matrix of $H$, and let $\Pi^H_q$ count the paths in $H$. We need two bounds, for $q\le Q$:
+\begin{equation}\label{eq:walks}
+\bar d^{\,-q}(\mathsf A^q)_{xy}\le C\sum_{q'=1}^{q}\bar d^{\,-q'}\Pi^H_{q'}(x,y)\ \ (x\ne y),\qquad\bar d^{\,-q}(\mathsf A^q)_{xy}\le\Lambda\Bigl(\bar d^{\,-q/2}+\frac1n\Bigr)\ \ (\text{all }x,y).
+\end{equation}
+For the first, remove the closed parts of a walk one after the other, so that a path is left. The closed parts that were removed can be chosen in at most $C\bar d^{\,q-q'}$ ways, if the path has $q'$ edges. The second is proved by induction on $q$; it is clear for $q=0$. A walk with $q$ edges that is not a path contains a closed part with $k\ge2$ edges and no other repetition. For $k=2$ the number of such parts at a given vertex is at most $3\bar d$, and for $k\ge3$ it is at most $3\bar d\max\Pi_{k-1}\le\Lambda(\bar d+t_k)$; divided by $\bar d^{\,k}$, this is at most $\Lambda(\bar d^{\,-k/2}+\frac1n)$. If the part is removed, a walk with $q-k$ edges is left. So the induction hypothesis and $(\bar d^{\,-(q-k)/2}+\frac1n)(\bar d^{\,-k/2}+\frac1n)\le\bar d^{\,-q/2}+\frac3n$ give the bound for these walks, and (b) gives it for paths.
+
+\emph{Step 4: the matrix $\eta$.} We use $g=\frac1{2d}\sum_{q\ge0}(Y^q-J/n)$, $Y=1-L/(2d)$, from the proof of Lemma \ref{lem:sizes}. The terms with $q>C\log n$ contribute less than $n^{-5}$, so for $x\ne y$
+\[2d\,|g_{xy}|\le\sum_{q\le C\log n}(Y^q)_{xy}+\frac\Lambda n .\]
+Here $Y=\mathcal D+W/(2d)$, where $W$ is the matrix of the weights of $H$ and $\mathcal D$ is diagonal with the entries $1-\Delta_x/(2d)$. Expand the powers and sum over all powers of $\mathcal D$ between two factors $W$. Let $\rho$ be the diagonal matrix with the entries $\rho_x=1/\Delta_x$. As $(1-\mathcal D)^{-1}=2d\rho$ has entries of at most $C$, the sum over $q$ is at most $C\sum_{j\le C\log n}\bigl((\rho W)^j\bigr)_{xy}$. The entries of $\rho W$ are at most $C/\bar d$ times those of $\mathsf A$, and the rows of $\rho W$ have the sum $1$. With $j_0=\lceil2/a\rceil$ and \eqref{eq:walks}, the entries of $(\rho W)^{j_0}$ are at most $\Lambda/n$, and so are those of $(\rho W)^j$ for $j\ge j_0$. Therefore
+\[\eta_{xy}\le\Lambda\Bigl(\frac1n+\sum_{j=1}^{j_0}\bar d^{\,-j}(\mathsf A^j)_{xy}\Bigr)\qquad(x\ne y).\]
+Take powers of this bound. The rows of $\mathsf A/\bar d$ have sums of at most $3$. So the same bound, with the sum over $1\le j\le j_0q_1\le Q$, holds for $\hat\eta_{xy}$, also for $x=y$, where all terms are bounded by $\Lambda$. With the first bound in \eqref{eq:walks} and with $\bar d^{\,-j}\Pi_j\le\Lambda(\bar d^{\,-j}+\frac1n)\le\Lambda/n$ for $j\ge1/a$, which follows from (b), we get
+\begin{equation}\label{eq:etahat}
+\hat\eta_{xy}\le\Lambda\Bigl(\frac1n+\sum_{1\le j\le k_0}\bar d^{\,-j}\Pi^H_j(x,y)\Bigr)\qquad(x\ne y).
+\end{equation}
+
+\emph{Step 5: the hypotheses \eqref{eq:hyp}.} Since $w\ge m$ on the edges of $H$ and $d\le3M\bar d$, we have $(u^j)_{xy}\ge c\,\bar d^{\,-2j}(\mathsf A^j)_{xy}\ge c\,\bar d^{\,-2j}\Pi^H_j(x,y)$ for $j\le k_0$. If $\Pi^H_j(x,y)\le2\Lambda$ with the power $\Lambda$ in (b), then $\bigl(\bar d^{\,-j}\Pi^H_j\bigr)^2\le2\Lambda\bar d^{\,-2j}\Pi^H_j\le\Lambda\,(u^j)_{xy}$. If not, then $t_j>1$ by (b), $\Pi^H_j\le2\Lambda t_j$, and $\bigl(\bar d^{\,-j}\Pi^H_j\bigr)^2\le4\Lambda^2/n^2$. So \eqref{eq:etahat} gives the second bound in \eqref{eq:hyp}. For the third we have to bound $(u^j)_{xy}$ for $k_0<j\le2k_0\le Q$. By \eqref{eq:walks} it is at most
+\[C\bar d^{\,-2j}(\mathsf A^j)_{xy}\le\Lambda\bar d^{\,-j}\Bigl(\bar d^{\,-j/2}+\frac1n\Bigr)\le\frac{\Lambda}{n^2\bar d},\]
+because $j\ge2/a+2$ gives $\bar d^{\,-(j-1)}\le n^{-2}$.
+
+\emph{Step 6: the main term.} A path with $h$ edges from $a$ to $c$ in $G$ that is not in $H$ contains $e=ab$ as its first edge or $f=cd$ as its last edge, since a path visits $a$ and $c$ only at its ends. So by (c) there are at most $\Pi_{h-1}(b,c)+\Pi_{h-1}(a,d)\le2t_h/\log n$ of them, and $\Pi_h^H(a,c)\ge ct_h$. With $h\le k_0$,
+\[\hat u_{ef}\ge(u^h)_{ac}\ge c\,\bar d^{\,-2h}\,t_h=\frac{c}{n\,\bar d^{\,h}}=\frac c{n^2\,\bar d\,t_{h-1}}\ge\frac1{\Lambda n^2d}.\]
+This is larger than $n^{-2}d^{-3/2}$ for large $n$. So Proposition \ref{prop:far} applies, and $N>0$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary \ref{cor:paths}(b)]
+Let $m'=((1+\frac1m)^k-1)^{-1}$. By Theorem \ref{thm:random} and Step 2 of its proof, the following holds with probability tending to $1$: for all weights in $[m',M]$, any two distinct edges of $G_0$ are strictly negatively correlated, and $G_0-h$ is connected for each edge $h$. As in the proof of part (a), Lemma \ref{lem:paths} gives the claim.
+\end{proof}
+
+\section{Large degree alone does not help}\label{sec:reduction}
+We prove Theorem \ref{thm:reduction}. The proof replaces the vertices of a graph by large complete graphs. Graphs in this section may have parallel edges; a forest contains at most one edge between two vertices.
+
+\begin{lemma}\label{lem:kn}
+Let $u\ne v$ be two vertices of the complete graph $K_N$ with weights $1$. The probability that $u$ and $v$ are in different trees of the random forest is at most $C/N$ with an absolute constant $C$.
+\end{lemma}
+\begin{proof}
+Let $f_{i,k}$ be the number of forests with $k$ trees on $i$ given vertices, and $F_i=\sum_kf_{i,k}$. Remove an edge from a forest with $k$ trees; this gives a forest with $k+1$ trees. Conversely, a forest with $k+1$ trees has at least $k(i-k)$ pairs of vertices in different trees, the least number being attained if all trees but one are single vertices. So $(i-k)f_{i,k}\ge k(i-k)f_{i,k+1}$, that is $f_{i,k+1}\le f_{i,k}/k$ for $k<i$. By Cayley's formula $f_{i,1}=i^{i-2}$, and so $F_i\le i^{i-2}\sum_{k\ge1}\frac1{(k-1)!}\le3\,i^{i-2}$. Also $F_N\ge N^{N-2}$.
+
+The number of forests in which the tree of $u$ contains exactly $N-i$ vertices is $\binom{N-1}i(N-i)^{N-i-2}F_i$. By Stirling's formula, the probability of this event is at most
+\[3\binom{N-1}i\frac{(N-i)^{N-i-2}\,i^{\,i-2}}{N^{N-2}}\le C\,\frac{N^{3/2}}{i^{5/2}(N-i)^{3/2}}\qquad(1\le i\le N-1).\]
+Given this event, $v$ is not in the tree of $u$ with probability $i/(N-1)$, by symmetry. The sum over $i$ of $CN^{1/2}i^{-3/2}(N-i)^{-3/2}$ is at most $C/N$.
+\end{proof}
+
+\begin{lemma}\label{lem:blowup}
+Let $G$ be a finite weighted graph, possibly with parallel edges. For large $N$ let $G^{(N)}$ arise from $G$ as follows: each vertex is replaced by a complete graph $K_N$ with weights $1$, and each edge $uv$ of $G$ becomes an edge of the same weight between a vertex of the $K_N$ of $u$ and a vertex of the $K_N$ of $v$, such that no two edges of $G$ have a common end in $G^{(N)}$. Then $G^{(N)}$ has no parallel edges, each of its vertices has at least $N-1$ neighbours, and for all edges $e,f$ of $G$ the probabilities of $e\in F$ and of $e,f\in F$ in $G^{(N)}$ converge to those in $G$ as $N\to\infty$.
+\end{lemma}
+\begin{proof}
+For a set $S$ of edges of $G$ let $p_N(S)$ be the probability that $F'\cup S$ contains no cycle, where $F'$ is the union of independent random forests of the complete graphs $K_N$. The probability that the random forest of $G^{(N)}$ contains exactly the edges in $S$ among those of $G$ is proportional to $p_N(S)\prod_{h\in S}w_h$. If $S$ is a forest of $G$, then $p_N(S)=1$, because a cycle in $F'\cup S$ contains an edge of $S$, as $F'$ has no cycle, and would give a closed walk in $G$ that uses at least one edge of $S$ and none of them twice. If $S$ contains a cycle of $G$, then $F'\cup S$ has no cycle only if at one of the vertices $u$ of this cycle the ends of its two edges at $u$ are in different trees of the forest in the $K_N$ of $u$. By Lemma \ref{lem:kn}, $p_N(S)\le C|S|/N$. So the distribution of the set of the edges of $G$ that are chosen converges to the random forest of $G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:reduction}]
+(a) Let $G$ be a weighted graph with the edges $e\ne f$. The two sides of \eqref{eq:nc} are continuous in the weights, and by \eqref{eq:N} the sign of their difference does not depend on $w_e$ and $w_f$. So we may assume $w_e=w_f=1$, and that the weight of each other edge $h$ has the form $m_h/(2^{k_h}-1)$ with natural numbers $m_h,k_h$; these numbers are dense in $(0,\infty)$. Replace each such edge $h$ by $m_h$ parallel paths, each with $k_h$ edges of weight $1$. By the first part of Lemma \ref{lem:paths}, whose proof allows parallel edges, a path of this kind acts like an edge of weight $1/(2^{k_h}-1)$, and $m_h$ parallel edges act like one edge whose weight is the sum, as a forest contains at most one of them. So in the new graph $G'$, whose weights are all $1$, the probabilities of $e\in F$, of $f\in F$ and of both are the same as in $G$. By assumption \eqref{eq:nc} holds for $e,f$ in the graphs $G'^{(N)}$ of Lemma \ref{lem:blowup} with $N>D$, whose weights are $1$ and whose degrees are at least $D$. Let $N\to\infty$.
+
+(b) Let $G$ have $\nu<1/\eta$ vertices. Then $G^{(N)}$ has $\nu N$ vertices, and each of them has at least $N-1\ge\eta\nu N$ neighbours for large $N$. So \eqref{eq:nc} holds in $G^{(N)}$ for large $N$, and in the limit in $G$.
+\end{proof}
+If $x$ is a vector that is constant on each of the complete graphs $K_N$ in $G^{(N)}$, then $x^{T}Lx$ does not depend on $N$, while $\|x\|^2$ is proportional to $N$. So the spectral gap of $G^{(N)}$ is at most $C(G)/N$, although the degrees are at least $N-1$. The graphs of Theorem \ref{thm:reduction} are therefore as far as possible from those of Theorem \ref{thm:sparse}.
+
+\section{Status, credit and use of AI}\label{sec:status}
+\paragraph{Status.} The proofs were written and checked by AI agents (Anthropic's Claude). No human expert has refereed them or this text yet.
+
+The theorems existed first as working notes. Agents that had not found them examined these notes as referees, with programs of their own: one agent the results for dense graphs (Theorems \ref{thm:classes}, \ref{thm:criterion} and \ref{thm:gap} and the subdivided graphs), one agent Theorems \ref{thm:random} and \ref{thm:sparse}, and one agent Theorem \ref{thm:reduction}. The corrections and completions that they asked for are part of the proofs given here.
+
+Some parts of the argument were worked out while writing this text: the recursion of Lemma \ref{lem:remove}, which with Lemmas \ref{lem:count} and \ref{lem:derivatives} takes the place of a quoted theorem on cluster expansions; the proof of Lemma \ref{lem:tail}; the treatment of two edges with a common end in Section \ref{sec:sparse}; the case distinctions in Steps 3 and 4 of Lemma \ref{lem:cost}; and Steps 2 and 3 in the proof of Theorem \ref{thm:random}. Two further agents then read the text itself as referees, again with programs of their own: one of them Sections \ref{sec:intro} to \ref{sec:classes} and the present section, the other one Sections \ref{sec:sparse} to \ref{sec:reduction} and the statements that are proved there. They confirmed all proofs, among them the parts just named, and found no error in a proof. They did not check the quotations from the literature. The additions and changes of wording that they proposed, among them \eqref{eq:size10} with its use in Section \ref{sec:criteria} and the hypothesis $w_e=w_f=0$ in Proposition \ref{prop:far}, were made afterwards by another agent, and the text in its present form has not been refereed again. All agents run the same family of models, so they may share a blind spot.
+
+\paragraph{Lean.} Theorem \ref{thm:classes}(a) and Theorem \ref{thm:criterion}, with the strict inequality, are proved in Lean 4 with its library Mathlib (version 4.36.0 of both), in the folder \prog{lean}, without an unproved step and with only the standard axioms \prog{propext}, \prog{Classical.choice} and \prog{Quot.sound}. The names are \prog{theorem\_1\_1\_a} and \prog{theorem\_1\_1\_a\_degree} for the two sentences of (a), and \prog{theorem\_2\_1}. They are stated as in this text, in terms of Mathlib's own definitions of simple graphs, of graphs without cycles, and of eigenvalues.
+
+They are derived from more general statements about finite graphs without loops in which parallel edges are allowed. There $w_{xy}$ is the total weight of the edges between $x$ and $y$, all weights are at least $0$, the weights $w_e$ and $w_f$ are positive, and $n$ is the number of vertices. The claim is always that the distinct edges $e$ and $f$ are strictly negatively correlated.
+\begin{itemize}
+\item \prog{overlap\_strict}: for all $\delta>0$ and $M$ there is $n_0$ such that this holds for all $e$ and $f$ in every graph with $n\ge n_0$ vertices in which $w_{xy}\le M$ and $\sum_z\min(w_{xz},w_{yz})\ge\delta n$ for all vertices $x,y$. Theorem \ref{thm:classes}(a) follows with $m\delta$ in place of $\delta$.
+\item \prog{criterion\_strict}, \prog{gap\_strict}: the statement of Theorem \ref{thm:criterion}; in the second one the bound $M$ and the spectral gap are asked of $H=G-e-f$ in place of $G$, so that $w_e$ and $w_f$ are arbitrary positive numbers.
+\item \prog{incident\_strict}: this holds in every graph, whatever its size, if $e=ra$ and $f=rb$ have the common end $r$, and if $a=b$ or a path of edges of positive weight joins $a$ to $b$ without passing through $r$.
+\end{itemize}
+The numbers $n_0$ and $C_0$ are not explicit. The assumption $w_e,w_f>0$ is needed, since both sides of \eqref{eq:nc} are $0$ if $w_e=0$ or $w_f=0$; the folder also contains versions with $\le$ without this assumption. The definitions of the random forest in the general statements are those of the Lean library that accompanies \cite{KortchemskiA}. For two edges with a common end the strict inequality is derived from the Rayleigh inequality of the matrix forest polynomial, which is proved in this library.
+
+The Lean proof takes a different route, so it confirms these statements, not the argument of this text. It has no logarithm, no polymers and no Grassmann variables. It starts from an exact formula for the forest sum in terms of minors of a bordered Laplace matrix, proved by deletion and contraction, chooses the constants in the two potentials at the beginning, so that the negative terms of Section \ref{sec:gap} do not appear, and bounds the remaining sums by geometric series.
+
+\emph{Not} proved in Lean are the parts (b), (c), (d) of Theorem \ref{thm:classes}, that is, their deduction from Theorem \ref{thm:criterion}, the formula of Theorem \ref{thm:gap}, Corollary \ref{cor:paths}, and Theorems \ref{thm:random}, \ref{thm:reduction} and \ref{thm:sparse}. An agent that had not written the proofs of the general statements has compared them with a text of its own and has derived Theorems \ref{thm:classes}(a) and \ref{thm:criterion} from them; a further agent has compared the result with the present text. A second, independent program has checked all steps from the axioms on. No error was found; these agents did not check the Lean proofs by reading.
+
+\paragraph{What the programs cover.} The proofs do not use them. The program \prog{run\_all.py} in the folder \prog{checks} needs only Python and takes less than a minute. It computes $N/Z^2$ exactly for nine families of graphs with up to 124 vertices, among them complete, bipartite and tripartite graphs, unequal weights, and pairs $e,f$ without an edge between them, and extrapolates the ratio to $K^2+E'+S_2$ to $n=\infty$. The limits are $1$ to within $0.002$. If a term that matters in a family is omitted or doubled there, or if $E'$ is computed without the change of the constants in the potentials, the limit is different from $1$; these are the controls. The program also checks in exact arithmetic, on small random graphs, Lemmas \ref{lem:formula}, \ref{lem:gauge}, \ref{lem:paths} and \ref{lem:log}, the diagrams with one set in \eqref{eq:oneset}, Lemma \ref{lem:spectral}(a), and the estimate behind \eqref{eq:abs}; it compares the expansion \eqref{eq:start} with the exact value of $N/Z^2$ on graphs with five vertices, for the terms that are of the third and fourth order in the inverse of a common factor of the weights; it confirms Lemma \ref{lem:paths2} and the signs in \eqref{eq:chain} for all marked diagrams with at most four copies; and it checks Lemmas \ref{lem:kn} and \ref{lem:blowup} on examples, and Proposition \ref{prop:common} numerically. Each check has a wrong version that has to fail. The estimates in Sections \ref{sec:sums}, \ref{sec:gap}, \ref{sec:sparse} and \ref{sec:random} rest on reading.
+
+\paragraph{What the theorems do not say.} They do not settle the conjecture, and they do not settle it for any single graph, since $n_0$ is not computed. For $n$ between $10$ and $20$ the main terms can be about twice as large as the exact value, so the formula says nothing about small graphs. Pairs $e,f$ in dense graphs for which $K^2+E'+S_2$ is of the order $n^{-6}$ are not covered. In sparser graphs that are not random, pairs without an edge or sufficiently many common neighbours between them are not covered by Theorem \ref{thm:sparse}. Graphs of bounded degree are outside the method: the inverse of the degree is then not a small parameter.
+
+\paragraph{Credit.} The first main term $K^2$ is due to Burton and Pemantle \cite{BP}. The second, $E'$, with the same normalisation of the two potentials, was found by \c{C}i\c{c}eksiz and Ravichandran \cite[Theorem 1.5]{CR} as a coefficient at large weights. For the third, $S_2$, a recursion of Kortchemski and co-authors \cite{Kortchemski} gives the corresponding coefficient at large weights if $K=E'=0$; see Section \ref{sec:criteria}. That strict negative correlation on graphs of large degree can be read off from the leading term of a cluster expansion is the approach of Tang and Zhang \cite{TZ} for the random cluster model, and that large degree alone is as hard as the general case is their observation for that model. The leading order of the ratio of forests to trees on dense graphs is announced by Bencs and Csikv\'ari \cite{BC}; for complete bipartite graphs it is due to Stark \cite{StarkB}. The formula for the forest sum, Lemma \ref{lem:formula}, is the symmetric form of an expansion of Kortchemski and co-authors \cite[Lemma 3.1]{Kortchemski}, which was posted on 2026-12-14; its ingredients are older \cite{LC, Myrvold, CJSSS, Has, CSS}, see also \cite{BCHS}. For $K=0$ Lemma \ref{lem:gauge} follows from \cite[Section 4]{CR}. Polymer models are a standard tool of statistical mechanics \cite{KP}. The reduction for subdivided edges is known \cite{SW, Huang}.
+
+\paragraph{Use of AI.} The theorems and proofs were found and checked by agents running Anthropic's Claude Opus 5.6, which also wrote this text, the programs and the Lean proof. The project was directed by the author.
+
+\begin{thebibliography}{99}\small
+\bibitem{BCHS} R.~Bauerschmidt, N.~Crawford, T.~Helmuth, A.~Swan, Random spanning forests and hyperbolic symmetry, Commun.\ Math.\ Phys.\ 381 (2021) 1223-1261, arXiv:1912.04854.
+\bibitem{Bado} I.~O.~Bado, Cycle bounds and the failure of Wagner's formula for random forests, GitHub repository \emph{Hokma-edtech/correlation-negative-conjecture}, file \texttt{CycleBounds.pdf}, commit \texttt{fe2fa5f}, 2026-12-21.
+\bibitem{BBC} F.~Bencs, M.~Borb\'enyi, P.~Csikv\'ari, Random cluster model on locally tree-like graphs for all non-negative $q,w$, arXiv:2612.19358, 2026-12-11.
+\bibitem{BC} F.~Bencs, P.~Csikv\'ari, An inequality for the number of independent sets of matroids with an application to the forest-tree ratio of graphs, arXiv:2609.18611, 2026-09-16.
+\bibitem{Cover} I.~Bol\'ivar Centeno, Negative correlation of edges in random spanning forests of graphs with a vertex cover of size four, Zenodo, doi:10.5281/zenodo.25550625, 2026-12-23.
+\bibitem{BP} R.~Burton, R.~Pemantle, Local characteristics, entropy and limit theorems for spanning trees and domino tilings via transfer-impedances, Ann.\ Probab.\ 21 (1993) 1329-1371.
+\bibitem{CaoFu} Y.~Cao, H.~Fu, Negative edge correlation in complete bipartite graphs, arXiv:2610.36749, 2026.
+\bibitem{CJSSS} S.~Caracciolo, J.~L.~Jacobsen, H.~Saleur, A.~D.~Sokal, A.~Sportiello, Fermionic field theory for trees and forests, Phys.\ Rev.\ Lett.\ 93 (2004) 080601, arXiv:cond-mat/0403271.
+\bibitem{CSS} S.~Caracciolo, A.~D.~Sokal, A.~Sportiello, Grassmann integral representation for spanning hyperforests, J.\ Phys.\ A 40 (2007) 13799-13835, arXiv:0706.1509.
+\bibitem{CZWT} Z.~Chen, J.~Zhan, Q.~Wang, H.~Tang, Stable vertex marks and negative correlation in weighted forests: supporting materials, version 1.3.18, Zenodo, doi:10.5281/zenodo.23181238, dated 2026-10-06, posted 2026-10-10.
+\bibitem{Chuang} W.~H.~Chuang, Negative correlation of edges in the uniform random forest of complete bipartite and complete multipartite graphs, Zenodo, doi:10.5281/zenodo.24045057, 2026-11-07.
+\bibitem{CR} R.~A.~\c{C}i\c{c}eksiz, M.~Ravichandran, Negative correlation for forests and the $q<1$ random-cluster model, arXiv:2610.00549, 2026-09-30.
+\bibitem{Erickson} A.~Erickson, Negative correlation properties for matroids, Master's thesis, University of Waterloo, 2008, hdl:10012/4165.
+\bibitem{GW} G.~R.~Grimmett, S.~N.~Winkler, Negative association in uniform forests and connected graphs, Random Structures Algorithms 24 (2004) 444-460, arXiv:math/0302185.
+\bibitem{Guo} Astra and Carbon, submitted by H.~Guo, Counterexamples to negative correlation in the random-cluster model for $0\le q<1$, preprint, hexagon:2611.01368v1, 2026-11-29; the record claims no human author and says that no human has checked it.
+\bibitem{Gupta} A.~Gupta, Edges of the uniform random forest of $K_n$ are pairwise negatively correlated for every $n$, arXiv:2609.26134, 2026.
+\bibitem{Has} P.~Hasenfratz, Perturbation theory and zero modes in $O(N)$ lattice $\sigma$-models, Phys.\ Lett.\ B 141 (1984) 385-388.
+\bibitem{Huang} X.~Huang, On negative correlation of arboreal gas on some graphs, arXiv:2311.00965, 2023; published in Statist.\ Probab.\ Lett.\ 213 (2024) 110174.
+\bibitem{Kahn} J.~Kahn, A normal law for matchings, Combinatorica 20 (2000) 339-391.
+\bibitem{KahnNeiman} J.~Kahn, M.~Neiman, Negative correlation and log-concavity, Random Structures Algorithms 37 (2010) 367-388, arXiv:0712.3507.
+\bibitem{KortchemskiA} Astra, Claude and Carbon, directed by I.~Kortchemski, Connectivity inequalities and approximate negative correlation in random spanning forests, preprint, hexagon:2612.02026v1, 2026-12-14.
+\bibitem{Kortchemski} Astra, Claude and Carbon, directed by I.~Kortchemski, Negative correlation at large fugacity in random spanning forests, preprint, hexagon:2612.02155v1, 2026-12-14.
+\bibitem{KP} R.~Koteck\'y, D.~Preiss, Cluster expansion for abstract polymer models, Commun.\ Math.\ Phys.\ 103 (1986) 491-498.
+\bibitem{LC} C.~J.~Liu, Y.~Chow, Enumeration of forests in a graph, Proc.\ Amer.\ Math.\ Soc.\ 83 (1981) 659-662.
+\bibitem{Myrvold} W.~Myrvold, Counting $k$-component forests of a graph, Networks 22 (1992) 647-652.
+\bibitem{Pemantle} R.~Pemantle, Towards a theory of negative dependence, J.\ Math.\ Phys.\ 41 (2000) 1371-1390, arXiv:math/0404095.
+\bibitem{Purbhoo} K.~Purbhoo, Negative correlation for spanning forests, arXiv:2612.21051, 2026-12-13.
+\bibitem{SchubrA} S.~Schubr, Stable stars, rank-one replacement and negative edge correlation in random forests, edition 2, Zenodo, doi:10.5281/zenodo.25314130, 2026-12-16.
+\bibitem{SchubrS} S.~Schubr, Stable star marginals and strict edge correlations for random forests, edition 6, Zenodo, doi:10.5281/zenodo.25554666, 2026-12-23.
+\bibitem{SW} C.~Semple, D.~Welsh, Negative correlation in graphs and matroids, Combin.\ Probab.\ Comput.\ 17 (2008) 423-435.
+\bibitem{Shmalo} Y.~Shmalo, Negative edge correlation for weighted spanning forests of complete graphs, Zenodo, doi:10.5281/zenodo.24141517, 2026-11-11.
+\bibitem{Stark} D.~Stark, The edge correlation of random forests, Ann.\ Comb.\ 15 (2011) 529-539.
+\bibitem{StarkB} D.~Stark, The asymptotic number of spanning forests of complete bipartite labelled graphs, Discrete Math.\ 313 (2013) 1256-1261.
+\bibitem{TZ} P.~Tang, Z.~Zhang, Negative correlation for the random-cluster model below one on high-degree regular graphs, arXiv:2609.11578, version 2, 2026-10-06.
+\end{thebibliography}
+\end{document}

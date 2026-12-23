@@ -1,0 +1,16 @@
+name = "denseGraphs"
+defaultTargets = ["Dense"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Definitions of the random forest for multigraphs, and the Rayleigh inequality for two edges with a common end (see PORT.md)
+[[lean_lib]]
+name = "ForestCorrelations"
+globs = ["ForestCorrelations.+"]
+
+# The proof; Dense.lean writes the statements out and prints the axioms
+[[lean_lib]]
+name = "Dense"
