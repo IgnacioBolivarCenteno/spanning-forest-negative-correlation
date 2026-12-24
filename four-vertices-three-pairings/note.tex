@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{microtype}
+\usepackage[hmargin=2.1cm,vmargin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<->cmbx10}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newenvironment{proof}[1][Proof]{\par\smallskip\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
+\setlist{itemsep=2pt,topsep=3pt}
+\AtBeginDocument{\abovedisplayskip=6pt plus 2pt minus 3pt \belowdisplayskip=6pt plus 2pt minus 3pt \abovedisplayshortskip=3pt plus 2pt \belowdisplayshortskip=5pt plus 2pt minus 2pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\prog}[1]{\texttt{#1}}
+\newcommand{\con}{\sim}
+\newcommand{\ncon}{\not\sim}
+\title{\vspace{-1.4cm}Four vertices of a random spanning forest:\\ negative correlation on average over the three pairings}
+\author{Ignacio Bol\'ivar Centeno}
+\date{2026-12-24}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+Let $F$ be a random spanning forest of a finite weighted graph, chosen with probability proportional to the product of its edge weights. Kahn, Grimmett and Winkler conjectured that any two edges are negatively correlated in $F$. Four vertices can be split into two pairs in three ways, and each way gives a pair of possible edges. We prove, for every graph and all weights, that the sum of the three correlation gaps is nonnegative, and we give an explicit lower bound for it, which is attained by every graph that is a forest. So of the three pairs at least one is not positively correlated. The theorem says nothing about a single given pair, and the conjecture stays open. The proof is elementary and complete, and the inequality has also been proved in the proof assistant Lean.
+\end{abstract}
+
+\section{The statement}
+\paragraph{In words.} Take a network whose links have positive strengths. A spanning forest is a set of links without a closed loop; it need not connect everything. Draw one at random, with probability proportional to the product of the strengths of its links. If one link is present, can this make another link more likely? The conjecture says no, for every network. Now take four nodes $a,b,c,d$. They form two pairs in three ways: $ab$ and $cd$, $ac$ and $bd$, $ad$ and $bc$. Each way is a test of the conjecture. We show that the results of the three tests, measured in the right units, never have a negative sum. If one of the three pairs of links violated the conjecture, the other two would make up for it.
+
+\paragraph{Definitions.} Let $G=(V,E)$ be a finite graph with edge weights $w_e\ge0$. Parallel edges are allowed; loops lie in no forest and are left out. Let $F\subseteq E$ be the random forest, $\Prob(F)\propto\prod_{e\in F}w_e$. We write $i\con j$ if $i$ and $j$ lie in the same tree of $F$, and $p_{ij}=\Prob(i\con j)$. For four distinct vertices $i,j,k,l$ let
+\begin{equation}\label{eq:gap}
+\gap(ij|kl)=\Prob(i\ncon j)\,\Prob(k\ncon l)-\Prob(\text{new edges $ij$ and $kl$ can both be added to $F$}),
+\end{equation}
+where ``can be added'' means that no cycle arises.
+Suppose that $e=ij$ and $f=kl$ are edges of $G$ with positive weights. The forests that contain $e$ are the forests to which $e$ can be added, each with $e$ added (a forest that contains $e$ has $i\con j$). So $\Prob(e\in F)=w_e\Prob(i\ncon j)$, and in the same way for $f$ and for both, that is
+\begin{equation}\label{eq:edges}
+\Prob(e\in F)\,\Prob(f\in F)-\Prob(e\in F,f\in F)=w_ew_f\,\gap(ij|kl).
+\end{equation}
+If $ij$ or $kl$ is not an edge of $G$, it can be added with any weight; this does not change the sign of $\gap(ij|kl)$ (see the proof of Corollary \ref{cor:symmetry}). So the conjecture for edges without a common end is the statement that $\gap(ij|kl)\ge0$ for all weighted graphs and all distinct $i,j,k,l$.
+
+\begin{theorem}\label{thm:main}
+For every finite graph with weights $w_e\ge0$ and any four distinct vertices $a,b,c,d$ put
+\[u=\sqrt{p_{ab}\,p_{cd}},\qquad v=\sqrt{p_{ac}\,p_{bd}},\qquad w=\sqrt{p_{ad}\,p_{bc}}.\]
+Then
+\begin{equation}\label{eq:main}
+\gap(ab|cd)+\gap(ac|bd)+\gap(ad|bc)\ \ge\ (u-v)^2+(v-w)^2+(w-u)^2\ \ge\ 0 .
+\end{equation}
+The first inequality is an equality if $G$ is a forest.
+\end{theorem}
+
+With $Z=\sum_F\prod_{e\in F}w_e$, the numbers $Z^2\gap(ij|kl)$ are polynomials in the weights.
+
+\paragraph{An example to check by hand.} In the complete graph $K_4$ with weights 1 there are 38 spanning forests: 1 without edges, 6 with one edge, 15 with two edges and 16 trees. Each edge lies in 14 of them, and two disjoint edges lie together in 5. By \eqref{eq:edges} each gap is $(14/38)^2-5/38=6/1444$. Here $u=v=w$, so \eqref{eq:main} reads $18/1444\ge0$. In the star with centre $x$ and the four leaves $a,b,c,d$ all three gaps are $0$.
+
+\begin{corollary}\label{cor:average}
+Let $G$ contain the six edges between $a,b,c,d$, let $(e_1,f_1)=(ab,cd)$, $(e_2,f_2)=(ac,bd)$, $(e_3,f_3)=(ad,bc)$, and let the three products $w_{e_i}w_{f_i}$ have the same value $m>0$. Then
+\[\sum_{i=1}^3\Prob(e_i\in F,\,f_i\in F)\ \le\ \sum_{i=1}^3\Prob(e_i\in F)\,\Prob(f_i\in F)\ -\ m\left[(u-v)^2+(v-w)^2+(w-u)^2\right].\]
+\end{corollary}
+So with equal products negative correlation holds on average over the three pairings. No factor smaller than 1 can be put before the second sum: take the star above and add the six edges with a weight $\varepsilon\to0$. If the products differ, the terms have to be divided by $w_{e_i}w_{f_i}$. Corollary \ref{cor:average} is \eqref{eq:main} and \eqref{eq:edges}.
+
+\begin{corollary}\label{cor:one}
+For any four distinct vertices of a weighted graph, either one of the three gaps is positive, or all three are $0$ and $u=v=w$. In particular, if the six edges between the four vertices are present, at least one of the three pairs of disjoint edges is not positively correlated.
+\end{corollary}
+\begin{proof}
+If no gap is positive, both sides of \eqref{eq:main} are $0$, so all gaps are $0$ and $u=v=w$.
+\end{proof}
+
+\begin{corollary}\label{cor:symmetry}
+Let $G_0$ be a weighted graph with an automorphism that preserves the weights, fixes $d$, and maps $a$ to $b$, $b$ to $c$ and $c$ to $a$. Let $G$ arise from $G_0$ by giving any positive weights to the edges $e=ad$ and $f=bc$, which may also be new. Then $\Prob(e\in F,f\in F)\le\Prob(e\in F)\,\Prob(f\in F)$ in $G$.
+\end{corollary}
+\begin{proof}
+The automorphism permutes the three pairings cyclically, so in $G_0$ the three gaps are equal, and by \eqref{eq:main} they are nonnegative. It remains to see that $Z^2\gap(ad|bc)$ does not depend on the weights $x,y$ of $e,f$. Let $Z_0,Z_1,Z_2,Z_{12}$ be the total weights of the forests without $e$ and $f$: of all of them, and of those to which $e$, or $f$, or both can be added. Then $Z=Z_0+xZ_1+yZ_2+xyZ_{12}$, and
+$Z^2\gap(ad|bc)=(Z_1+yZ_{12})(Z_2+xZ_{12})-ZZ_{12}=Z_1Z_2-Z_0Z_{12}$.
+\end{proof}
+For example, $d$ may be the hub of a wheel with a rim of length $3k$, and $a,b,c$ three vertices of the rim at distance $k$, with any weights that have this symmetry. If instead every permutation of $a,b,c$ that fixes \emph{all} other vertices preserves the weights, the result is known \cite{CZWT}.
+
+\section{Proof of the inequality}
+Let $q=\Prob(a\con b\con c\con d)$ and $p_{ijk}=\Prob(i\con j\con k)$. Let $r_1$ be the probability that $a\con b$ and $c\con d$ in two different trees; $r_2$ and $r_3$ are the same for $ac|bd$ and $ad|bc$. Put $\kappa=r_1+r_2+r_3-3q$.
+
+\paragraph{Step 1: one inequality for the number $\kappa$.} New edges $ab$ and $cd$ can both be added unless $a\con b$, or $c\con d$, or the four vertices are split as $ac|bd$ or $ad|bc$. So the last probability in \eqref{eq:gap} is $1-p_{ab}-p_{cd}+(q+r_1)-r_2-r_3$, and $\gap(ab|cd)=p_{ab}p_{cd}-q-r_1+r_2+r_3$. The sum of the three gaps is therefore $u^2+v^2+w^2+\kappa$, and the first inequality in \eqref{eq:main} is equivalent to
+\begin{equation}\label{eq:claim}
+-\kappa\ \le\ 2(uv+vw+wu)-u^2-v^2-w^2 .
+\end{equation}
+
+\paragraph{Step 2: a polynomial without zeros.} For $x\in\mathbb C^V$ let
+\[P(x)=\E\prod_T\Big(1+\sum_{i\in T}x_i\Big),\]
+where $T$ runs through the trees of $F$, including the single vertices. $P$ has degree at most 1 in each variable.
+
+\begin{lemma}\label{lem:stable}
+If $\im x_i>0$ for all $i$, then $P(x)\ne0$.
+\end{lemma}
+\begin{proof}
+Let $z_i=1+x_i$ and let $L$ be the weighted Laplacian of $G$. The matrix $\diag(z)+L$ is invertible, because its imaginary part is positive definite. By the matrix-tree theorem its determinant is
+\begin{equation}\label{eq:mtt}
+D(z)=\sum_{\phi}\,\prod_{e\in\phi}w_e\prod_{T}z(T),\qquad z(T)=\sum_{i\in T}z_i,
+\end{equation}
+the sum over all forests $\phi$ and the product over the trees $T$ of $\phi$. For each edge $h=ij$ we apply the operator $1-w_h\partial_i\partial_j$ to $D$.
+
+\emph{The operator creates no zeros.} Let $p$ be a polynomial of degree at most 1 in each variable, without zeros in the region $\im z_i>0$ (all $i$). Fix all variables in the region except $s=z_i$ and $t=z_j$, and write $p=A+Bs+Ct+Est$. We have to show that $p-w_hE\ne0$ if $\im s,\im t>0$. This is clear if $E=0$. Let $E\ne0$. If $C+Es_0=0$ with $\im s_0>0$, then $A+Bs_0\ne0$, and for $s$ near $s_0$ the zero $t=-(A+Bs)/(C+Es)$ of $p$ takes all large complex values, a contradiction. So $\im(C/E)\ge0$, and $C+Es\ne0$ for $\im s>0$. For such $s$ the zero $t$ of $p$ satisfies $\im t\le0$. The zero of $p-w_hE$ is $t+w_h/(s+C/E)$, where $\im(s+C/E)>0$, so its imaginary part is also $\le0$.
+
+\emph{The result is $ZP$.} The product of all operators is $\sum_S(-1)^{|S|}\prod_{h=ij\in S}w_h\partial_i\partial_j$, over all sets $S$ of edges. In \eqref{eq:mtt} each variable occurs in one factor $z(T)$. So a term $(S,\phi)$ vanishes unless every edge of $S$ joins two different trees of $\phi$ and every tree of $\phi$ meets at most one edge of $S$. Then $K=\phi\cup S$ is a forest. Let $T$ be a tree of a given forest $K$. If $T$ contains no edge of $S$, it contributes $z(T)$; if it contains one, it contributes $-1$; it cannot contain more, because then some tree of $\phi$ would meet two of them. The sum of these possibilities is $z(T)-(|T|-1)=1+\sum_{i\in T}x_i$. So the result is $\sum_K\prod_{e\in K}w_e\prod_T(1+\sum_{i\in T}x_i)=ZP(x)$.
+\end{proof}
+
+\begin{lemma}\label{lem:rayleigh}
+For real $x$ and $i\ne j$ we have $\partial_iP\,\partial_jP\ge P\,\partial_i\partial_jP$.
+\end{lemma}
+\begin{proof}
+Fix the real values of the other variables and write $P=A+Bs+Ct+Est$ with $s=x_i$, $t=x_j$. The claim is $BC\ge AE$. Suppose $AE>BC$. Then $E\ne0$, and $P=0$ for $s=\mathrm i=\sqrt{-1}$ and $t=-(A+\mathrm iB)/(C+\mathrm iE)$, where $\im t=(AE-BC)/(C^2+E^2)>0$. If we add $\mathrm i\eta$ with a small $\eta>0$ to the other variables, this zero $t$ moves only a little. This contradicts Lemma \ref{lem:stable}.
+\end{proof}
+
+\paragraph{Step 3: better coordinates.} Put $x_i=0$ for all vertices except $a,b,c,d$. From now on $P$ is a polynomial in four variables. Let
+\[\Gamma(x)=\prod_i(1-x_i)\;P\Big(\frac{x_a}{1-x_a},\frac{x_b}{1-x_b},\frac{x_c}{1-x_c},\frac{x_d}{1-x_d}\Big).\]
+A tree of $F$ that contains exactly the set $S$ of the four vertices contributes the factor $\prod_{i\in S}(1-x_i)+\sum_{i\in S}x_i\prod_{j\in S\setminus i}(1-x_j)$, in which the coefficient of $\prod_{i\in R}x_i$, $R\subseteq S$, is $(-1)^{|R|}(1-|R|)$. This is $1,0,-1,2,-3$ for $|R|=0,\dots,4$. So there are no linear terms, and
+\begin{equation}\label{eq:Gamma}
+\Gamma=1-\sum_{i<j}p_{ij}x_ix_j+2\sum_{i<j<k}p_{ijk}x_ix_jx_k+\kappa\,x_ax_bx_cx_d .
+\end{equation}
+Lemma \ref{lem:rayleigh} also holds for $\Gamma$, at all real points. Indeed, if $P=A+Bs+Ct+Est$, then $(1-s)(1-t)P(\frac s{1-s},\frac t{1-t})=A+(B-A)s+(C-A)t+(A-B-C+E)st$, and $(B-A)(C-A)-A(A-B-C+E)=BC-AE$. The other two variables only give the factor $(1-x_k)^2(1-x_l)^2$. This proves it for $x_k,x_l\ne1$, and the general case follows by continuity.
+
+\paragraph{Step 4: two uses of Lemma \ref{lem:rayleigh}.} (i) Take the pair $c,d$ at $x_b=0$ and $x_a=x$. The lemma for $\Gamma$ gives $p_{cd}-2p_{acd}\,x+p_{ac}p_{ad}\,x^2\ge0$ for all real $x$, so $p_{acd}^2\le p_{ac}p_{ad}p_{cd}$. In the same way $p_{bcd}^2\le p_{bc}p_{bd}p_{cd}$. We multiply the two and take the root:
+\begin{equation}\label{eq:two}
+p_{acd}\,p_{bcd}\le p_{cd}\,vw .
+\end{equation}
+(ii) Take the pair $a,b$ at real values $y=x_c$, $z=x_d$. The lemma says that
+\[(p_{ac}y+p_{ad}z-2p_{acd}yz)(p_{bc}y+p_{bd}z-2p_{bcd}yz)+(1-p_{cd}yz)(p_{ab}-2p_{abc}y-2p_{abd}z-\kappa yz)\ge0 .\]
+Let $s,t>0$ and take the mean of the inequalities at $(y,z)=(t,-s/t)$ and $(-t,s/t)$. The terms of odd degree cancel, and $yz=-s$. The result is
+\[p_{ab}+p_{ac}p_{bc}\,t^2+p_{ad}p_{bd}\,\frac{s^2}{t^2}-(v^2+w^2-u^2-\kappa)\,s+(4p_{acd}p_{bcd}+p_{cd}\kappa)\,s^2\ge0 .\]
+The infimum over $t>0$ of the second and third terms together is $2vws$, because $p_{ac}p_{bc}p_{ad}p_{bd}=v^2w^2$. With $M=(v-w)^2-u^2-\kappa$ we get
+\begin{equation}\label{eq:quad}
+p_{ab}-Ms+(4p_{acd}p_{bcd}+p_{cd}\kappa)\,s^2\ge0\qquad\text{for all }s>0 .
+\end{equation}
+
+\paragraph{Step 5: conclusion.} Both sides of \eqref{eq:claim} are symmetric in the three pairings, so we may name the vertices such that $u$ is the least of $u,v,w$. The right side of \eqref{eq:claim} is $2u(v+w)-u^2-(v-w)^2$.
+
+If $M\le0$, then $-\kappa\le u^2-(v-w)^2\le2u(v+w)-u^2-(v-w)^2$, because $u\le v+w$. This is \eqref{eq:claim}.
+
+If $M>0$, the coefficient $N=4p_{acd}p_{bcd}+p_{cd}\kappa$ in \eqref{eq:quad} is positive; otherwise the left side tends to $-\infty$ for $s\to\infty$. At $s=M/(2N)$ we get $M^2\le4p_{ab}N$, and with \eqref{eq:two} and $p_{ab}p_{cd}=u^2$
+\[M^2\le16u^2vw+4u^2\kappa .\]
+Since $M^2-4u^2\kappa=\big(-\kappa+u^2+(v-w)^2\big)^2-4u^2(v-w)^2$, this says that
+\[\big(-\kappa+u^2+(v-w)^2\big)^2\le4u^2(v-w)^2+16u^2vw=4u^2(v+w)^2 .\]
+So $-\kappa\le2u(v+w)-u^2-(v-w)^2$, which is \eqref{eq:claim}. This proves the inequality \eqref{eq:main}. \hfill$\square$
+
+\section{Equality}
+Edges of weight 0 are deleted in this section. A \emph{block} of a graph is a maximal connected subgraph without a cut vertex of its own; an edge that lies on no cycle is a block. Call a vertex $x$ of a block $B$ a \emph{port} if $x$ is one of $a,b,c,d$ or is connected to one of them by a path without edges of $B$.
+
+\begin{proposition}\label{prop:equal}
+The first inequality in \eqref{eq:main} is an equality if every block of $G$ has at most two ports, in particular if $G$ is a forest. It is also an equality if one of the four vertices is connected in $G$ to none of the other three.
+\end{proposition}
+\begin{proof}
+In the second case, let $d$ be the vertex. Then $u=v=w=q=0$ and $r_1=r_2=r_3=0$, and both sides are $0$. In the first case, a set of edges is a forest exactly if its part in each block is a forest, so the parts of $F$ in the blocks are independent. A path in $F$ between two of the four vertices enters and leaves each block that it uses at the two ports. Let $H$ be the graph on the vertex set $V$ whose edges join the two ports of each block with two ports; it has no cycle. Then $i\con j$ holds for $i,j\in\{a,b,c,d\}$ exactly if all edges on the path from $i$ to $j$ in $H$ are \emph{open}, where the edge of the block $B$ is open if $F\cap B$ connects its ports. The edges of $H$ are open independently. We may add edges to $H$ that are never open, and so assume that $H$ is a tree.
+
+After a renaming of $a,b,c,d$, the smallest subtree of $H$ that contains $a,b,c,d$ consists of five paths without common edges: from $a$ to $x$, $b$ to $x$, $x$ to $y$, $y$ to $c$ and $y$ to $d$, where paths of length 0 are allowed. Let $\alpha,\beta,\varrho,\gamma,\delta$ be the probabilities that all edges of these paths are open, and $\pi=\alpha\beta\gamma\delta$. Then $u^2=\pi$, $v^2=w^2=\pi\varrho^2$, $q=\pi\varrho$, $r_1=\pi(1-\varrho)$ and $r_2=r_3=0$. The sum of the gaps is $u^2+v^2+w^2+\kappa=\pi+2\pi\varrho^2+\pi(1-\varrho)-3\pi\varrho=2\pi(1-\varrho)^2$, which is the right side of \eqref{eq:main}.
+\end{proof}
+
+We do not know whether there are other cases of equality for positive weights. There are none among all simple graphs with four to six vertices and weights 1, nor among 600 random weighted graphs; this is a computation, not a proof.
+
+\section{What the theorem does not give}
+\paragraph{Nothing for a given pair.} Theorem \ref{thm:main} allows one of the three gaps to be negative. Two edges with a common end are negatively correlated in every weighted graph \cite{CZWT,Purbhoo}. For two edges without a common end in an arbitrary graph the best that is known is an inequality with a constant, $\Prob(e,f\in F)\le C\,\Prob(e\in F)\,\Prob(f\in F)$. The best published constant that we know is $C=81/80$, due to Bado \cite{Bado}; see also \cite{Own76,Kortchemski}. Theorem \ref{thm:main} does not improve it.
+
+\paragraph{The method cannot decide a single pair.} The proof uses only one property of the graph: the polynomial $P$ in the four variables $x_a,x_b,x_c,x_d$ has no zeros with positive imaginary parts. This property does not imply that one gap is nonnegative. Limits of this kind are known: Bado \cite[Theorem 4.1]{Bado} gives a law on the partitions of four points that has the stronger property with a matrix in place of the variables and still has a negative gap, and Chen, Zhan, Wang and Tang \cite{CZWT} (file \emph{four\_interface.tex}) note that four vertices need more than the absence of zeros of $P$. Here is a small example. Consider the random partition of $\{a,b,c,d\}$ with the following probabilities, in units of $1/32$ (vertices that are not named are alone):
+\begin{center}
+\begin{tabular}{l|cccccc}
+partition & all alone & $ab$ & $cd$ & $ab|cd$ & $abcd$ & $ac$, $ad$, $bc$, $bd$\\\hline
+probability & 16 & 4 & 4 & 3 & 1 & 1 each
+\end{tabular}
+\end{center}
+With the blocks of the partition in place of the trees we get
+\[P(x)=\det\big(I+K\diag(x_a,x_b,x_c,x_d)\big),\qquad K=\tfrac14\begin{pmatrix}4&2&1&1\\2&4&1&1\\1&1&4&2\\1&1&2&4\end{pmatrix}.\]
+$K$ is positive definite, so $P(x)=\det K\,\det(K^{-1}+\diag(x))\ne0$ if all $x_i$ have positive imaginary part. So the proof in Section 2 applies to this law, and \eqref{eq:main} holds. But $\Prob(a\ncon b)\,\Prob(c\ncon d)=18/32$, while new edges $ab$ and $cd$ can both be added with probability $20/32$. So $\gap(ab|cd)=-1/16$. The other two gaps are $17/256$ each; in \eqref{eq:main} there is equality. This law does not come from a graph: edges $ab$ and $cd$ of very small weight would give a quotient $\Prob(e,f\in F)/(\Prob(e\in F)\,\Prob(f\in F))$ close to $20/18$, which is more than the constants in \cite{Bado,Own76,Kortchemski} allow. A proof of the conjecture for a single pair must therefore use more about graphs than this property.
+
+\paragraph{Other remarks.} (a) The theorem is stated for four distinct vertices. For $d=a$ the same formulas give $\gap(ab|ac)\ge(\sqrt{p_{ab}p_{ac}}-\sqrt{p_{bc}})^2$, which is equivalent to the known inequality $p_{abc}^2\le p_{ab}p_{bc}p_{ac}$ of Step 4(i). (b) For $2m$ distinct vertices let $N_A$ be the probability that the vertices of $A$ lie in different trees. For $m=2$ the sum of the gaps is $\sum_A(-1)^{|A|}N_AN_{A^c}$ divided by 2, where $A$ runs through all subsets of the $2m$ vertices and $A^c$ is the complement. The multivariate form of Grace's theorem \cite{BB2,Leake} leads to $(-1)^m\sum_A(-1)^{|A|}N_AN_{A^c}\ge0$ for every $m$. We do not write out that argument and do not use it; the program tests $m=3$ on examples. For a single pair of edges it does not help either, since isolated vertices can be added to the law above.
+
+\section{Credit, checks and status}\label{sec:status}
+\paragraph{Credit.} The conjecture goes back to Kahn \cite{Kahn} and to Grimmett and Winkler \cite{GW}; for weights see Kahn and Neiman \cite{KahnNeiman}. Lemma \ref{lem:stable} is known: Chen, Zhan, Wang and Tang \cite{CZWT} proved it for simple graphs with positive weights (2026-10-10), and Purbhoo \cite[Lemma 5.1]{Purbhoo} (2026-12-13) and Kortchemski et al.\ \cite[Proposition 2.3]{Kortchemski} (2026-12-14) proved forms with a matrix in place of the variables, for all graphs with weights $\ge0$. That $1-w_h\partial_i\partial_j$ creates no zeros is a case of a theorem of Borcea and Br\"and\'en \cite{BB1}, and Lemma \ref{lem:rayleigh} is the easy half of a theorem of Br\"and\'en \cite{Br}. The three-vertex inequality in Step 4(i) follows from \cite[Corollary 2.4]{Kortchemski} and is, in an equivalent form, Lemma 2.1 of Schubr \cite{SchubrC}.
+
+If all permutations of $a,b,c,d$ that fix the other vertices preserve the weights, the three gaps are equal, and that they are nonnegative is a theorem of Chen, Zhan, Wang and Tang \cite{CZWT}. Their proof writes the sum of the gaps as an invariant of a polynomial of degree 4 in one variable with real roots. In general the sum of the gaps is the value of an invariant bilinear pairing at $(P,P)$; the pairing and its invariance are in Borcea and Br\"and\'en \cite{BB2} and Leake \cite{Leake}, and the sign can also be derived from the work of Borcea and Br\"and\'en on Johnson's conjectures \cite{BBJ}. For complete graphs with weights $w_{ij}=x_ix_j$ every single pair is known to be negatively correlated (Schubr \cite{SchubrA}). In searches on 2026-12-24 we did not find either inequality of Theorem \ref{thm:main} for arbitrary graphs, nor Corollaries \ref{cor:average}, \ref{cor:one} and \ref{cor:symmetry}.
+
+\paragraph{Lean.} The folder \prog{lean} contains a complete proof in Lean 4 of the inequality \eqref{eq:main} with the square roots, for every finite graph with weights $\ge0$ and any four vertices (equal ones are allowed); of the version for edges of the graph,
+\[\sum_{i=1}^3\frac{\Prob(e_i\in F)\,\Prob(f_i\in F)-\Prob(e_i\in F,f_i\in F)}{w_{e_i}w_{f_i}}\ \ge\ (u-v)^2+(v-w)^2+(w-u)^2 ;\]
+and of Corollaries \ref{cor:average}, \ref{cor:one} and \ref{cor:symmetry}. In the version for edges and in Corollary \ref{cor:average} all weights are assumed to be positive, which is no restriction, because edges of weight 0 can be deleted. The proof follows Section 2, except that Lemmas \ref{lem:stable} and \ref{lem:rayleigh} are taken, in the form with a matrix, from the Lean library of Kortchemski et al.\ \cite{KortchemskiLean}. Only the standard axioms \prog{propext}, \prog{Classical.choice} and \prog{Quot.sound} are used. Proposition \ref{prop:equal} and the law in Section 4 are not in Lean.
+
+\paragraph{Program.} \prog{checks/check.py} needs only Python and runs in a few seconds, in rational arithmetic; the square roots are eliminated. It lists all forests and tests \eqref{eq:main} on 600 random weighted graphs with at most seven vertices and on all simple graphs with four to six vertices and weights 1. It finds equality exactly in the cases of Proposition \ref{prop:equal}. It also tests \eqref{eq:edges}, Corollary \ref{cor:symmetry}, the law of Section 4 and remark (b). The proof does not depend on it.
+
+\paragraph{Status.} No human expert has refereed this text. The inequality and the corollaries are confirmed by Lean as described; Proposition \ref{prop:equal} and Section 4 rest on the proofs given here and on the exact tests. An AI agent (Claude) that had not taken part in finding the proof of Section 2 derived it again from working notes, tested it with its own programs, and found it correct. Another AI agent (Claude) checked this text line by line, compared the statements in Lean with it and compiled the Lean files again.
+
+\paragraph{Use of AI.} The theorem, the proofs, the program, the Lean files and this text were produced by agents running Anthropic's Claude Opus 5.6. The project was directed by the author.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\footnotesize
+\bibitem{Bado} I.~O.~Bado, Edge correlations and matrix stability in weighted random forests, GitHub repository \emph{Hokma-edtech/correlation-negative-conjecture}, file \emph{ForestCorrelations.pdf}, commit fe2fa5f, 2026-12-21, Theorem 1.1.
+\bibitem{Own76} I.~Bol\'ivar Centeno, A uniform constant 76/75 for edge correlations in weighted random spanning forests, Zenodo, doi:10.5281/zenodo.25341014, 2026-12-17.
+\bibitem{BB1} J.~Borcea, P.~Br\"and\'en, The Lee-Yang and P\'olya-Schur programs. I. Linear operators preserving stability, Invent. Math. 177 (2009) 541-569.
+\bibitem{BB2} J.~Borcea, P.~Br\"and\'en, The Lee-Yang and P\'olya-Schur programs. II. Theory of stable polynomials and applications, Comm. Pure Appl. Math. 62 (2009) 1595-1631, arXiv:0809.3087.
+\bibitem{BBJ} J.~Borcea, P.~Br\"and\'en, Applications of stable polynomials to mixed determinants: Johnson's conjectures, unimodality, and symmetrized Fischer products, Duke Math. J. 143 (2008) 205-223, arXiv:math/0607755.
+\bibitem{Br} P.~Br\"and\'en, Polynomials with the half-plane property and matroid theory, Adv. Math. 216 (2007) 302-320.
+\bibitem{CZWT} Z.~Chen, J.~Zhan, Q.~Wang, H.~Tang, Stable vertex marks and negative correlation in weighted forests: supporting materials, Zenodo, version 1.3.18, record 23181238, dated 2026-10-06, posted 2026-10-10, files \emph{stable\_marks.tex}, \emph{symmetric\_core.tex} and \emph{four\_interface.tex}.
+\bibitem{GW} G.~R.~Grimmett, S.~N.~Winkler, Negative association in uniform forests and connected graphs, Random Structures Algorithms 24 (2004) 444-460.
+\bibitem{Kahn} J.~Kahn, A normal law for matchings, Combinatorica 20 (2000) 339-391.
+\bibitem{KahnNeiman} J.~Kahn, M.~Neiman, Negative correlation and log-concavity, Random Structures Algorithms 37 (2010) 367-388, arXiv:0712.3507.
+\bibitem{Kortchemski} I.~Kortchemski (contributor; byline: Astra, Claude and Carbon, directed by Igor Kortchemski), Connectivity inequalities and approximate negative correlation in random spanning forests, Hexagon preprint hexagon:2612.02026v1, 2026-12-14.
+\bibitem{KortchemskiLean} I.~Kortchemski, GitHub repository \emph{igor-kortchemski/forest-correlations}, commit 44cb4121, Lean 4, Apache 2.0.
+\bibitem{Leake} J.~Leake, A representation theoretic explanation of the Borcea-Br\"and\'en characterization, Math. Z. 300 (2022) 1359-1400, arXiv:1706.06168.
+\bibitem{Purbhoo} K.~Purbhoo, Negative correlation for spanning forests, arXiv:2612.21051, 2026-12-13.
+\bibitem{SchubrA} S.~Schubr, Stable stars, rank-one replacement and negative edge correlation in random forests, Zenodo, doi:10.5281/zenodo.25314130, 2026-12-16, Theorem 6.1.
+\bibitem{SchubrC} S.~Schubr, Negative edge correlation across a three-terminal forest interface, edition 18, Zenodo, record 25554725, 2026-12-23.
+\end{thebibliography}
+\end{document}

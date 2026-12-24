@@ -1,0 +1,16 @@
+name = "threeGaps"
+defaultTargets = ["ThreeGaps"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Definition of the random forest, and the Rayleigh inequality of the forest polynomial (see PORT.md)
+[[lean_lib]]
+name = "ForestCorrelations"
+globs = ["ForestCorrelations.+"]
+
+# The proof; ThreeGaps.lean prints the statements and the axioms
+[[lean_lib]]
+name = "ThreeGaps"
