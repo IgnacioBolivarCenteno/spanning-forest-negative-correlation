@@ -1,0 +1,34 @@
+name = "starsAndTriangles"
+defaultTargets = ["Stars"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Definitions of the random forest for multigraphs, components at a set of vertices, and the Rayleigh property (see PORT.md)
+[[lean_lib]]
+name = "ForestCorrelations"
+globs = ["ForestCorrelations.+"]
+
+# Partitions of four terminals induced by a forest
+[[lean_lib]]
+name = "USF"
+globs = ["USF.+"]
+
+[[lean_lib]]
+name = "Full"
+globs = ["Full.+"]
+
+# Tables with four terminals, their product, and the tables of graphs
+[[lean_lib]]
+name = "Criterion"
+globs = ["Criterion.+"]
+
+[[lean_lib]]
+name = "ThreeVertices"
+globs = ["ThreeVertices.+"]
+
+# The proof; Stars.lean writes the statement out and prints the axioms
+[[lean_lib]]
+name = "Stars"

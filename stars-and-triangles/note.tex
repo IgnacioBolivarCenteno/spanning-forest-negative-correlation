@@ -1,0 +1,378 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<->cmbx10}{}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newenvironment{proof}[1][Proof]{\par\smallskip\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
+\numberwithin{equation}{section}
+\setlist{itemsep=2pt,topsep=3pt}
+\AtBeginDocument{\abovedisplayskip=6pt plus 2pt minus 3pt \belowdisplayskip=6pt plus 2pt minus 3pt \abovedisplayshortskip=3pt plus 2pt \belowdisplayshortskip=5pt plus 2pt minus 2pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cof}{\operatorname{cof}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\prog}[1]{\texttt{#1}}
+\newcommand{\kx}{\kappa_\times}
+\newcommand{\VV}{\mathbf V}
+\newcommand{\vb}{\bar{\mathbf V}}
+\title{\vspace{-1.6cm}Negative correlation of two edges in a random spanning forest\\ when the rest of the graph falls into stars and triangles}
+\author{Ignacio Bol\'ivar Centeno}
+\date{2026-12-24}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+In a finite weighted graph let $F$ be a random spanning forest, chosen with probability proportional to the product of its edge weights. Let $ab$ and $cd$ be two edges without a common end. We prove that they are negatively correlated in $F$ if no connected component of $G-\{a,b,c,d\}$ that is adjacent to all four of $a,b,c,d$ contains two disjoint edges; such a component is a star, of any size, or a triangle. The number of components and the weights are arbitrary, and components that miss one of the four ends are arbitrary graphs. If one component is a star or a triangle and all others are single vertices, this is due to Bado. The Kahn-Grimmett-Winkler conjecture claims the same for all graphs, and it stays open. The proof is written out except for three short exact computations, which are supplied as programs. The theorem is also proved in the proof assistant Lean, by a partly different route.
+\end{abstract}
+
+\section{The statement, an example, and what is missing}
+\paragraph{In words.} A spanning forest of a network is a set of links without a closed loop. Draw one at random, with probability proportional to the product of the strengths of its links. If one link is known to be present, can this make another link more likely? For random spanning \emph{trees} it cannot; for forests this is open. Here we show that it cannot, for two links $ab$, $cd$, if each piece that remains without the nodes $a,b,c,d$, and that was joined to all four of them, is a star (one node linked to any number of others, which are not linked to each other), a triangle, or a single node.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite graph with edge weights $w_e\ge0$, and let $F$ be a random forest $F\subseteq E(G)$ with $\Prob(F)\propto\prod_{e\in F}w_e$. Let $e=ab$ and $f=cd$ be edges with four distinct ends. Suppose that no connected component of $G-\{a,b,c,d\}$ that has neighbours at all four of $a,b,c,d$ contains two disjoint edges. Then
+\begin{equation}\label{eq:nc}
+\Prob(e\in F,\,f\in F)\le\Prob(e\in F)\,\Prob(f\in F).
+\end{equation}
+\end{theorem}
+Two edges are \emph{disjoint} if they have no common end. Up to loops and parallel edges, a connected graph without two disjoint edges is a single vertex, a star or a triangle. An edge of weight $0$ counts as absent. Edges between the four ends are allowed.
+
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[scale=0.55,
+ t/.style={circle,draw,fill=black,text=white,inner sep=1.5pt,minimum size=15pt,font=\small},
+ v/.style={circle,draw,fill=blue!12,inner sep=1.5pt,minimum size=9pt}]
+\node[t] (a) at (0,2.2) {$a$}; \node[t] (b) at (0,-2.2) {$b$};
+\node[t] (c) at (8,2.2) {$c$}; \node[t] (d) at (8,-2.2) {$d$};
+\draw[line width=1.6pt,red!70!black] (a) to node[left] {$e$} (b);
+\draw[line width=1.6pt,red!70!black] (c) to node[right] {$f$} (d);
+\node[v] (h) at (3,0.9) {}; \node[v] (l1) at (1.7,1.5) {}; \node[v] (l2) at (2.4,2.1) {}; \node[v] (l3) at (3.7,2.1) {}; \node[v] (l4) at (4.3,1.4) {}; \node[v] (l5) at (1.9,0.3) {};
+\foreach \x in {l1,l2,l3,l4,l5} {\draw[thick] (h)--(\x);}
+\draw[gray] (a)--(l1) (a)--(l2) (c)--(l3) (c)--(l4) (b)--(l5) (l4)--(d) (c) to[bend right=14] (l2) (a)--(l5);
+\node[v] (p) at (3.0,-1.0) {}; \node[v] (q) at (4.2,-0.7) {}; \node[v] (r) at (3.7,-1.8) {};
+\draw[thick] (p)--(q)--(r)--(p);
+\draw[gray] (b)--(p) (a)--(p) (q)--(c) (r)--(d) (b)--(r) (q)--(d);
+\draw[dashed,fill=black!5] (6.3,0.2) ellipse (0.72 and 0.85); \node[font=\small,align=center] at (6.3,0.2) {any\\graph};
+\draw[gray] (6.55,1.0)--(c) (6.7,-0.5)--(d) (5.95,0.92) to[bend right=18] (a);
+\end{tikzpicture}
+\caption{A graph covered by Theorem \ref{thm:main}: a star and a triangle, both adjacent to all four ends, and an arbitrary graph that is not adjacent to $b$.}\label{fig:one}
+\end{figure}
+
+\paragraph{An example in numbers.} Let the only component be a path of three vertices, each joined to all four ends, and let all weights be 1. Of the 7856 spanning forests 2502 contain $e$, 2502 contain $f$ and 796 contain both; the two sides of \eqref{eq:nc} are $0.10132$ and $0.10143$.
+
+\paragraph{Why this is only partial.} The conjecture, which goes back to Kahn \cite{Kahn} and to Grimmett and Winkler \cite{GW} and is stated with weights by Kahn and Neiman \cite[Conjecture 10]{KahnNeiman}, is \eqref{eq:nc} for every finite graph and every pair of edges. A connected graph contains two disjoint edges if and only if it contains a path on four vertices. So a component that is adjacent to all four ends and contains such a path is not covered, and this is the typical case in a large well connected graph. For two edges with a common end the inequality is known for all graphs \cite{CZWT,Purbhoo}.
+
+\paragraph{What was known.} If no component is adjacent to all four ends, \eqref{eq:nc} is due to Titov \cite{TitovA}, with a second proof by Schubr \cite[Theorem 1.6]{SchubrC}. If deleting the four ends leaves no two disjoint edges at all, then at most one component has an edge, and it is a star or a triangle. This case is due to Bado \cite[Theorem 1.3]{Bado}, with a stronger conclusion: Wagner's signed sum of squares is an identity; if all components are single vertices, \eqref{eq:nc} is due to Chen \cite{Chen}. Bado \cite[Theorem 1.2]{Bado} also has \eqref{eq:nc} for two edges in a common block of at most nine vertices, and Erickson \cite{Erickson} for all graphs with at most seven vertices.
+
+For any number of components Titov \cite{TitovB} has \eqref{eq:nc} if each of them is adjacent to at most three ends, or has a vertex that separates its connections to $a,b$ from those to $c,d$, or forms a tree together with its edges to the four ends, where every edge of the tree may be replaced by a network attached at its two ends. This contains the stars in which each leaf is joined to $a,b$ only or to $c,d$ only, but not the stars whose leaves are joined to the ends in an arbitrary way. Bado \cite[Theorem 5.1]{BadoB} allows components that are adjacent to at most three ends, or have a matrix of weights to the ends of rank one, or are an edge $xy$ with $x$ joined only to $a,b$ and $y$ only to $c,d$. We have not checked the proofs of these two theorems. More special classes, and an inequality of Titov for connection events on components with at most four vertices, are compared in \cite[Section 1]{Own3}. The smallest graphs covered by Theorem \ref{thm:main} and by no result named here have ten vertices: the four ends, a star with three leaves, and an edge. We did not find this case elsewhere (search of 2026-12-24).
+
+\paragraph{Relation to our earlier results.} In \cite{Own3} we proved \eqref{eq:nc} when every component that is adjacent to all four ends has at most three vertices. Theorem \ref{thm:main} contains this inequality and adds the stars with three or more leaves. It does not replace \cite{Own3}, where another property of each component is proved (64 signs, which concern all three ways to pair the four ends); we do not know it for stars with three or more leaves. Our theorems on graphs with a vertex cover of size four \cite{Own4} and on dense graphs \cite{OwnD} neither contain Theorem \ref{thm:main} nor are contained in it. For all graphs only bounds with an extra factor are known: $76/75$ in \cite{Own76} and the better $81/80$ of Bado \cite[Theorem 1.1]{BadoB}.
+
+\paragraph{Plan of the proof.} Delete $e$ and $f$. All that matters about the rest is a \emph{table} of 15 numbers: how much weight falls on each way in which $a,b,c,d$ can be connected. Inequality \eqref{eq:nc} says that a quadratic expression in the table, its \emph{gap}, is not negative. We extend the gap to a function of four real parameters. Two matrices that occur in it define a class of \emph{good} tables; they have a nonnegative gap, and tables glued from good tables are good. So one component at a time is enough. Components that miss an end are good by a known inequality for three vertices. For stars and triangles the extended gap is a mean of squares, and this makes them good. Propositions \ref{prop:gap}, \ref{prop:star} and \ref{prop:triangle} rest on exact computations (Section \ref{sec:status}). Section \ref{sec:lean} describes the proof in Lean.
+
+\section{Tables and the gap}\label{sec:tables}
+\subsection{Tables}
+Let $L$ be a finite set of \emph{labels}; most of the time $L=\{a,b,c,d\}$, the four \emph{ends}. A \emph{table} is a real function $T$ on the set partitions of $L$. We name a partition by its blocks with at least two elements: $ac$, $abc$, $ac|bd$, $abcd$; for the four ends there are 15 partitions, and the discrete one is denoted by $0$. The \emph{rank} of a partition is $|L|$ minus the number of its blocks. Let $M_\pi$ be the table that is 1 at $\pi$ and 0 elsewhere, $\one=M_0$, and define a product by $M_\pi M_\rho=M_{\pi\vee\rho}$ if the ranks of $\pi$ and $\rho$ add up to the rank of their finest common coarsening $\pi\vee\rho$, and $M_\pi M_\rho=0$ otherwise. This product is associative and commutative, and $\one$ is its unit.
+
+For a graph $\Gamma$ with weights $\ge0$ that contains the labels, let $T_\Gamma(\pi)$ be the sum of $\prod_{g\in F}w_g$ over the forests $F$ of $\Gamma$ that induce the partition $\pi$ on $L$. If $\Gamma_1$ and $\Gamma_2$ have exactly the labels in common, then $T_{\Gamma_1\cup\Gamma_2}=T_{\Gamma_1}T_{\Gamma_2}$, because the union of a forest of $\Gamma_1$ and a forest of $\Gamma_2$ is a forest exactly if the ranks of their partitions add; for a proof see \cite[Lemma 2.1]{Own3}. An edge $uv$ of weight $q$ between labels has the table $\one+qM_{uv}$.
+
+\begin{lemma}\label{lem:sub}
+Let $q>0$. If an edge $xy$ of weight $q$ is replaced by a path $x,j,y$ with a new vertex $j$ and the weights $2q$ and $1+2q$, then the table is multiplied by $2+4q$.
+\end{lemma}
+\begin{proof}
+A forest contains at most one of the two new edges, with total weight $1+2q+(1+2q)=2+4q$, or both, with weight $2q(1+2q)=(2+4q)q$. In the second case they act like the edge $xy$.
+\end{proof}
+
+Now let $X$ be a graph without ends, for instance a component of $G-\{a,b,c,d\}$, with vertices $i$ and inner edge weights $w$. Let $p_{iu}\ge0$ be the weight of the edge between $i$ and the end $u$ (0 if there is none; parallel edges are merged), $p_i=(p_{ia},p_{ib},p_{ic},p_{id})$, $P_i=\sum_up_{iu}$ and $s_i=1+P_i$. For a set $B$ of vertices let $p_B=\sum_{i\in B}p_i$ and $s_B=1+\sum_{i\in B}P_i$. Then the table of $X$ with its edges to the ends is
+\begin{equation}\label{eq:clusters}
+T=\sum_\varphi w^\varphi\prod_B\Lambda(p_B),\qquad\Lambda(p)=\Bigl(1+\sum_up_u\Bigr)\one+\sum_{|A|\ge2}\Bigl(\prod_{u\in A}p_u\Bigr)M_A ,
+\end{equation}
+where $\varphi$ runs over the forests of $X$, $w^\varphi$ is the product of their weights, $B$ runs over the trees of $\varphi$, and $A$ over the sets of ends. Indeed, each tree $B$ is joined to an end $u$ by at most one edge, with total weight $p_{Bu}$, and the contributions of different trees are glued at the ends.
+
+\subsection{The gap}
+Let $T$ be a table on the four ends. Let $Z$ be the sum of its entries, $N_e$ the sum over the partitions that separate $a$ from $b$, $N_f$ the sum over those that separate $c$ from $d$, and $N_{ef}$ the sum over those that do both, except $ac|bd$ and $ad|bc$. Put $\gap(T)=N_eN_f-ZN_{ef}$.
+
+\begin{lemma}\label{lem:nc}
+Let $T$ be the table of $G-e-f$. If $\gap(T)\ge0$, then \eqref{eq:nc} holds.
+\end{lemma}
+\begin{proof}
+Let $r,s$ be the weights of $e,f$. An edge can be added to a forest exactly if its ends are not connected, and both $e$ and $f$ can be added exactly in the cases counted by $N_{ef}$. So the total weight of the forests of $G$ is $Z'=Z+rN_e+sN_f+rsN_{ef}$, and $\Prob(e\in F)\Prob(f\in F)-\Prob(e,f\in F)=rs\,[(N_e+sN_{ef})(N_f+rN_{ef})-N_{ef}Z']/Z'^2=rs\gap(T)/Z'^2$.
+\end{proof}
+
+Let $\phi$ be the linear functional on $\{\text{tables}\}\otimes\{\text{tables}\}$ that is symmetric under exchange of the factors and satisfies $\phi(T\otimes T)=\gap(T)$. For a real $2\times2$ matrix $E$ with rows $a,b$ and columns $c,d$ put
+\begin{equation}\label{eq:gapE}
+\gap_E(T)=\phi\Bigl(\exp\Bigl(\sum_{uv}E_{uv}x_{uv}\Bigr)(T\otimes T)\Bigr),\qquad x_{uv}=M_{uv}\otimes\one+\one\otimes M_{uv}-M_{uv}\otimes M_{uv},
+\end{equation}
+where $uv$ runs over the four \emph{crossing pairs} $ac,ad,bc,bd$. Since $x_{uv}^2=2M_{uv}\otimes M_{uv}$ and $x_{uv}^3=0$, the exponential is a polynomial in $E$. Clearly $\gap_0=\gap$. The matrix $E$ is an auxiliary variable; it need not come from a graph.
+
+If $y_0:=T(0)>0$, there is a unique table $\kappa$ with $\kappa_0=0$ and $T=y_0\exp(\kappa)$; for instance $\kappa_{ac}=y_{ac}/y_0$, $\kappa_{ac|bd}=y_{ac|bd}/y_0-y_{ac}y_{bd}/y_0^2$ and $\kappa_{abc}=y_{abc}/y_0-(y_{ab}y_{bc}+y_{bc}y_{ac}+y_{ac}y_{ab})/y_0^2$, where $y=T$. If two tables are multiplied, their $\kappa$ are added. We use
+\[k_1=\kappa_{ac|bd},\quad k_2=\kappa_{ad|bc},\quad k_3=\kappa_{ab|cd},\quad\sigma=k_1-k_2,\quad g=k_1+k_2-k_3-\kappa_{abcd},\quad\kx=\begin{pmatrix}\kappa_{ac}&\kappa_{ad}\\\kappa_{bc}&\kappa_{bd}\end{pmatrix}.\]
+Vectors $z=(z_{ac},z_{ad},z_{bc},z_{bd})\in\R^4$ are also read as $2\times2$ matrices. Let $\cof z=\bigl(\begin{smallmatrix}z_{bd}&-z_{bc}\\-z_{ad}&z_{ac}\end{smallmatrix}\bigr)$; this map is linear, it is its own inverse, and $\det\cof z=\det z$. Let $P$ be its $4\times4$ matrix, so $z^TPz=2\det z$ and $P^2=1$. Let
+\[\mathsf B=\begin{pmatrix}
+\beta_{ac}&\kappa_{acd}+k_3&\kappa_{abc}+k_3&k_1-k_3\\
+\kappa_{acd}+k_3&\beta_{ad}&k_2-k_3&\kappa_{abd}+k_3\\
+\kappa_{abc}+k_3&k_2-k_3&\beta_{bc}&\kappa_{bcd}+k_3\\
+k_1-k_3&\kappa_{abd}+k_3&\kappa_{bcd}+k_3&\beta_{bd}\end{pmatrix},\qquad
+\begin{aligned}
+\beta_{ac}&=\kappa_{ac}-\kappa_{abc}-\kappa_{acd}-k_2-k_3,\\\beta_{ad}&=\kappa_{ad}-\kappa_{abd}-\kappa_{acd}-k_1-k_3,\\
+\beta_{bc}&=\kappa_{bc}-\kappa_{abc}-\kappa_{bcd}-k_1-k_3,\\\beta_{bd}&=\kappa_{bd}-\kappa_{abd}-\kappa_{bcd}-k_2-k_3.\end{aligned}\]
+
+\begin{proposition}[explicit form of the gap; computer: \prog{gap\_form.py}]\label{prop:gap}
+Let $y_0>0$ and $z=\cof(E+\kx)$. Then $\tr(P\mathsf B)=2\sigma$ and
+\begin{equation}\label{eq:gapform}
+\gap_E(T)/y_0^2=z^T\mathsf Bz+2K^Tz+A+(\det z)^2,\quad K=\tfrac g2(1,-1,-1,1)^T,\quad A=g+\tfrac12\tr(P\mathsf BP\mathsf B)-\sigma^2 .
+\end{equation}
+\end{proposition}
+The program inserts $T=\exp(\kappa)$, $E=\cof z-\kx$ and compares polynomials in the 14 numbers $\kappa_\pi$ and the four $z_{uv}$.
+
+For real $\mu$ let $\mathsf B_\mu=\mathsf B+\mu P$ and $\Gamma_\mu=\begin{pmatrix}\mathsf B_\mu&K\\K^T&A-\mu^2\end{pmatrix}$. Since $z^TPz=2\det z$, \eqref{eq:gapform} says
+\begin{equation}\label{eq:mu}
+\gap_E(T)/y_0^2=\tbinom z1^T\Gamma_\mu\tbinom z1+(\det z-\mu)^2\qquad\text{for every }\mu .
+\end{equation}
+
+\section{Good tables and gluing}\label{sec:glue}
+\begin{definition}
+A table $T$ is \emph{good} if $T(0)>0$, $\mathsf B_\sigma\ge0$ and $\Gamma_{-\sigma}\ge0$ (positive semidefinite).
+\end{definition}
+A positive multiple of a good table is good, and a limit of good tables with $T(0)>0$ is good. (The word has another meaning in \cite{Own3}.)
+
+\begin{proposition}\label{prop:glue}
+(a) If $T$ is good, then $\gap(T)\ge0$. (b) If $T$ and $T'$ are good, then $TT'$ is good.
+\end{proposition}
+\begin{proof}
+(a) Use \eqref{eq:mu} with $\mu=-\sigma$ and $E=0$. (b) We have $(TT')(0)=T(0)T'(0)>0$, and the numbers $\kappa$ of $TT'$ are the sums $\kappa+\kappa'$. The entries of $\mathsf B$ and $K$, $g$ and $\sigma$ are linear in $\kappa$. So the matrix $\mathsf B_\sigma$ of the product is $\mathsf B_\sigma+\mathsf B'_{\sigma'}\ge0$. In the same way $\Gamma_{-\sigma-\sigma'}$ of the product is $\Gamma_{-\sigma}+\Gamma'_{-\sigma'}$ except for the last diagonal entry. There the product has, by the formula for $A$,
+\[A+A'+\tr(P\mathsf BP\mathsf B')-2\sigma\sigma'-(\sigma+\sigma')^2=(A-\sigma^2)+(A'-\sigma'^2)+\tr(P\mathsf BP\mathsf B')-4\sigma\sigma' .\]
+From $P^2=1$, $\tr(P\mathsf B)=2\sigma$ and $\tr(P\mathsf B')=2\sigma'$ we get
+\[\tr(P\mathsf B_\sigma P\mathsf B'_{-\sigma'})=\tr(P\mathsf BP\mathsf B')-\sigma'\tr(P\mathsf B)+\sigma\tr(P\mathsf B')-4\sigma\sigma'=\tr(P\mathsf BP\mathsf B')-4\sigma\sigma' .\]
+The left side is the trace of the product of the two positive semidefinite matrices $P\mathsf B_\sigma P$ and $\mathsf B'_{-\sigma'}$, the latter being a block of $\Gamma'_{-\sigma'}$. So it is nonnegative, and $\Gamma_{-\sigma-\sigma'}$ of the product is the sum of two positive semidefinite matrices and a nonnegative last entry.
+\end{proof}
+
+\paragraph{Origin of this plan.} To look for a property of tables that survives gluing, and to prove it for one component at a time, is the plan of \cite{Own3}. The property there is a different one, and its gluing theorem came from sessions with OpenAI's GPT-6.3 Astra. Before that, Titov \cite[Section 2]{TitovB} used a test on single components that survives gluing. Like ours it concerns only the pair $ab$, $cd$ and not all three ways to pair the ends; it is different from both properties.
+
+\section{Components that miss an end}\label{sec:three}
+\begin{lemma}\label{lem:three}
+Let $\Gamma$ be a finite graph with weights $\ge0$ and three labels $1,2,3$. Let its table, divided by the entry at the discrete partition, have the entries $\alpha,\beta,\gamma,\tau$ at $12$, $23$, $13$, $123$, and let $\delta=\tau-\alpha\beta-\beta\gamma-\gamma\alpha$. Then $\delta^2+\delta(\alpha\beta+\beta\gamma+\gamma\alpha)\le\alpha\beta\gamma$. If $\delta>0$, then $\delta(\beta+\gamma)\le\beta\gamma$.
+\end{lemma}
+\begin{proof}
+This is Lemma 2.1 of Schubr \cite{SchubrC}. The first claim is also \cite[Lemma 10.2]{Own3}: there $Q^2\le P_{12}P_{13}P_{23}$ is proved for the probabilities $Q=\tau/\zeta$ that $1,2,3$ are connected and $P_{12}=(\alpha+\tau)/\zeta$, $P_{23}=(\beta+\tau)/\zeta$, $P_{13}=(\gamma+\tau)/\zeta$ that two of them are, with $\zeta=1+\alpha+\beta+\gamma+\tau$. So $\zeta\tau^2\le(\alpha+\tau)(\beta+\tau)(\gamma+\tau)$, and this is the first claim after expansion. If $\delta>0$, then the first claim gives $\alpha\beta\gamma>0$ and $\delta\alpha(\beta+\gamma)\le\alpha\beta\gamma$.
+\end{proof}
+
+\begin{proposition}\label{prop:three}
+Let $\Gamma$ be a finite graph of any size with weights $\ge0$ that contains the four ends, one of which has no edges. Then its table is good.
+\end{proposition}
+\begin{proof}
+Let $d$ be the end without edges. Then $\kappa_\pi=0$ for every $\pi$ in which $d$ is not a single block. So $\sigma=g=0$, $K=0$, and the only entries of $\mathsf B$ that are not 0 are $\beta_{ac}=\kappa_{ac}-\kappa_{abc}$, $\beta_{bc}=\kappa_{bc}-\kappa_{abc}$ and the entry $\kappa_{abc}$ at $(ac,bc)$. The matrix $P$ maps the coordinates $ac,bc$ to $bd,ad$, hence $\mathsf BP\mathsf B=0$ and $A=0$. It remains to show that $\begin{pmatrix}\gamma-\delta&\delta\\\delta&\beta-\delta\end{pmatrix}\ge0$ for $\gamma=\kappa_{ac}$, $\beta=\kappa_{bc}$, $\delta=\kappa_{abc}$. Its determinant is $\beta\gamma-\delta(\beta+\gamma)$. If $\delta\le0$, then all is clear, since $\beta,\gamma\ge0$. If $\delta>0$, then $\delta\le\beta\gamma/(\beta+\gamma)\le\min(\beta,\gamma)$ by Lemma \ref{lem:three} with $(1,2,3)=(a,b,c)$. If $a$, $b$ or $c$ is the end without edges, the same holds with the coordinates $(bc,bd)$, $(ac,ad)$ or $(ad,bd)$ in place of $(ac,bc)$, as one reads off from $\mathsf B$.
+\end{proof}
+
+\section{Means of squares}\label{sec:squares}
+Let $X$ be a component as in \eqref{eq:clusters}, with inner vertices $i$. For each $i$ let $n_i=(n_{ia},n_{ib},n_{ic},n_{id})$ be a random vector; all entries $n_{iu}$ are independent, with
+\begin{equation}\label{eq:moments}
+\E n_{iu}=p_{iu},\qquad\E n_{iu}^2=p_{iu}^2+p_{iu},
+\end{equation}
+for instance Poisson variables. Only these moments will be used. For $h,h'\in\R^4$ write $h^x=(h_a,h_b)$, $h^y=(h_c,h_d)$, both as row vectors, $h^\otimes=(h^x)^Th^y$ (a $2\times2$ matrix) and, for a $2\times2$ matrix $v$,
+\[V(h)=h^x\,v\,(h^y)^T,\qquad [h,h']_v=h^x\,v\,(h'^y)^T-h'^x\,v\,(h^y)^T .\]
+We consider polynomials $f(m)=\alpha+\ip vm+x\det m$ on $2\times2$ matrices $m$, with $\alpha,x\in\R$ and a $2\times2$ matrix $v$; $\ip vm$ is the sum of the products of the entries. Their gradient is $\nabla f(m)=v+x\cof m$. The polynomial $f_E(m)=\det(E+m)$ has $\alpha=\det E$, $v=\cof E$, $x=1$. Let
+\begin{equation}\label{eq:F}
+\Phi(f)=\sum_\varphi w^\varphi\Bigl(\prod_Bs_B\Bigr)\,f\Bigl(\sum_B\tfrac1{s_B}\,n_B^\otimes\Bigr),\qquad n_B=\sum_{i\in B}n_i .
+\end{equation}
+
+\begin{lemma}\label{lem:mean}
+$\E\Phi(f)=y_0\alpha+\sum_{uv}v_{uv}y_{uv}+x\,(y_{ac|bd}-y_{ad|bc})$, where $uv$ runs over the crossing pairs and $y$ is the table \eqref{eq:clusters}. The coefficient of $\alpha$ in $\Phi(f)$ is $y_0$, for all values of the $n_i$.
+\end{lemma}
+\begin{proof}
+A matrix $n_B^\otimes$ has determinant 0. So $\det\sum_Bn_B^\otimes/s_B$ is the sum over the pairs $\{B,B'\}$ of $(n_{Ba}n_{B'b}-n_{Bb}n_{B'a})(n_{Bc}n_{B'd}-n_{Bd}n_{B'c})/(s_Bs_{B'})$, and each monomial of $\Phi(f)$ contains for each end $u$ at most one of the variables $n_{iu}$. Hence the mean is the value at $n_i=p_i$. There the terms are those of \eqref{eq:clusters}: one tree joined to $u$ and $v$ gives $y_{uv}$, and two trees give $y_{ac|bd}$ and $y_{ad|bc}$.
+\end{proof}
+
+\begin{lemma}\label{lem:gamma}
+Suppose that for all $E$
+\begin{equation}\label{eq:squares}
+\gap_E(T)=\E\bigl[\Phi(f_E)^2+\rho(f_E)\bigr],
+\end{equation}
+where, for each value of the $n_i$, $\rho$ is a nonnegative quadratic form in $f=(\alpha,v,x)$ that does not depend on $\alpha$. Then $\Gamma_{-\sigma}\ge0$. Moreover, for $x=0$,
+\begin{equation}\label{eq:x0}
+\E\bigl[\Phi(f)^2+\rho(f)\bigr]=y_0^2\bigl(z^T\mathsf B_{-\sigma}z+\alpha'^2\bigr),\qquad z=v,\quad\alpha'=\alpha+\ip v{\kx} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $Q(f)=\E[\Phi(f)^2+\rho(f)]/y_0^2$, a nonnegative quadratic form on $\R^6$. Use the coordinates $\alpha'=f(\kx)$, $z=\nabla f(\kx)$ and $x$; so $f(m)=\alpha'+\ip z{m-\kx}+x\det(m-\kx)$. For $f_E$ they are $z=\cof(E+\kx)$, $\alpha'=\det(E+\kx)=\det z$ and $x=1$. By \eqref{eq:squares} and \eqref{eq:mu}, for every $\mu$ the two quadratic forms $Q$ and
+\[Q_\mu=\tbinom zx^T\Gamma_\mu\tbinom zx+(\alpha'-\mu x)^2\]
+agree at all points $(\alpha',z,x)=(\det z,z,1)$, $z\in\R^4$. A quadratic form that vanishes at all these points is a multiple of $\alpha'x-\det z$: insert the point and compare the terms of degree 4, 3, 2, 1, 0 in $z$. The term $-2\mu\alpha'x$ of $Q_\mu$ shows that $Q=Q_\mu$ for exactly one $\mu$. To find it we compute the coefficient of $\alpha'x$ in $Q$. By Lemma \ref{lem:mean} $\Phi=y_0\alpha'+(\text{terms without }\alpha')$, and with $\alpha=\alpha'-\ip z\kx+x\det\kx$, $v=z-x\cof\kx$, $\ip{\cof\kx}\kx=2\det\kx$, $y_{uv}=y_0\kappa_{uv}$ and $(y_{ac|bd}-y_{ad|bc})/y_0=\sigma+\det\kx$ we get
+\[\E\Phi/y_0=\alpha'+x\bigl(\det\kx-2\det\kx+\sigma+\det\kx\bigr)=\alpha'+\sigma x .\]
+As $\rho$ does not contain $\alpha'$, the coefficient is $2\sigma$. So $\mu=-\sigma$. For $\alpha'=-\sigma x$ we obtain $\tbinom zx^T\Gamma_{-\sigma}\tbinom zx=Q\ge0$. For $x=0$, $Q=Q_{-\sigma}$ is \eqref{eq:x0}.
+\end{proof}
+
+\paragraph{The second matrix.} In our two cases $\rho$ has for $x=0$ the form
+\begin{equation}\label{eq:rho}
+\rho(f)=\sum_rc_r[h_r,h_r']_v^2,\qquad h_r=\sum_ig_{ri}n_i,\quad h'_r=\sum_ig'_{ri}n_i,\qquad c_r\ge0,
+\end{equation}
+with vectors $g_r,g'_r$ that do not depend on the $n_i$, and
+\begin{equation}\label{eq:const}
+\E\sum_rc_r\,(h_{ra}h'_{rb}-h'_{ra}h_{rb})(h_{rc}h'_{rd}-h'_{rc}h_{rd})=-\sigma y_0^2 .
+\end{equation}
+Let $\VV$ be the symmetric random matrix with $\VV_{ij}=\frac12\bigl(n_i^xv(n_j^y)^T+n_j^xv(n_i^y)^T\bigr)$; so $V(\sum_ig_in_i)=g^T\VV g$. For $x=0$, \eqref{eq:F} is
+\begin{equation}\label{eq:L}
+\Phi(f)=y_0\alpha+\tr(L\VV),\qquad L=\sum_\varphi w^\varphi\sum_B\Bigl(\prod_{B'\ne B}s_{B'}\Bigr)\one_B\one_B^T ,
+\end{equation}
+with the indicator vectors $\one_B$. A vertex with $P_i=0$ has $n_i=0$; it is left out of the matrices $\VV$ and $L$ and of the vectors $g_r,g'_r$, while $w^\varphi$, $s_B$ and $y_0$ stay as they are. So in what follows all $P_j$ are positive. For a vector $y$ and an inner vertex $j$ with unit vector $e_j$ let
+\[q_j(y)=(Ly)_j^2+\sum_rc_r\bigl(g_{rj}\,g'_r\!\cdot y-g'_{rj}\,g_r\!\cdot y\bigr)^2 .\]
+
+\begin{proposition}\label{prop:chaos}
+Assume \eqref{eq:squares}, \eqref{eq:rho} and \eqref{eq:const}. If
+\begin{equation}\label{eq:final}
+\sum_j\frac{q_j(U_j)}{P_j}\ \ge\ \sum_rc_r\Bigl[(g_r^TUg_r)(g_r'^TUg'_r)-(g_r^TUg'_r)^2\Bigr]
+\end{equation}
+for every real symmetric matrix $U$ with rows $U_j$, indexed by the inner vertices with $P_j>0$, then $\mathsf B_\sigma\ge0$.
+\end{proposition}
+\begin{proof}
+For $h,h'\in\R^4$ put $s=h^xv(h'^y)^T+h'^xv(h^y)^T$. Then $[h,h']_v^2=s^2-4h^xv(h'^y)^T\,h'^xv(h^y)^T$, and $V(h)V(h')-h^xv(h'^y)^T\,h'^xv(h^y)^T=\det v\,(h_ah'_b-h'_ah_b)(h_ch'_d-h'_ch_d)$, a product of three determinants. So
+\[[h,h']_v^2=s^2-4V(h)V(h')+4\det v\,(h_ah'_b-h'_ah_b)(h_ch'_d-h'_ch_d).\]
+By \eqref{eq:const} the last terms contribute $-4\sigma y_0^2\det v$ to $\E\rho(f)$. Since $z^T\mathsf B_\sigma z=z^T\mathsf B_{-\sigma}z+4\sigma\det z$, \eqref{eq:x0} gives
+\begin{gather*}
+y_0^2(z^T\mathsf B_\sigma z+\alpha'^2)=\E\,\mathcal Q(\alpha,\VV),\\
+\mathcal Q(\alpha,V)=(y_0\alpha+\tr LV)^2-4\sum_rc_r\bigl[(g_r^TVg_r)(g_r'^TVg_r')-(g_r^TVg_r')^2\bigr].
+\end{gather*}
+A direct computation gives $\mathcal Q(0,e_jy^T+ye_j^T)=4q_j(y)\ge0$.
+
+Write $n_{iu}=p_{iu}+\tilde n_{iu}$. The $\tilde n_{iu}$ are independent with mean 0 and variance $p_{iu}$. Each entry of $\VV$ is a sum of terms $n_{iu}n_{jr}$ with $u\in\{a,b\}$ and $r\in\{c,d\}$, so $\VV=\vb+\VV^1+\VV^2$ with $\vb=\E\VV$,
+\[\VV^1=\tfrac12\sum_{j,u}\tilde n_{ju}(e_jy_u^T+y_ue_j^T),\qquad\VV^2=\tfrac12\sum_{i,j}\sum_{u\in\{a,b\},\,r\in\{c,d\}}v_{ur}\,\tilde n_{iu}\tilde n_{jr}(e_ie_j^T+e_je_i^T),\]
+where $(y_u)_i=\sum_{r\in\{c,d\}}v_{ur}p_{ir}$ for $u\in\{a,b\}$ and $(y_u)_i=\sum_{r\in\{a,b\}}v_{ru}p_{ir}$ for $u\in\{c,d\}$. Different products of the variables $\tilde n$ that occur here are orthogonal. Therefore
+\[\E\mathcal Q(\alpha,\VV)=\mathcal Q(\alpha,\vb)+\sum_j\sum_up_{ju}\,q_j(y_u)+\sum_{i,j}\sum_{u,r}p_{iu}p_{jr}v_{ur}^2\,q_i(e_j).\]
+The last sum is nonnegative. Since $q_j$ is a nonnegative quadratic form and $\sum_up_{ju}y_u=2\vb_j$, the Cauchy-Schwarz inequality gives $\sum_up_{ju}q_j(y_u)\ge q_j(2\vb_j)/P_j=4q_j(\vb_j)/P_j$. In $\mathcal Q(\alpha,\vb)$ we drop the first square. By \eqref{eq:final} with $U=\vb$ the sum is nonnegative, for all $\alpha$ and $z$; take $\alpha'=0$.
+\end{proof}
+
+\section{Stars}\label{sec:stars}
+Let $X$ be a star with the hub $0$ and the leaves $1,\dots,k$, and let $w_j$ be the weight of the edge $0j$. By Lemma \ref{lem:sub} we may assume that \emph{the hub is not joined to the ends}: an edge from the hub to the end $u$ is replaced by a path through a new leaf, and the table changes by a positive factor only. A single vertex is a leaf with $w_1=0$; its hub is isolated and changes nothing. For $j=1,\dots,k$ let
+\[s_j=1+P_j+w_j,\quad a_j=\frac{w_j}{s_j},\quad b_j=\frac{w_j}{s_j^2},\quad S=\prod_js_j,\quad H=1+\sum_ja_jP_j,\quad h=\sum_ja_jn_j .\]
+(In this section $s_j$ includes $w_j$.) Put $b_0=1$, $h_0=h$ and $h_j=n_j$ for $j\ge1$, and
+\[C=\sum_{j\ge1}\tfrac1{s_j}n_j^\otimes,\qquad\Omega=\sum_{j\ge0}b_jh_j^\otimes .\]
+
+\begin{proposition}[star formula; computer: \prog{star.py}]\label{prop:star}
+For every number $k$ of leaves, all weights $\ge0$ and all real $E$, with $N=E+C$,
+\begin{equation}\label{eq:star}
+\gap_E(T)=S^2\,\E\Bigl[\bigl(H\det N+\ip{\cof N}\Omega\bigr)^2+\sum_{0\le i<j\le k}b_ib_j\,[h_i,h_j]_{\cof N}^2\Bigr].
+\end{equation}
+\end{proposition}
+\begin{proof}[Proof, and what the program does]
+Divide by $S^2$. Let $\mathcal A$ be the algebra of tables on the five labels $a,b,c,d,0$. In $\mathcal A$ the star is a product over its leaves, and the leaf $j$ divided by $s_j$ is
+\[\ell_j=(1-a_j)\frac{\Lambda(p_j)}{1+P_j}+a_j\prod_u(\one+p_{ju}M_{u0}),\]
+because $1/s_j=(1-a_j)/(1+P_j)$. Its entry at the discrete partition is 1, so $\ell_j=\exp(\lambda_j)$ with $\lambda_j$ nilpotent. Hence $\gap_E(T)/S^2$ is the value of a fixed linear functional on $\mathcal A\otimes\mathcal A$ (forget the label $0$, then apply $\phi$) at
+\[\exp\Bigl(\sum_j(\lambda_j\otimes\one+\one\otimes\lambda_j)+\sum_{uv}E_{uv}x_{uv}\Bigr)(\one\otimes\one).\]
+
+On the right side of \eqref{eq:star} the bracket is a polynomial $\Psi$ in 19 variables: the entries of $N$, of the vector $h$, of the symmetric $4\times4$ matrix $\sum_{j\ge1}b_jn_jn_j^T$, and $H$. These variables are sums over the leaves (and $E$). In each of the four ends $\Psi$ has degree 2, if a variable is counted with the entries of the $n_j$ it contains. So the mean over $n_j$ acts on $\Psi$ and its derivatives as $\exp(D_j)$, where $D_j$ is a differential operator with constant coefficients, the cumulants of the share of leaf $j$ computed with \eqref{eq:moments}. The right side divided by $S^2$ is therefore the value of $\exp(\sum_jD_j+\sum_{uv}E_{uv}\partial/\partial N_{uv})\Psi$ at the point where $H=1$ and the other variables are 0.
+
+All operators commute. The pair $X_j=(\lambda_j\otimes\one+\one\otimes\lambda_j,\,D_j)$ is a vector of rational functions of $(p_j,a_j)$. The program computes the span of all its values (dimension 50) and adds the four pairs $(x_{uv},\partial/\partial N_{uv})$. It then computes the smallest space $\mathcal W$ of pairs (functional on $\mathcal A\otimes\mathcal A$, polynomial) that contains the start (the functional above, $\Psi$) and is stable under these operators; its dimension is 180, and its stability is verified over the rational numbers. On each vector of a basis of $\mathcal W$ the value of the functional at $\one\otimes\one$ equals the value of the polynomial at the point. The exponential of a sum of these operators maps the start into $\mathcal W$. So the two sides of \eqref{eq:star} are equal, for every $k$.
+\end{proof}
+
+\begin{lemma}\label{lem:J}
+For stars, $\Phi(f)=S\bigl(Hf(C)+\ip{\nabla f(C)}\Omega\bigr)$ for all $f$ and all values of the $n_j$.
+\end{lemma}
+\begin{proof}
+A forest of the star is given by the set $I$ of leaves joined to the hub. As $w_j=s_ja_j$ and $1+P_j=s_j(1-a_j)$, its weight times $\prod_{j\notin I}(1+P_j)$ is $S$ times the probability of $I$, if each leaf belongs to $I$ independently with probability $a_j$. With $n_I=\sum_{j\in I}n_j$, $P_I=\sum_{j\in I}P_j$ and $C_I=\sum_{j\notin I}n_j^\otimes/(1+P_j)$, and since $\det n_I^\otimes=0$,
+\[\Phi(f)/S=\E_I\bigl[(1+P_I)f(C_I)+\ip{\nabla f(C_I)}{n_I^\otimes}\bigr].\]
+Compare coefficients. For $f=1$: $\E_I(1+P_I)=H$. For linear $f$, a product of entries of $n_j$ and $n_l$ with $j\ne l$ has the coefficient $a_ja_l$ on both sides; for $n_j^\otimes$ the left side has $(1-a_j)(H-a_jP_j)/(1+P_j)+a_j=(H-a_jP_j)/s_j+a_j$, and the right side has $H/s_j+b_j+a_j^2$. These are equal, because $a_j-a_j^2-b_j=a_j(1-a_j-1/s_j)=a_jP_j/s_j$. For $f=\det$ let $D_{ij}$ be the product of the determinants $n_{ia}n_{jb}-n_{ib}n_{ja}$ and $n_{ic}n_{jd}-n_{id}n_{jc}$. The left side has at $D_{ij}$ the coefficient $(H-a_iP_i-a_jP_j)/(s_is_j)+a_i/s_j+a_j/s_i$, and the right side $H/(s_is_j)+(b_i+a_i^2)/s_j+(b_j+a_j^2)/s_i$; they are equal for the same reason. The terms with $n_j$ from $C_I$ and two different leaves $i,l\in I$ have the coefficient $a_ia_l/s_j$ on both sides, and on the right side the terms with $j\in\{i,l\}$ are 0, because one of the two determinants vanishes.
+\end{proof}
+
+\begin{proposition}\label{prop:stargood}
+Tables of stars are good.
+\end{proposition}
+\begin{proof}
+A leaf with $P_j=0$ contributes a constant factor; so let $P_j>0$ for all leaves. The hub has $n_0=0$ and is left out, so the indices are $1,\dots,k$. By Lemmas \ref{lem:mean} and \ref{lem:J}, $y_0=SH>0$. The polynomial $f_E$ has $f_E(C)=\det N$ and $\nabla f_E(C)=\cof N$. So \eqref{eq:star} is \eqref{eq:squares} with $\rho(f)=S^2\sum_{i<j}b_ib_j[h_i,h_j]^2_{\nabla f(C)}$, and $\Gamma_{-\sigma}\ge0$ by Lemma \ref{lem:gamma}.
+
+\emph{The constant \eqref{eq:const}.} By the Cauchy-Binet formula its left side is $S^2\E\det\Omega=S^2\det\bar\Omega$, where $\bar C$, $\bar\Omega$ are the values at $n_j=p_j$ (each monomial of $\det\Omega$ contains one variable for each end). Lemmas \ref{lem:mean} and \ref{lem:J} give $\kx=\bar C+\bar\Omega/H$ and $(y_{ac|bd}-y_{ad|bc})/y_0=\det\bar C+\ip{\cof\bar C}{\bar\Omega}/H$. Hence $\sigma=\det\bar C+\ip{\cof\bar C}{\bar\Omega}/H-\det(\bar C+\bar\Omega/H)=-\det\bar\Omega/H^2$, which is \eqref{eq:const}.
+
+\emph{The inequality \eqref{eq:final}.} Here $h_0=\sum_ja_jn_j$ and $h_j=n_j$. Let $a=(a_1,\dots,a_k)$ and $W=aa^T+\diag(b_1,\dots,b_k)$. By Lemma \ref{lem:J} $L=S\,(H\diag(1/s_j)+W)$. With $\sum_{i<j}=\frac12\sum_{i,j}$ and after division by $S^2/2$, \eqref{eq:final} becomes
+\begin{equation}\label{eq:scalar}
+\sum_j\frac2{P_j}\Bigl[\bigl(\tfrac{Hd_j}{s_j}+(WU)_{jj}\bigr)^2+W_{jj}(UWU)_{jj}-(WU)_{jj}^2\Bigr]+\tr(WUWU)\ \ge\ (\tr WU)^2,\qquad d_j=U_{jj}.
+\end{equation}
+Put $\eta=Ua$, $\delta_j=d_j/s_j$, $t=\sum_ja_j\delta_j$ and $\zeta=\sum_ja_j\eta_j$. Since $b_jd_j=a_j\delta_j$, we have $\tr WU=\zeta+t$ and
+\[\tr(WUWU)=\zeta^2+2\sum_jb_j\eta_j^2+\sum_{i,j}b_ib_jU_{ij}^2\ge\zeta^2+\sum_j\bigl(2b_j\eta_j^2+a_j^2\delta_j^2\bigr).\]
+Further $(WU)_{jj}=a_j\eta_j+a_j\delta_j$, $W_{jj}=a_j^2+b_j$ and $(UWU)_{jj}\ge \eta_j^2+b_jd_j^2$, so
+\[W_{jj}(UWU)_{jj}-(WU)_{jj}^2\ \ge\ (a_j^2+b_j)(\eta_j^2+b_jd_j^2)-(a_j\eta_j+b_jd_j)^2=b_j(a_jd_j-\eta_j)^2 .\]
+Therefore the left side of \eqref{eq:scalar} minus the right side is at least $-t^2+\sum_jR_j$ with
+\[R_j=2b_j\eta_j^2+a_j^2\delta_j^2+\frac2{P_j}\Bigl[\bigl((H+a_j)\delta_j+a_j\eta_j\bigr)^2+b_j(a_jd_j-\eta_j)^2\Bigr]-2ta_j\eta_j .\]
+If $a_j=0$, then $R_j\ge0$. If $a_j>0$, then $R_j$ is a quadratic polynomial in $\eta_j$. The coefficient of $\eta_j^2$ is $2b_j+\frac2{P_j}(a_j^2+b_j)=\frac{2a_j}{P_j}\cdot\frac{P_j+w_j+1}{s_j}=\frac{2a_j}{P_j}$, that of $\eta_j$ is $\frac{4a_jH\delta_j}{P_j}-2ta_j$, and the constant term is $a_j^2\delta_j^2+\frac{2\delta_j^2}{P_j}\bigl[(H+a_j)^2+a_j^3s_j\bigr]$. Its minimum is
+\[a_j^2\delta_j^2+\frac{2\delta_j^2}{P_j}\bigl[(H+a_j)^2+a_j^3s_j-a_jH^2\bigr]+2Ha_j\delta_jt-\tfrac12a_jP_jt^2\ \ge\ 2Ha_j\delta_jt-\tfrac12a_jP_jt^2,\]
+because $a_j<1$. The last bound holds for $a_j=0$ too. Summing over $j$, with $\sum_ja_j\delta_j=t$ and $\sum_ja_jP_j=H-1$, we get at least $\bigl(2H-\frac12(H-1)-1\bigr)t^2=\frac12(3H-1)t^2\ge0$. So $\mathsf B_\sigma\ge0$ by Proposition \ref{prop:chaos}.
+\end{proof}
+
+\section{Triangles}\label{sec:triangle}
+Let $X$ be a triangle with the vertices $1,2,3$ and the weights $w_{12},w_{13},w_{23}$. For an edge $ij$ let $l$ be the third vertex and $D_l=s_l+w_{il}+w_{jl}$, where again $s_l=1+P_l$.
+
+\begin{proposition}[computer: \prog{triangle.py}]\label{prop:triangle}
+(a) For all weights $\ge0$ and all real $E$, \eqref{eq:squares} holds with
+\begin{multline*}
+\rho(f)=\sum_{ij}w_{ij}\Bigl(D_l[n_i,n_j]_v+w_{jl}[n_i,n_l]_v+w_{il}[n_l,n_j]_v+x\,[n_i,n_j]_{\cof(n_l^\otimes)}\Bigr)^2\\
++\sum_{ij}w_{il}w_{jl}\,[n_i,n_j]_v^2 .
+\end{multline*}
+(b) \eqref{eq:const} holds. (c) If all $P_j$ and all $w_{ij}$ are positive, then \eqref{eq:final} holds.
+\end{proposition}
+\begin{proof}[What the program does]
+(a) Both sides are polynomials in the 12 numbers $p_{iu}$, the three weights and the four entries of $E$. The program computes the table from the forests, the right side with \eqref{eq:moments}, and compares the coefficients. (b) For $x=0$ the brackets in $\rho$ are of the form $[h,h']_v$ with $h=D_ln_i+w_{il}n_l$, $h'=n_j+(w_{jl}/D_l)n_l$ for the first sum and $h=n_i$, $h'=n_j$ for the second. The two factors in \eqref{eq:const} contain different ends, so the mean is the value at $n_i=p_i$, and the program compares two polynomials in the $p_{iu}$ and the $w_{ij}$. (c) For $3\times3$ matrices $(g^TUg)(g'^TUg')-(g^TUg')^2=(g\times g')^T\cof(U)(g\times g')$, with the usual matrix of cofactors, and $g_j\,g'\!\cdot y-g'_j\,g\cdot y=(e_j\times y)\cdot(g\times g')$. With $G=\sum_rc_r(g_r\times g'_r)(g_r\times g'_r)^T$, \eqref{eq:final} says that
+\[\sum_j\frac1{P_j}\Bigl[(LU)_{jj}^2+(e_j\times U_j)^TG(e_j\times U_j)\Bigr]-\tr(G\cof U)\]
+is a nonnegative quadratic form in the six entries of the symmetric matrix $U$. The entries of $L$ and $G$ are polynomials in $P_1,P_2,P_3$ and the $w_{ij}$ with integer coefficients. The program multiplies by $2P_1P_2P_3$, orders the entries of $U$ as $U_{12},U_{13},U_{23},U_{11},U_{22},U_{33}$ and computes the six leading principal minors of the $6\times6$ matrix. They have 67, 1109, 7603, 32853, 111630 and 305151 terms, and all coefficients are positive. So the form is positive definite.
+\end{proof}
+
+\begin{proposition}\label{prop:trigood}
+Tables of triangles are good.
+\end{proposition}
+\begin{proof}
+If all $P_j$ and $w_{ij}$ are positive, use Lemma \ref{lem:gamma} and Proposition \ref{prop:chaos}. The general case follows by continuity, since $y_0\ge1$.
+\end{proof}
+
+\section{End of the proof}\label{sec:end}
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+Remove loops and edges of weight 0 and merge parallel edges other than $e$ and $f$ (the weights are added; a forest contains at most one of them). If $e$ or $f$ has weight 0, there is nothing to prove. The graph $G-e-f$ is the union of single edges between ends and of the graphs $G_X$ that consist of the four ends, a component $X$ of $G-\{a,b,c,d\}$ and the edges between them. These graphs have only the ends in common, so the table of $G-e-f$ is the product of their tables. An edge between two ends, together with the other two ends, has a good table by Proposition \ref{prop:three}, and so has $G_X$ if $X$ has no neighbour at one of the ends. If $X$ has neighbours at all four ends, then $X$ is connected and any two of its edges have a common vertex. So $X$ is a star or a triangle, and $G_X$ has a good table by Proposition \ref{prop:stargood} or \ref{prop:trigood}. By Proposition \ref{prop:glue} the table of $G-e-f$ is good and has a nonnegative gap, and Lemma \ref{lem:nc} gives \eqref{eq:nc}.
+\end{proof}
+
+\paragraph{A slight extension.} Any edge other than $e$ and $f$ may be replaced by a network attached at its two ends: up to a positive factor it acts like an edge whose weight is the total weight of its forests that join these ends, divided by that of the others.
+
+\section{The proof in Lean}\label{sec:lean}
+Theorem \ref{thm:main} is also proved in Lean 4 with its library Mathlib (version 4.36.0 of both), in the folder \prog{lean}. The proof has no unproved step and uses only the standard axioms \prog{propext}, \prog{Classical.choice} and \prog{Quot.sound}.
+
+\paragraph{The statement.} The theorem \prog{Stars.star\_theorem} says: let $G$ be a finite graph without loops, parallel edges allowed, with real edge weights $\ge0$, and let $e,f$ be edges with four different ends. Suppose that for every component of $G$ without these ends that is adjacent to all four of them, any two edges inside the component have a common end. Then \eqref{eq:nc} holds. Edges of weight 0 count as absent. This is Theorem \ref{thm:main}, since a loop lies in no forest and can be deleted. The theorem on components with at most three vertices \cite[Theorem 1.2]{Own3} is derived from it as a special case, \prog{Stars.components\_at\_most\_three}.
+
+\paragraph{What the reader must trust.} That about thirty lines of definitions (graph, forest, probability, component, adjacency) say what they should; the file \prog{README.md} of the folder collects them. The rest is checked by Lean. Nothing is quoted: the inequality for three vertices, for which this text refers to \cite{SchubrC} and \cite{Own3}, is proved there too, and the programs of Section \ref{sec:status} are not used. The definitions of the random forest are those of the Lean library that accompanies \cite{Kortchemski}. The folder contains all files that are needed except Mathlib; \prog{lake build} compiles them and prints the theorem and its axioms.
+
+\paragraph{The route.} The plan is that of this text, but not the class of tables. In place of the two matrices of Section \ref{sec:glue} a table has a certificate: a finite family of weights, of $2\times2$ matrices and of positive semidefinite $4\times4$ matrices that gives a lower bound for $\gap_E(T)$ at every $E$. Under gluing these matrices are added. The star formula is proved by induction on the number of leaves. So Lean confirms the theorem, not every step of this text.
+
+\section{Status, checks, credit and use of AI}\label{sec:status}
+\paragraph{Status.} No human expert has refereed the proof or this text; both were written with AI systems. Two AI agents that had not found the proof each redid a proof of the theorem from working notes, with programs of their own; the two proofs differ in the gluing of components, and this text follows the first one. Another agent then checked every step of Sections \ref{sec:tables} to \ref{sec:end} by hand, and the formulas with a program of its own on graphs with at most seven vertices. A further one compared the statement in Lean with Theorem \ref{thm:main}. None of them found an error in the theorem.
+
+\paragraph{The programs.} They are in the folder \prog{checks}; \prog{python run\_all.py} runs all of them in less than a minute. \prog{gap\_form.py}, \prog{star.py} and \prog{triangle.py} prove Propositions \ref{prop:gap}, \ref{prop:star} and \ref{prop:triangle} in exact arithmetic. \prog{double\_check.py} is not needed: it tests statements that are proved here by hand, on graphs with at most seven vertices. No program tests Theorem \ref{thm:main} on the graphs for which it is new. Both folders are in the archive published with this text and in the repository \url{https://github.com/IgnacioBolivarCenteno/spanning-forest-negative-correlation}.
+
+\paragraph{Credit.} The product of tables occurs in work of Chen \cite{Chen}, Titov \cite{TitovA,TitovB} and Schubr \cite{SchubrC}, and the coordinates $\kappa$ in work of Titov \cite{TitovB} and Schubr. Lemma \ref{lem:three} is Schubr's. It rests on the stability of the forest polynomial, which was shown by Chen, Zhan, Wang and Tang \cite{CZWT} and, in forms with a matrix in place of the variables, by Purbhoo \cite[Lemma 5.1]{Purbhoo} and Kortchemski et al.\ \cite[Proposition 2.3]{Kortchemski}. The case of one star or triangle with single vertices is Bado's \cite{Bado}.
+
+\paragraph{Use of AI.} The theorem and its proof were found by agents running Anthropic's Claude Opus 5.6, which also wrote the programs, the Lean proof and this text; the authors of the older Lean files that the proof uses are named in the README of the folder \texttt{lean}. The plan of gluing has the origin named in Section \ref{sec:glue}. The project was directed by the author.
+
+\paragraph{Licence.} Text: CC BY 4.0. Programs and Lean files: Apache 2.0.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\footnotesize
+\bibitem{Bado} I.~O.~Bado, Cycle bounds and the failure of Wagner's formula for random forests, GitHub \emph{Hokma-edtech/correlation-negative-conjecture}, commit fe2fa5f, 2026-12-21.
+\bibitem{BadoB} I.~O.~Bado, Edge correlations and matrix stability in weighted random forests, same commit, \emph{ForestCorrelations.pdf}.
+\bibitem{Own76} I.~Bol\'ivar Centeno, A uniform constant 76/75 for edge correlations in weighted random spanning forests, doi:10.5281/zenodo.25341014, 2026.
+\bibitem{Own3} I.~Bol\'ivar Centeno, Negative correlation of two edges in a random spanning forest when the rest of the graph falls into small pieces, doi:10.5281/zenodo.25544843, 2026.
+\bibitem{Own4} I.~Bol\'ivar Centeno, Negative correlation of edges in random spanning forests of graphs with a vertex cover of size four, doi:10.5281/zenodo.25550625, 2026.
+\bibitem{OwnD} I.~Bol\'ivar Centeno, Negative correlation of edges in random spanning forests of dense graphs and random graphs, doi:10.5281/zenodo.25574124, 2026.
+\bibitem{Chen} B.~Chen, Arbitrary-weight Rayleigh sum-of-squares proof of negative forest edge covariance whenever the marked endpoints form a vertex cover, GitHub \emph{OpenRSI-Foundation/physics-commons}, issue 782, 2026-12-13.
+\bibitem{CZWT} Z.~Chen, J.~Zhan, Q.~Wang, H.~Tang, Stable vertex marks and negative correlation in weighted forests, Zenodo, record 23181238, 2026-10-10.
+\bibitem{Erickson} A.~Erickson, Negative correlation properties for matroids, thesis, University of Waterloo, 2008, Corollary 5.3.2.
+\bibitem{GW} G.~R.~Grimmett, S.~N.~Winkler, Negative association in uniform forests and connected graphs, Random Structures Algorithms 24 (2004) 444-460.
+\bibitem{Kahn} J.~Kahn, A normal law for matchings, Combinatorica 20 (2000) 339-391.
+\bibitem{KahnNeiman} J.~Kahn, M.~Neiman, Negative correlation and log-concavity, Random Structures Algorithms 37 (2010) 367-388.
+\bibitem{Kortchemski} Astra, Claude and Carbon, directed by I.~Kortchemski, Connectivity inequalities and approximate negative correlation in random spanning forests, preprint, hexagon:2612.02026v1, 2026-12-14.
+\bibitem{Purbhoo} K.~Purbhoo, Negative correlation for spanning forests, arXiv:2612.21051, 2026-12-13.
+\bibitem{SchubrC} S.~Schubr, Negative edge correlation across a three-terminal forest interface, edition 17, Zenodo, record 25518439, 2026-12-22.
+\bibitem{TitovA} D.~Titov, A variance identity and strict edge correlation for weighted forests with separating vertices in the exterior, GitHub \emph{OpenRSI-Foundation/physics-commons}, issue 1032, 2026-12-15.
+\bibitem{TitovB} D.~Titov, Strict negative forest correlation for arbitrary mixtures of linked cross paths and separated networks, same place, issue 1068, 2026-12-15.
+\end{thebibliography}
+\end{document}
