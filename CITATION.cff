@@ -49,3 +49,11 @@ references:
     year: 2026
     doi: 10.5281/zenodo.25617393
     journal: "Zenodo"
+  - type: article
+    title: "Negative correlation of two edges in a random spanning forest when the rest of the graph falls into stars and triangles"
+    authors:
+      - family-names: "Bolívar Centeno"
+        given-names: "Ignacio"
+    year: 2026
+    doi: 10.5281/zenodo.25617788
+    journal: "Zenodo"

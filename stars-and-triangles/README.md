@@ -1,5 +1,7 @@
 # Negative correlation in random spanning forests when the rest of the graph falls into stars and triangles
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25617788.svg)](https://doi.org/10.5281/zenodo.25617788)
+
 **Theorem.** Let F be a random spanning forest of a finite graph G with nonnegative edge weights, chosen with probability
 proportional to the product of its edge weights. Let e = ab and f = cd be edges with four distinct ends. If no connected
 component of G - {a, b, c, d} that has neighbours at all four of a, b, c, d contains two disjoint edges, then
