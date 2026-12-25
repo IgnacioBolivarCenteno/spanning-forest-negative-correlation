@@ -1,5 +1,7 @@
 # Four vertices of a random spanning forest: negative correlation on average over the three pairings
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25617393.svg)](https://doi.org/10.5281/zenodo.25617393)
+
 Let F be a random spanning forest of a finite graph with nonnegative edge weights, chosen with probability proportional to the
 product of its edge weights. Write i ~ j if i and j lie in the same tree of F. For four distinct vertices let
 

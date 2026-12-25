@@ -41,3 +41,11 @@ references:
     year: 2026
     doi: 10.5281/zenodo.25574124
     journal: "Zenodo"
+  - type: article
+    title: "Four vertices of a random spanning forest: negative correlation on average over the three pairings"
+    authors:
+      - family-names: "Bolívar Centeno"
+        given-names: "Ignacio"
+    year: 2026
+    doi: 10.5281/zenodo.25617393
+    journal: "Zenodo"
